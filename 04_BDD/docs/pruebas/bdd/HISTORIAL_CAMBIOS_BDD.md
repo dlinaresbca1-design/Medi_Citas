@@ -1,0 +1,52 @@
+# Historial de cambios BDD — MediCita
+
+## v1.0 — 02/12/2026 — Generación inicial
+
+**Tipo:** generación completa. No existían artefactos BDD previos: `04_BDD` solo contenía `04 agente_BDD.md` y no había archivos `.feature` en el proyecto.
+
+### Fuentes usadas
+
+| Fuente | Versión o estado comprobado |
+|---|---|
+| `02_Historias_Usuario/SRS_PRD MediCita v1.0 — VALIDADO.md` | v1.0, ESTADO: VALIDADO (según el propio documento) |
+| `02_Historias_Usuario/historias_usuario_final/HU-001 … HU-025` | 25 archivos, idénticos a `ER BD/historias_usuario_final` |
+| `ER BD/database.sql` | Mismo contenido que el script generado por el agente ER/BD |
+| `ER BD/modelo_entidad_relacion.svg` | Diagrama del mismo modelo |
+
+No se modificó ninguna fuente.
+
+### Artefactos creados
+
+- `README.md`, `BDD_GHERKIN.md`, `MATRIZ_TRAZABILIDAD_BDD.md`, `CASOS_PRUEBA_BDD.md`, `HALLAZGOS_BDD.md` y `HISTORIAL_CAMBIOS_BDD.md`.
+- `herramientas/validar_bdd.py`.
+- 20 archivos `.feature` en 7 carpetas de módulo.
+
+### Escenarios
+
+- **Añadidos:** 153 (BDD-ACC-*, BDD-PAC-*, BDD-CAT-*, BDD-CIT-*, BDD-ATH-*, BDD-REP-* y BDD-TRV-*).
+- **Modificados:** ninguno.
+- **Obsoletos:** ninguno.
+
+### Decisiones de esta versión
+
+- **Consolidación:** los criterios repetidos en varias HU (roles no autorizados, sin sesión, información clínica, contraseña con hash, tiempo de respuesta, citas archivadas y no eliminación) se consolidaron en esquemas únicos. Cada archivo indica en su cabecera dónde quedaron sus criterios consolidados.
+- **Idioma:** se usa Gherkin en español. La sección "Gherkin / BDD" de las HU, escrita con palabras clave en inglés, se tomó como referencia y no como fuente para copiar (H-10).
+
+### Validaciones realizadas
+
+| Validación | Herramienta | Resultado |
+|---|---|---|
+| Estructura Gherkin (idioma, palabras clave, esquemas, tablas) | `validar_bdd.py` (propio) | 0 errores en 20 archivos |
+| Unicidad de identificadores `@BDD-` | `validar_bdd.py` | 153 IDs únicos |
+| Etiquetas `@CA-` existentes en las HU | `validar_bdd.py` | 0 etiquetas inexistentes |
+| Referencias a IDs en los `.md` | script de comprobación | 0 referencias a escenarios inexistentes |
+| Capacidad del validador para detectar errores | archivo de prueba con errores inyectados | Detectó los 6 errores inyectados |
+| Sintaxis con el parser oficial de Cucumber | — | NO REALIZADA (no instalado, sin red) |
+| Ejecución de escenarios | — | NO EJECUTADO |
+
+### Pendientes relevantes
+
+- Responder las preguntas de `HALLAZGOS_BDD.md`; prioridad a H-01, H-02, H-06 y H-11 (ALTO).
+- Desbloquear CA-016-06 (H-04).
+- Elegir Behat o Cucumber JS y escribir las definiciones de pasos.
+- Ejecutar `--dry-run` con el parser oficial.
