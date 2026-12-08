@@ -118,7 +118,7 @@ flowchart LR
 - **Seguridad:** captcha aritmético accesible (bloqueo tras 5 fallos), límite de peticiones (`throttle`) en login, registro y restablecimiento, contraseñas con bcrypt, y usuarios inactivos bloqueados (middleware `activo`).
 - **Tarea programada:** el comando `citas:archivar` corre a diario a las 02:00 (America/La_Paz) y archiva las citas con más de 1 año.
 
-**Capas del backend (`backend/app`)**
+**Capas del backend (`05_APP/backend/app`)**
 
 | Capa | Contenido |
 | --- | --- |
@@ -131,7 +131,7 @@ flowchart LR
 
 **Modelo de datos**
 
-Las tablas se crean con las migraciones de `backend/database/migrations`: usuarios y roles, pacientes, catálogos (centros, especialidades, médicos, horarios), citas, y atenciones con su historial de versiones. El script SQL de referencia y el diagrama entidad-relación están en `03_ER BD/`.
+Las tablas se crean con las migraciones de `05_APP/backend/database/migrations`: usuarios y roles, pacientes, catálogos (centros, especialidades, médicos, horarios), citas, y atenciones con su historial de versiones. El script SQL de referencia y el diagrama entidad-relación están en `03_ER BD/`.
 
 ## 6. Tecnologías
 
@@ -176,19 +176,20 @@ Medi_Citas/
 ├── 02_Historias_Usuario/    Historias de usuario HU-001 … HU-025
 ├── 03_ER BD/                Modelo entidad-relación y script database.sql
 ├── 04_BDD/                  Especificación BDD (Gherkin), casos de prueba y trazabilidad
-├── Entregables/             Presentación y PDF de la Etapa 2
-├── backend/                 API Laravel 13
-│   ├── app/                 Controladores, modelos, middleware, servicios, comandos
-│   ├── database/            Migraciones y seeders
-│   ├── routes/web.php       Rutas /api/*
-│   ├── routes/console.php   Tareas programadas
-│   └── tests/               Pruebas Feature y Unit (PHPUnit)
-└── frontend/                SPA Vue 3 + Quasar
-    ├── src/config/funciones.js   Funciones del sistema y roles (menú y rutas)
-    ├── src/pages/           Páginas por módulo (usuarios, catalogos, pacientes, citas, atencion, reportes)
-    ├── src/services/api.js  Cliente HTTP de la API
-    ├── src/stores/auth.js   Estado de sesión
-    └── quasar.config.js     Configuración, puerto 9005 y proxy /api
+├── 05_APP/                  Código fuente de la aplicación
+│   ├── backend/             API Laravel 13
+│   │   ├── app/             Controladores, modelos, middleware, servicios, comandos
+│   │   ├── database/        Migraciones y seeders
+│   │   ├── routes/web.php   Rutas /api/*
+│   │   ├── routes/console.php  Tareas programadas
+│   │   └── tests/           Pruebas Feature y Unit (PHPUnit)
+│   └── frontend/            SPA Vue 3 + Quasar
+│       ├── src/config/funciones.js  Funciones del sistema y roles (menú y rutas)
+│       ├── src/pages/       Páginas por módulo (usuarios, catalogos, pacientes, citas, atencion, reportes)
+│       ├── src/services/api.js  Cliente HTTP de la API
+│       ├── src/stores/auth.js   Estado de sesión
+│       └── quasar.config.js Configuración, puerto 9005 y proxy /api
+└── Entregables/             Presentación y PDF de la Etapa 2
 ```
 
 ## 8. Instalación
@@ -217,7 +218,7 @@ CREATE DATABASE "db_MediCitas" ENCODING 'UTF8';
 ### 3. Backend (Laravel)
 
 ```bash
-cd backend
+cd 05_APP/backend
 composer install
 cp .env.example .env           # En Windows: copy .env.example .env
 php artisan key:generate
@@ -239,7 +240,7 @@ Crea un usuario por rol (`mgarcia` Personal administrativo, `lpaz` Médico, `cri
 En otra terminal:
 
 ```bash
-cd frontend
+cd 05_APP/frontend
 npm install
 npm run dev                    # http://localhost:9005
 ```
@@ -253,21 +254,21 @@ Entra en `http://localhost:9005` con el administrador inicial que crea `Administ
 ### Compilación para producción
 
 ```bash
-# Frontend: genera frontend/dist/spa
-cd frontend && npm run build
+# Frontend: genera 05_APP/frontend/dist/spa
+cd 05_APP/frontend && npm run build
 
-# Backend
-cd backend
+# Backend (desde la raíz del repositorio)
+cd 05_APP/backend
 composer install --no-dev --optimize-autoloader
 php artisan config:cache && php artisan route:cache
 php artisan migrate --force --seed
 ```
 
-Publica `frontend/dist/spa` y la API (`backend/public`) bajo el **mismo dominio** con Apache. Dirige `/api/*` a Laravel y el resto a la SPA, que debe responder con `index.html` en rutas desconocidas. Usa HTTPS.
+Publica `05_APP/frontend/dist/spa` y la API (`05_APP/backend/public`) bajo el **mismo dominio** con Apache. Dirige `/api/*` a Laravel y el resto a la SPA, que debe responder con `index.html` en rutas desconocidas. Usa HTTPS.
 
 ## 9. Configuración
 
-### Variables principales de `backend/.env`
+### Variables principales de `05_APP/backend/.env`
 
 | Variable | Ejemplo | Descripción |
 | --- | --- | --- |
@@ -297,9 +298,9 @@ El archivado de citas de más de 1 año necesita que el programador de Laravel c
 
 - **Linux (cron):**
   ```
-  * * * * * cd /ruta/a/backend && php artisan schedule:run >> /dev/null 2>&1
+  * * * * * cd /ruta/a/05_APP/backend && php artisan schedule:run >> /dev/null 2>&1
   ```
-- **Windows:** crea una tarea en el *Programador de tareas* que ejecute `php artisan schedule:run` cada minuto en la carpeta `backend`.
+- **Windows:** crea una tarea en el *Programador de tareas* que ejecute `php artisan schedule:run` cada minuto en la carpeta `05_APP/backend`.
 - **Desarrollo:** `php artisan schedule:work`.
 
 También se puede lanzar a mano con `php artisan citas:archivar`.
@@ -317,7 +318,7 @@ También se puede lanzar a mano con `php artisan citas:archivar`.
 ### Backend (PHPUnit)
 
 ```bash
-cd backend
+cd 05_APP/backend
 composer test        # o: php artisan test
 ```
 
@@ -335,7 +336,7 @@ python3 herramientas/validar_bdd.py . ../../../../02_Historias_Usuario/historias
 ### Frontend
 
 ```bash
-cd frontend
+cd 05_APP/frontend
 npm run check        # Revisa componentes, tokens de diseño y fuentes
 ```
 
