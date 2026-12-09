@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Mejoras v1.1 (revisión del segundo parcial):
+ * Mejoras v1.3 del PRD (revisión del segundo parcial):
  *   - RF-26 Recordatorio de cita: citas.recordatorio_enviado_en evita enviar
  *     dos veces el correo del día anterior.
  *   - RF-27 Lista de espera: un paciente se anota para un médico y una fecha
