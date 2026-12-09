@@ -2,7 +2,44 @@
 
 Este documento reúne las 25 historias de usuario del sistema (HU-001 a HU-025), agrupadas por módulo. Se derivan del [PRD](PRD.md) y cada una indica su requisito de origen (RF-xx / RNF-xx), su prioridad MoSCoW, sus reglas de negocio, sus criterios de aceptación y su escenario Gherkin.
 
-<!-- INVEST -->
+## Evaluación INVEST
+
+Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ = cumple con una observación.
+
+- **I — Independiente:** se evalúa sin contar el acceso común (HU-001 y HU-002), que todas usan. ⚠️ indica que la historia necesita los datos que crea otra; se puede desarrollar y probar por separado si se cargan esos datos con `database/seed.sql`.
+- **N — Negociable:** cada historia describe el *qué* y el *para qué*, no la interfaz, y deja los detalles abiertos en su sección 12 («Información pendiente de definición»).
+- **V — Valiosa:** el «para» de cada historia nombra el beneficio para el actor o para el centro médico.
+- **E — Estimable:** todas tienen estimación en Story Points con su justificación.
+- **S — Pequeña:** cabe en una iteración (≤ 5 SP). HU-011 (8 SP) es la más grande; si hiciera falta, se puede dividir en «reservar» y «garantizar unicidad bajo concurrencia».
+- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (282 de 283; CA-016-06 está bloqueado por un hallazgo abierto).
+
+| HU | Título | Requisito | MoSCoW | I | N | V | E | S | T |
+|---|---|---|---|---|---|---|---|---|---|
+| HU-001 | Iniciar y cerrar sesión | RF-01 | Must | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 10 CA |
+| HU-002 | Restringir acceso por rol | RF-02 | Must | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 12 CA |
+| HU-003 | Gestionar usuarios | RF-03 | Must | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 10 CA |
+| HU-024 | Restablecer contraseña por correo | RF-24 | Should | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 14 CA |
+| HU-004 | Autorregistro y actualización de datos del paciente | RF-04 | Must | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 11 CA |
+| HU-005 | Registrar y editar pacientes | RF-05 | Must | ✅ | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 11 CA |
+| HU-006 | Gestionar centros médicos | RF-06 | Must | ✅ | ✅ | ✅ | ✅ 2 SP | ✅ | ✅ 8 CA |
+| HU-007 | Gestionar especialidades | RF-07 | Must | ✅ | ✅ | ✅ | ✅ 2 SP | ✅ | ✅ 8 CA |
+| HU-008 | Gestionar médicos | RF-08 | Must | ⚠️ datos de HU-006, HU-007 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 9 CA |
+| HU-009 | Gestionar horarios de atención | RF-09 | Must | ⚠️ datos de HU-008 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 10 CA |
+| HU-010 | Consultar disponibilidad | RF-10 | Must | ⚠️ datos de HU-009 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 10 CA |
+| HU-011 | Reservar cita | RF-11 | Must | ⚠️ datos de HU-010 | ✅ | ✅ | ✅ 8 SP | ⚠️ 8 SP | ✅ 12 CA |
+| HU-012 | Reservar cita asistida | RF-12 | Must | ⚠️ datos de HU-005, HU-010 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 11 CA |
+| HU-013 | Cancelar cita | RF-13 | Must | ⚠️ datos de HU-011/012 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 11 CA |
+| HU-014 | Reprogramar cita | RF-14 | Must | ⚠️ datos de HU-011/012 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 14 CA |
+| HU-015 | Consultar mis citas | RF-15 | Must | ⚠️ datos de HU-011 | ✅ | ✅ | ✅ 2 SP | ✅ | ✅ 11 CA |
+| HU-016 | Buscar y consultar citas | RF-16 | Should | ⚠️ datos de HU-011/012 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 13 CA |
+| HU-017 | Consultar agenda del médico | RF-17 | Must | ⚠️ datos de HU-009, HU-011 | ✅ | ✅ | ✅ 2 SP | ✅ | ✅ 12 CA |
+| HU-018 | Registrar atención médica | RF-18 | Must | ⚠️ datos de HU-017 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 12 CA |
+| HU-019 | Marcar inasistencia | RF-19 | Should | ⚠️ datos de HU-017 | ✅ | ✅ | ✅ 2 SP | ✅ | ✅ 10 CA |
+| HU-020 | Consultar historial de citas | RF-20 | Should | ⚠️ datos de HU-018 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 13 CA |
+| HU-025 | Archivar registros vencidos | RF-25 | Should | ⚠️ datos de HU-011, HU-018 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 12 CA |
+| HU-021 | Reporte de citas | RF-21 | Should | ⚠️ datos de HU-011 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 14 CA |
+| HU-022 | Reporte de pacientes atendidos | RF-22 | Should | ⚠️ datos de HU-018 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 13 CA |
+| HU-023 | Exportar reportes | RF-23 | Should | ⚠️ datos de HU-021, HU-022 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 12 CA |
 
 ## Índice por módulo
 
@@ -70,12 +107,12 @@ Este documento reúne las 25 historias de usuario del sistema (HU-001 a HU-025),
 | Título | Iniciar y cerrar sesión |
 | Módulo | Accesos y usuarios |
 | Actor principal | Todos los usuarios: Paciente, Personal administrativo, Médico, Administrador, Contabilidad **[P]** |
-| Prioridad | Alta **[P]** (FR-001) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-01) |
 | Estimación | 5 Story Points — *Justificación:* complejidad media; incluye validación de credenciales, captcha aritmético accesible con bloqueo temporal, apertura de sesión según 5 roles y mensajes de error sin revelar datos. No hay integraciones externas (captcha local). **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-001 · F-01 → O-06 → P-01 · BR-010 · NFR-003, NFR-005, NFR-014 · CU-01 (paso inicial).
+**Trazabilidad:** RF-01 · F-01 → O-06 → P-01 · BR-010 · RNF-03, RNF-05, RNF-14 · CU-01 (paso inicial).
 
 ---
 
@@ -89,10 +126,10 @@ Este documento reúne las 25 historias de usuario del sistema (HU-001 a HU-025),
 | Funcionalidad | Inicio y cierre de sesión | [P] |
 | Módulo | Accesos y usuarios (F-01) | [P] |
 | Datos de entrada | Nombre de usuario, contraseña y, solo si es paciente, captcha | [P] |
-| Estado del usuario | Solo usuarios **activos** pueden ingresar | [P] (FR-001 y FR-003) |
+| Estado del usuario | Solo usuarios **activos** pueden ingresar | [P] (RF-01 y RF-03) |
 | Mensaje de error | No revela cuál dato falló | [P] |
 | Captcha para usuarios internos | No se exige (el SRS lo indica "si es paciente") | [I] |
-| Cierre de sesión (detalle) | El SRS lo nombra en el título de FR-001 pero no detalla su comportamiento | [I] |
+| Cierre de sesión (detalle) | El SRS lo nombra en el título de RF-01 pero no detalla su comportamiento | [I] |
 | Tiempo de expiración por inactividad | No definido | [PEND] |
 | Duración del bloqueo tras 5 intentos fallidos | No definida | [PEND] |
 | Pantalla destino por rol ("su panel") | Diseño visual a definir en etapa posterior (SRS 5.1) | [PEND] |
@@ -113,19 +150,19 @@ Este documento reúne las 25 historias de usuario del sistema (HU-001 a HU-025),
 El acceso a funciones y datos depende del rol del usuario; al iniciar sesión se abre la sesión con las funciones del rol correspondiente.
 
 #### RN-02 — Solo usuarios activos
-Un usuario desactivado no puede iniciar sesión, y sus registros se conservan (FR-003, BR-008).
+Un usuario desactivado no puede iniciar sesión, y sus registros se conservan (RF-03, BR-008).
 
 #### RN-03 — Captcha obligatorio para pacientes
-El inicio de sesión del paciente exige resolver un captcha (NFR-005). El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla (NFR-014).
+El inicio de sesión del paciente exige resolver un captcha (RNF-05). El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla (RNF-14).
 
 #### RN-04 — Bloqueo temporal por intentos fallidos
-Tras 5 intentos fallidos seguidos en el captcha del paciente se aplica un bloqueo temporal (NFR-014). *La duración del bloqueo está pendiente de definición.*
+Tras 5 intentos fallidos seguidos en el captcha del paciente se aplica un bloqueo temporal (RNF-14). *La duración del bloqueo está pendiente de definición.*
 
 #### RN-05 — Mensaje de error genérico
-Ante credenciales incorrectas el sistema rechaza el acceso sin revelar cuál dato (usuario o contraseña) falló (FR-001).
+Ante credenciales incorrectas el sistema rechaza el acceso sin revelar cuál dato (usuario o contraseña) falló (RF-01).
 
 #### RN-06 — Contraseñas protegidas
-Las contraseñas se almacenan cifradas con hash y nunca en texto plano (NFR-003). La comunicación usa HTTPS (NFR-004).
+Las contraseñas se almacenan cifradas con hash y nunca en texto plano (RNF-03). La comunicación usa HTTPS (RNF-04).
 
 ---
 
@@ -208,7 +245,7 @@ Las contraseñas se almacenan cifradas con hash y nunca en texto plano (NFR-003)
 #### CA-10 — Contraseña protegida
 **Dado que** un usuario se registra o cambia su contraseña
 **Cuando** se inspecciona la base de datos
-**Entonces** la contraseña aparece cifrada con hash y no en texto plano (NFR-003).
+**Entonces** la contraseña aparece cifrada con hash y no en texto plano (RNF-03).
 
 ---
 
@@ -337,13 +374,13 @@ Feature: Iniciar y cerrar sesión
 | ID | HU-002 |
 | Título | Restringir acceso por rol |
 | Módulo | Accesos y usuarios |
-| Actor principal | Usuario autenticado de cualquier rol; el control lo aplica el sistema **[P]** (FR-002: "Actor: sistema") |
-| Prioridad | Alta **[P]** (FR-002) |
+| Actor principal | Usuario autenticado de cualquier rol; el control lo aplica el sistema **[P]** (RF-02: "Actor: sistema") |
+| Prioridad (MoSCoW) | Must **[P]** (RF-02) |
 | Estimación | 5 Story Points — *Justificación:* es una funcionalidad transversal con 5 roles y varias reglas de visibilidad (incluida la restricción de información clínica); la complejidad está en aplicarla de forma consistente en menús, pantallas y datos, no en una pantalla propia. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-002 · F-01 → O-06 → P-01 · BR-005, BR-006, BR-010 (y BR-007, BR-011, BR-012, BR-013 como reglas de visibilidad relacionadas).
+**Trazabilidad:** RF-02 · F-01 → O-06 → P-01 · BR-005, BR-006, BR-010 (y BR-007, BR-011, BR-012, BR-013 como reglas de visibilidad relacionadas).
 
 ---
 
@@ -356,7 +393,7 @@ Feature: Iniciar y cerrar sesión
 | Valor | Proteger datos personales y clínicos (O-06) | [P] |
 | Funcionalidad | Permitir o denegar funciones y datos según el rol | [P] |
 | Módulo | Accesos y usuarios (F-01) | [P] |
-| Datos | Rol asignado al usuario (se asigna en la gestión de usuarios) | [P] (FR-003) |
+| Datos | Rol asignado al usuario (se asigna en la gestión de usuarios) | [P] (RF-03) |
 | Un usuario tiene un único rol | El SRS habla de "asigna rol" en singular | [I] |
 | Resultado del control | Acceso o denegación | [P] |
 | Comportamiento visible al denegar (mensaje, pantalla destino) | No definido | [PEND] |
@@ -393,7 +430,7 @@ Solo el médico asignado a una cita registra su información clínica y su estad
 Solo el Administrador y Contabilidad consultan y exportan reportes. Los reportes y listados para Contabilidad incluyen solo cifras y listados sin información clínica.
 
 #### RN-07 — Datos propios del paciente
-El paciente ve únicamente sus propias citas y su propio historial (FR-015, FR-020).
+El paciente ve únicamente sus propias citas y su propio historial (RF-15, RF-20).
 
 ---
 
@@ -401,25 +438,25 @@ El paciente ve únicamente sus propias citas y su propio historial (FR-015, FR-0
 
 1. **Qué hace:** tras iniciar sesión, el sistema muestra al usuario solo las opciones de su rol y deniega el acceso a cualquier función o dato fuera de él, incluso si intenta entrar escribiendo la dirección directamente **[I]**.
 2. **Datos que consulta:** el rol del usuario autenticado. No hay datos que el usuario introduzca.
-3. **Matriz de acceso por rol** (derivada de los FR y BR del SRS):
+3. **Matriz de acceso por rol** (derivada de los RF y BR del SRS):
 
 | Función | Paciente | Personal adm. | Médico | Administrador | Contabilidad |
 |---|:---:|:---:|:---:|:---:|:---:|
-| Gestionar usuarios, centros, especialidades, médicos y horarios (FR-003, 006 a 009) | ✗ | ✗ | ✗ | ✓ | ✗ |
-| Registrar/editar pacientes (FR-005) | ✗ | ✓ | ✗ | ✗ | ✗ |
-| Actualizar sus propios datos (FR-004) | ✓ | ✗ | ✗ | ✗ | ✗ |
-| Consultar disponibilidad (FR-010) | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Reservar cita (FR-011) / asistida (FR-012) | ✓ propia | ✓ asistida | ✗ | ✗ | ✗ |
-| Cancelar / reprogramar cita (FR-013, 014) | ✓ propia | ✓ en nombre del paciente | ✗ | ✗ | ✗ |
-| Consultar mis citas (FR-015) | ✓ propias | ✗ | ✗ | ✗ | ✗ |
-| Buscar y consultar citas (FR-016) | ✗ | ✓ | ✗ | ✓ | ✗ |
-| Consultar agenda propia (FR-017) | ✗ | ✗ | ✓ | ✗ | ✗ |
-| Registrar atención / marcar inasistencia (FR-018, 019) | ✗ | ✗ | ✓ citas propias | ✗ | ✗ |
-| Historial de citas (FR-020) | ✓ propio | ✗ | ✓ sus pacientes | ✓ todos | ✗ |
+| Gestionar usuarios, centros, especialidades, médicos y horarios (RF-03, 06 a 09) | ✗ | ✗ | ✗ | ✓ | ✗ |
+| Registrar/editar pacientes (RF-05) | ✗ | ✓ | ✗ | ✗ | ✗ |
+| Actualizar sus propios datos (RF-04) | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Consultar disponibilidad (RF-10) | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Reservar cita (RF-11) / asistida (RF-12) | ✓ propia | ✓ asistida | ✗ | ✗ | ✗ |
+| Cancelar / reprogramar cita (RF-13, 14) | ✓ propia | ✓ en nombre del paciente | ✗ | ✗ | ✗ |
+| Consultar mis citas (RF-15) | ✓ propias | ✗ | ✗ | ✗ | ✗ |
+| Buscar y consultar citas (RF-16) | ✗ | ✓ | ✗ | ✓ | ✗ |
+| Consultar agenda propia (RF-17) | ✗ | ✗ | ✓ | ✗ | ✗ |
+| Registrar atención / marcar inasistencia (RF-18, 19) | ✗ | ✗ | ✓ citas propias | ✗ | ✗ |
+| Historial de citas (RF-20) | ✓ propio | ✗ | ✓ sus pacientes | ✓ todos | ✗ |
 | Ver información clínica (BR-011) | ✗ | ✗ | ✓ solo de citas que atendió | ✗ | ✗ |
-| Reportes y exportación (FR-021 a 023) | ✗ | ✗ | ✗ | ✓ | ✓ sin datos clínicos |
+| Reportes y exportación (RF-21 a 23) | ✗ | ✗ | ✗ | ✓ | ✓ sin datos clínicos |
 
-   *La matriz solo recoge lo que el SRS establece; si una celda no figura como permitida en un FR, se interpreta como denegada* **[I]**. *Las funciones de HU posteriores deben respetarla.*
+   *La matriz solo recoge lo que el SRS establece; si una celda no figura como permitida en un RF, se interpreta como denegada* **[I]**. *Las funciones de HU posteriores deben respetarla.*
 
 4. **Validaciones:** en cada solicitud, el sistema verifica que haya sesión y que el rol del usuario tenga permiso sobre la función y sobre los datos solicitados.
 5. **Resultado exitoso:** el usuario accede a lo permitido para su rol.
@@ -632,12 +669,12 @@ Feature: Restringir acceso por rol
 | Título | Gestionar usuarios |
 | Módulo | Accesos y usuarios |
 | Actor principal | Administrador **[P]** |
-| Prioridad | Alta **[P]** (FR-003) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-03) |
 | Estimación | 5 Story Points — *Justificación:* CRUD con 7 campos, asignación de rol, activación/desactivación sin eliminación, unicidad de usuario y protección de la contraseña con hash. Complejidad media; sin integraciones externas. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-003 · F-02 → O-06 → P-01 · BR-005, BR-008 · NFR-003 · A-01 (10 usuarios internos).
+**Trazabilidad:** RF-03 · F-02 → O-06 → P-01 · BR-005, BR-008 · RNF-03 · A-01 (10 usuarios internos).
 
 ---
 
@@ -650,12 +687,12 @@ Feature: Restringir acceso por rol
 | Valor | Control de acceso por rol y protección de datos (O-06); conservación de registros | [P] |
 | Módulo | Accesos y usuarios (F-02) | [P] |
 | Datos | Nombres, apellidos, correo, teléfono, usuario, contraseña, rol | [P] |
-| Roles asignables | Administrador, Personal administrativo, Médico, Contabilidad (usuarios internos); Paciente | [P] (SRS 1.5 y FR-002) |
+| Roles asignables | Administrador, Personal administrativo, Médico, Contabilidad (usuarios internos); Paciente | [P] (SRS 1.5 y RF-02) |
 | Volumen esperado | 10 usuarios internos; pacientes sin límite | [P] (A-01) |
 | Los usuarios no se eliminan, se desactivan | Sí | [P] (BR-008) |
 | Usuario Administrador inicial creado al instalar | Sí | [PR] (SRS 6.2) |
 | Nombre de usuario único | Necesario para identificar a la persona al iniciar sesión | [I] |
-| Correo obligatorio | Se usa para restablecer contraseña (FR-024: requiere correo registrado) | [I] |
+| Correo obligatorio | Se usa para restablecer contraseña (RF-24: requiere correo registrado) | [I] |
 | Reglas de la contraseña (longitud, complejidad) | No definidas | [PEND] |
 | Unicidad del correo | No definida | [PEND] |
 | Si el Administrador puede cambiar la contraseña de otro usuario | No definido | [PEND] |
@@ -681,20 +718,20 @@ Solo el Administrador gestiona usuarios.
 #### RN-02 — Desactivar, no eliminar (BR-008)
 Los usuarios se desactivan, no se eliminan. Al desactivar un usuario, sus registros se conservan.
 
-#### RN-03 — Usuario desactivado no ingresa (FR-001, FR-003)
+#### RN-03 — Usuario desactivado no ingresa (RF-01, RF-03)
 Un usuario desactivado no puede iniciar sesión.
 
 #### RN-04 — Rol obligatorio
 Cada usuario tiene un rol asignado, del que depende su acceso a funciones y datos (BR-010). Se asume un único rol por usuario **[I]**.
 
-#### RN-05 — Contraseña protegida (NFR-003)
+#### RN-05 — Contraseña protegida (RNF-03)
 La contraseña se almacena cifrada con hash; nunca en texto plano ni se muestra después de guardada.
 
 #### RN-06 — Nombre de usuario único
 No pueden existir dos usuarios con el mismo nombre de usuario **[I]**.
 
 #### RN-07 — Rol Médico vinculado a un médico
-Un usuario con rol Médico se asocia a un médico registrado (HU-008, FR-008: "usuario asociado") **[I]**.
+Un usuario con rol Médico se asocia a un médico registrado (HU-008, RF-08: "usuario asociado") **[I]**.
 
 ---
 
@@ -909,13 +946,13 @@ Feature: Gestionar usuarios
 | ID | HU-024 |
 | Título | Restablecer contraseña por correo |
 | Módulo | Accesos y usuarios |
-| Actor principal | Todos los usuarios; la extensión a usuarios internos es propuesta aceptada **[P]** / **[PR]** (FR-024) |
-| Prioridad | Media **[P]** (FR-024) |
+| Actor principal | Todos los usuarios; la extensión a usuarios internos es propuesta aceptada **[P]** / **[PR]** (RF-24) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-24) |
 | Estimación | 5 Story Points — *Justificación:* integración con el servicio de correo saliente, generación de enlaces de un solo uso con vencimiento, definición de nueva contraseña con hash y varias reglas de seguridad (sin revelar si el correo existe, invalidación del enlace). **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-024 · F-01 → O-06 → P-01 · BR-010 · NFR-003, NFR-006 · SRS 5.3 y 5.4 (correo saliente) · R-05 · CU-07.
+**Trazabilidad:** RF-24 · F-01 → O-06 → P-01 · BR-010 · RNF-03, RNF-06 · SRS 5.3 y 5.4 (correo saliente) · R-05 · CU-07.
 
 ---
 
@@ -932,19 +969,19 @@ Feature: Gestionar usuarios
 | Proceso | Envía un enlace de un solo uso y con vencimiento; permite definir una nueva contraseña | [P] |
 | Salida | Contraseña actualizada | [P] |
 | Un enlace usado o vencido se rechaza | Sí | [P] (aceptación) |
-| El enlace es de un solo uso y vence en un plazo definido: 60 minutos | Sí | [PR] (NFR-006) |
-| La nueva contraseña se almacena cifrada con hash | Sí | [PR] (NFR-003) |
+| El enlace es de un solo uso y vence en un plazo definido: 60 minutos | Sí | [PR] (RNF-06) |
+| La nueva contraseña se almacena cifrada con hash | Sí | [PR] (RNF-03) |
 | El correo se usa solo para restablecer contraseña; las notificaciones y recordatorios de citas están fuera de alcance | Sí | [P] (SRS 1.2) |
 | Servicio de correo saliente: SMTP del hosting o proveedor con plan gratuito | Sí | [P] confirmado (SRS 5.3) |
-| Comunicación segura con HTTPS y SMTP cifrado | Sí | [PR] (NFR-004, SRS 5.4) |
+| Comunicación segura con HTTPS y SMTP cifrado | Sí | [PR] (RNF-04, SRS 5.4) |
 | Riesgo de que el correo gratuito falle o tenga límites | Sí | [P] (R-05) |
-| La respuesta no revela si el correo está registrado | Coherente con no revelar qué dato falló al iniciar sesión (FR-001) | [I] |
-| Un usuario desactivado no puede restablecer su contraseña | FR-024 exige usuario activo | [P] / [I] |
+| La respuesta no revela si el correo está registrado | Coherente con no revelar qué dato falló al iniciar sesión (RF-01) | [I] |
+| Un usuario desactivado no puede restablecer su contraseña | RF-24 exige usuario activo | [P] / [I] |
 | Un enlace nuevo invalida los enlaces anteriores del mismo usuario | Práctica de seguridad habitual | [I] / [PEND] |
 | El enlace no contiene la contraseña ni datos personales | Práctica de seguridad habitual | [I] |
 | Reglas de la nueva contraseña (longitud, complejidad) | No definidas (pendiente desde HU-003 y HU-004) | [PEND] |
 | Si el correo es único entre usuarios | No definido (pendiente desde HU-003 y HU-004) | [PEND] |
-| Si el restablecimiento exige captcha o tiene límite de solicitudes por tiempo | No definido (NFR-014 aplica al inicio de sesión y al registro del paciente) | [PEND] |
+| Si el restablecimiento exige captcha o tiene límite de solicitudes por tiempo | No definido (RNF-14 aplica al inicio de sesión y al registro del paciente) | [PEND] |
 | Si se cierran las sesiones abiertas al cambiar la contraseña | No definido | [PEND] |
 | Si se envía un aviso al correo tras el cambio de contraseña | No definido; notificaciones fuera de alcance | [PEND] |
 
@@ -960,16 +997,16 @@ Feature: Gestionar usuarios
 
 ### 4. Reglas de negocio
 
-#### RN-01 — Enlace de un solo uso y con vencimiento (NFR-006)
+#### RN-01 — Enlace de un solo uso y con vencimiento (RNF-06)
 El enlace de restablecimiento solo puede usarse una vez y vence en un plazo definido (propuesta: 60 minutos).
 
-#### RN-02 — Usuario activo con correo registrado (FR-024)
+#### RN-02 — Usuario activo con correo registrado (RF-24)
 Solo los usuarios activos con correo registrado reciben el enlace. Un usuario desactivado no puede restablecer su contraseña.
 
 #### RN-03 — Enlace usado o vencido se rechaza
-Un enlace ya usado o vencido no permite definir una nueva contraseña (FR-024).
+Un enlace ya usado o vencido no permite definir una nueva contraseña (RF-24).
 
-#### RN-04 — Contraseña protegida (NFR-003)
+#### RN-04 — Contraseña protegida (RNF-03)
 La nueva contraseña se almacena cifrada con hash y nunca en texto plano. No se envía por correo.
 
 #### RN-05 — Sin revelar la existencia del correo
@@ -1039,7 +1076,7 @@ El correo se usa únicamente para el restablecimiento de contraseña; no se env�
 #### CA-05 — Vencimiento en 60 minutos
 **Dado que** se envió un enlace de restablecimiento
 **Cuando** pasan más de 60 minutos sin usarlo
-**Entonces** el enlace deja de ser válido (NFR-006).
+**Entonces** el enlace deja de ser válido (RNF-06).
 
 #### CA-06 — Correo no registrado
 **Dado que** se solicita el restablecimiento con un correo que no está registrado
@@ -1054,7 +1091,7 @@ El correo se usa únicamente para el restablecimiento de contraseña; no se env�
 #### CA-08 — Contraseña protegida
 **Dado que** el usuario definió una nueva contraseña
 **Cuando** se inspecciona la base de datos
-**Entonces** la contraseña aparece cifrada con hash y no en texto plano (NFR-003).
+**Entonces** la contraseña aparece cifrada con hash y no en texto plano (RNF-03).
 
 #### CA-09 — Contraseña anterior deja de servir
 **Dado que** el usuario restableció su contraseña
@@ -1207,10 +1244,10 @@ Feature: Restablecer contraseña por correo
 |---|---|
 | Reglas de la nueva contraseña (longitud mínima, complejidad); pendiente desde HU-003 y HU-004 | Pendiente de definición |
 | Unicidad del correo entre usuarios: si dos cuentas comparten correo, qué cuenta se restablece; pendiente desde HU-003 y HU-004 | Pendiente de definición |
-| Si el restablecimiento exige captcha o tiene límite de solicitudes por tiempo para evitar abuso (NFR-014 cubre solo inicio de sesión y registro del paciente) | Pendiente de definición |
+| Si el restablecimiento exige captcha o tiene límite de solicitudes por tiempo para evitar abuso (RNF-14 cubre solo inicio de sesión y registro del paciente) | Pendiente de definición |
 | Si al cambiar la contraseña se cierran las sesiones abiertas del usuario | Pendiente de definición |
 | Si se envía un aviso al correo cuando la contraseña fue cambiada | Pendiente de definición (las notificaciones están fuera de alcance salvo este envío) |
-| Confirmación del plazo de 60 minutos de NFR-006 (valor propuesto) | Pendiente de confirmación |
+| Confirmación del plazo de 60 minutos de RNF-06 (valor propuesto) | Pendiente de confirmación |
 | Texto del correo y del mensaje genérico mostrado al usuario | Pendiente de definición |
 | Qué ocurre si un usuario interno no tiene correo registrado (¿quién restablece su contraseña?, ¿el Administrador?) | Pendiente de definición |
 
@@ -1234,12 +1271,12 @@ Feature: Restablecer contraseña por correo
 | Título | Autorregistro y actualización de datos del paciente |
 | Módulo | Pacientes |
 | Actor principal | Paciente (visitante sin cuenta para el registro; paciente autenticado para la actualización) **[P]** |
-| Prioridad | Alta **[P]** (FR-004) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-04) |
 | Estimación | 5 Story Points — *Justificación:* dos flujos (registro y edición), 8 campos con validaciones, unicidad de documento, captcha accesible con bloqueo temporal y creación de cuenta con rol y contraseña protegida. Complejidad media. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-004 · F-03 → O-01, O-03 → P-01, P-04 · BR-010 · NFR-003, NFR-005, NFR-014 · CU-01 (requisito previo: cuenta de paciente).
+**Trazabilidad:** RF-04 · F-03 → O-01, O-03 → P-01, P-04 · BR-010 · RNF-03, RNF-05, RNF-14 · CU-01 (requisito previo: cuenta de paciente).
 
 ---
 
@@ -1254,9 +1291,9 @@ Feature: Restablecer contraseña por correo
 | Datos de registro | Nombres, apellidos, documento de identidad, correo, teléfono, usuario, contraseña y captcha | [P]; el documento de identidad es [PR] |
 | Rol de la cuenta creada | Paciente | [P] |
 | Documento de identidad repetido | Se rechaza el registro | [P] |
-| Captcha en el registro | Aplica al registro del paciente (aritmético, accesible, con bloqueo temporal tras 5 intentos fallidos seguidos) | [P] (NFR-014) |
+| Captcha en el registro | Aplica al registro del paciente (aritmético, accesible, con bloqueo temporal tras 5 intentos fallidos seguidos) | [P] (RNF-14) |
 | Campos obligatorios | "Datos obligatorios" sin lista explícita; se asumen todos los campos de registro | [I] |
-| Contraseña cifrada con hash | Sí | [PR] (NFR-003) |
+| Contraseña cifrada con hash | Sí | [PR] (RNF-03) |
 | Qué campos puede editar el paciente | El SRS dice "editar sus datos" sin precisar | [PEND] |
 | Si el documento de identidad es editable | No definido | [PEND] |
 | Reglas de la contraseña, formato del documento y del teléfono | No definidos | [PEND] |
@@ -1277,16 +1314,16 @@ Feature: Restablecer contraseña por correo
 ### 4. Reglas de negocio
 
 #### RN-01 — Documento de identidad único
-No puede registrarse un paciente cuyo documento de identidad ya exista (FR-004).
+No puede registrarse un paciente cuyo documento de identidad ya exista (RF-04).
 
 #### RN-02 — Cuenta con rol Paciente
 El registro crea una cuenta con el rol Paciente; el paciente no puede asignarse otro rol (BR-010, BR-005).
 
 #### RN-03 — Captcha obligatorio en el registro
-El registro exige resolver un captcha aritmético sencillo en texto, compatible con lectores de pantalla. Tras 5 intentos fallidos seguidos, se aplica un bloqueo temporal (NFR-014). *La duración del bloqueo está pendiente de definición.*
+El registro exige resolver un captcha aritmético sencillo en texto, compatible con lectores de pantalla. Tras 5 intentos fallidos seguidos, se aplica un bloqueo temporal (RNF-14). *La duración del bloqueo está pendiente de definición.*
 
 #### RN-04 — Contraseña protegida
-La contraseña se almacena cifrada con hash y nunca en texto plano (NFR-003).
+La contraseña se almacena cifrada con hash y nunca en texto plano (RNF-03).
 
 #### RN-05 — Solo datos propios
 El paciente solo puede ver y editar sus propios datos (BR-010).
@@ -1527,12 +1564,12 @@ Feature: Autorregistro y actualización de datos del paciente
 | Título | Registrar y editar pacientes |
 | Módulo | Pacientes |
 | Actor principal | Personal administrativo **[P]** |
-| Prioridad | Alta **[P]** (FR-005) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-05) |
 | Estimación | 3 Story Points — *Justificación:* registro, edición y búsqueda de pacientes con validaciones de obligatoriedad y unicidad del documento; reutiliza los campos y reglas de HU-004 y no incluye captcha ni bloqueo. Complejidad baja-media. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-005 · F-03 → O-01, O-03 → P-01, P-04 · BR-006, BR-008, BR-010 · CU-02 (flujo "Busca o registra al paciente").
+**Trazabilidad:** RF-05 · F-03 → O-01, O-03 → P-01, P-04 · BR-006, BR-008, BR-010 · CU-02 (flujo "Busca o registra al paciente").
 
 ---
 
@@ -1544,15 +1581,15 @@ Feature: Autorregistro y actualización de datos del paciente
 | Necesidad | Registrar y editar pacientes; buscarlos por nombre o documento | [P] |
 | Valor | Atender presencial o telefónicamente a pacientes sin cuenta y agilizar la reserva (P-04, O-03); centralizar datos (O-01) | [P] |
 | Módulo | Pacientes (F-03) | [P] |
-| Datos | Mismos que HU-004, "a nombre del paciente": nombres, apellidos, documento de identidad, correo, teléfono (y usuario y contraseña según se defina) | [P] "igual que FR-004" |
-| Documento único | Heredado de FR-004: documento ya existente se rechaza | [P] / [I] |
+| Datos | Mismos que HU-004, "a nombre del paciente": nombres, apellidos, documento de identidad, correo, teléfono (y usuario y contraseña según se defina) | [P] "igual que RF-04" |
+| Documento único | Heredado de RF-04: documento ya existente se rechaza | [P] / [I] |
 | Resultado esperado | El paciente queda disponible para reservar citas | [P] |
 | Búsqueda | Por nombre o documento | [P] |
 | Límite del rol | No accede a información clínica | [P] (BR-006) |
-| Los registros no se eliminan | BR-008 citada en FR-005 | [P] |
-| Si se crea cuenta de usuario (usuario y contraseña) para el paciente registrado por el personal | FR-005 dice "igual que FR-004" pero la aceptación habla de un "paciente sin cuenta" | [PEND] |
-| Si se exige captcha al personal | NFR-014 lo aplica al registro y al inicio de sesión del paciente; no se menciona para el personal | [I] no se exige / [PEND] |
-| Si el personal puede desactivar pacientes | FR-005 solo menciona registrar y editar | [PEND] |
+| Los registros no se eliminan | BR-008 citada en RF-05 | [P] |
+| Si se crea cuenta de usuario (usuario y contraseña) para el paciente registrado por el personal | RF-05 dice "igual que RF-04" pero la aceptación habla de un "paciente sin cuenta" | [PEND] |
+| Si se exige captcha al personal | RNF-14 lo aplica al registro y al inicio de sesión del paciente; no se menciona para el personal | [I] no se exige / [PEND] |
+| Si el personal puede desactivar pacientes | RF-05 solo menciona registrar y editar | [PEND] |
 | Si el personal puede editar el documento de identidad | No definido | [PEND] |
 | Tipo de coincidencia de la búsqueda (parcial o exacta) | No definido | [PEND] |
 | Convivencia con el autorregistro (HU-004) cuando el documento ya existe | No definida | [PEND] |
@@ -1572,7 +1609,7 @@ Feature: Autorregistro y actualización de datos del paciente
 El Personal administrativo registra pacientes y asiste en la reserva y gestión de citas; no accede a información clínica.
 
 #### RN-02 — Documento de identidad único
-No puede registrarse un paciente cuyo documento de identidad ya exista (regla de FR-004, aplicable por "igual que FR-004").
+No puede registrarse un paciente cuyo documento de identidad ya exista (regla de RF-04, aplicable por "igual que RF-04").
 
 #### RN-03 — Sin eliminación (BR-008)
 Los registros no se eliminan; el Personal administrativo registra y edita, no elimina pacientes **[I]**.
@@ -1581,7 +1618,7 @@ Los registros no se eliminan; el Personal administrativo registra y edita, no el
 En la búsqueda y la edición solo se muestran datos personales y de contacto; nunca información clínica (BR-006, BR-011).
 
 #### RN-05 — Paciente disponible para reservar
-Un paciente registrado queda disponible para que se le reserve una cita (FR-005, aceptación; HU-012).
+Un paciente registrado queda disponible para que se le reserve una cita (RF-05, aceptación; HU-012).
 
 ---
 
@@ -1807,12 +1844,12 @@ Feature: Registrar y editar pacientes
 | Título | Gestionar centros médicos |
 | Módulo | Catálogos y disponibilidad |
 | Actor principal | Administrador **[P]** |
-| Prioridad | Alta **[P]** (FR-006) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-06) |
 | Estimación | 2 Story Points — *Justificación:* catálogo simple con 3 campos, edición y activación/desactivación, sin cálculos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-006 · F-04 → O-01 → P-01 · BR-004, BR-005, BR-008 · A-03 (dos centros en una única instalación y base de datos) · CU-05.
+**Trazabilidad:** RF-06 · F-04 → O-01 → P-01 · BR-004, BR-005, BR-008 · A-03 (dos centros en una única instalación y base de datos) · CU-05.
 
 ---
 
@@ -1827,8 +1864,8 @@ Feature: Registrar y editar pacientes
 | Datos | Nombre, dirección y teléfono del centro | [PR] |
 | Cantidad de centros | El sistema gestiona dos centros médicos | [P] |
 | Los centros se desactivan, no se eliminan | Sí | [P] (BR-008) |
-| Un centro desactivado no se ofrece para nuevas reservas | Análogo a lo definido para especialidades (FR-007) | [I] |
-| Las citas previas de un centro desactivado se conservan | Análogo a FR-007 y BR-008 | [I] |
+| Un centro desactivado no se ofrece para nuevas reservas | Análogo a lo definido para especialidades (RF-07) | [I] |
+| Las citas previas de un centro desactivado se conservan | Análogo a RF-07 y BR-008 | [I] |
 | Nombre de centro único | No definido | [PEND] |
 | Si el sistema limita a dos centros o permite más | No definido | [PEND] |
 | Qué ocurre con médicos, horarios y citas Confirmadas futuras al desactivar un centro | No definido | [PEND] |
@@ -1852,7 +1889,7 @@ Solo el Administrador gestiona centros médicos.
 Los centros se desactivan, no se eliminan.
 
 #### RN-03 — El paciente elige el centro
-Los centros activos aparecen como opción para el paciente al buscar disponibilidad y reservar (FR-006 aceptación; alcance 1.2, punto 3).
+Los centros activos aparecen como opción para el paciente al buscar disponibilidad y reservar (RF-06 aceptación; alcance 1.2, punto 3).
 
 #### RN-04 — Un médico pertenece a un único centro (BR-004)
 Cada médico se asigna a un solo centro (se aplica en HU-008). El centro es la referencia de esa asignación.
@@ -2052,12 +2089,12 @@ Feature: Gestionar centros médicos
 | Título | Gestionar especialidades |
 | Módulo | Catálogos y disponibilidad |
 | Actor principal | Administrador **[P]** |
-| Prioridad | Alta **[P]** (FR-007) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-07) |
 | Estimación | 2 Story Points — *Justificación:* catálogo simple con 2 campos, edición y activación/desactivación, sin cálculos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-007 · F-05 → O-01 → P-01 · BR-005, BR-008 · CU-05.
+**Trazabilidad:** RF-07 · F-05 → O-01 → P-01 · BR-005, BR-008 · CU-05.
 
 ---
 
@@ -2071,7 +2108,7 @@ Feature: Gestionar centros médicos
 | Módulo | Catálogos y disponibilidad (F-05) | [P] |
 | Datos | Nombre y descripción | [P] |
 | Las especialidades se desactivan, no se eliminan | Sí | [P] (BR-008) |
-| Una especialidad desactivada no se ofrece para nuevas reservas y las citas previas se conservan | Sí | [P] (FR-007, aceptación) |
+| Una especialidad desactivada no se ofrece para nuevas reservas y las citas previas se conservan | Sí | [P] (RF-07, aceptación) |
 | Nombre de especialidad único | No definido; se infiere por consistencia del catálogo | [I] / [PEND] |
 | Obligatoriedad de la descripción | No definida | [PEND] |
 | Efecto sobre médicos y horarios asociados al desactivar | No definido | [PEND] |
@@ -2096,7 +2133,7 @@ Solo el Administrador gestiona especialidades.
 Las especialidades se desactivan, no se eliminan.
 
 #### RN-03 — Especialidad desactivada
-Una especialidad desactivada no se ofrece para nuevas reservas, y las citas previas se conservan (FR-007).
+Una especialidad desactivada no se ofrece para nuevas reservas, y las citas previas se conservan (RF-07).
 
 #### RN-04 — Nombre único
 No pueden existir dos especialidades con el mismo nombre **[I]**.
@@ -2292,12 +2329,12 @@ Feature: Gestionar especialidades
 | Título | Gestionar médicos |
 | Módulo | Catálogos y disponibilidad |
 | Actor principal | Administrador **[P]** |
-| Prioridad | Alta **[P]** (FR-008) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-08) |
 | Estimación | 3 Story Points — *Justificación:* registro y edición con datos personales, vínculo con tres entidades (especialidad, centro, usuario), regla de un único centro por médico y activación/desactivación. Complejidad media-baja. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-008 · F-06 → O-01, O-04 → P-01, P-03 · BR-004, BR-005, BR-008 · CU-05.
+**Trazabilidad:** RF-08 · F-06 → O-01, O-04 → P-01, P-03 · BR-004, BR-005, BR-008 · CU-05.
 
 ---
 
@@ -2311,11 +2348,11 @@ Feature: Gestionar especialidades
 | Módulo | Catálogos y disponibilidad (F-06) | [P] |
 | Datos | Datos personales y de contacto, especialidad, centro médico y usuario asociado | [P] |
 | Cada médico pertenece a un único centro | Sí; impedir asignarlo a un segundo centro | [P] (BR-004) |
-| Los médicos se desactivan, no se eliminan | Catálogos y usuarios se desactivan (BR-008); FR-008 cita BR-008 | [P] |
-| Operaciones: crear, editar, activar y desactivar | FR-008 solo detalla la asignación al centro; se completa por analogía con FR-006 y FR-007 | [I] |
-| Un médico tiene una sola especialidad | FR-008 dice "especialidad" en singular | [I] |
-| El usuario asociado tiene rol Médico y se vincula a un solo médico | Coherente con FR-003, FR-017 y FR-018 | [I] |
-| Un médico inactivo no se ofrece para nuevas reservas | Análogo a FR-007 | [I] |
+| Los médicos se desactivan, no se eliminan | Catálogos y usuarios se desactivan (BR-008); RF-08 cita BR-008 | [P] |
+| Operaciones: crear, editar, activar y desactivar | RF-08 solo detalla la asignación al centro; se completa por analogía con RF-06 y RF-07 | [I] |
+| Un médico tiene una sola especialidad | RF-08 dice "especialidad" en singular | [I] |
+| El usuario asociado tiene rol Médico y se vincula a un solo médico | Coherente con RF-03, RF-17 y RF-18 | [I] |
+| Un médico inactivo no se ofrece para nuevas reservas | Análogo a RF-07 | [I] |
 | Lista exacta de datos personales y de contacto | No definida | [PEND] |
 | Si el usuario asociado se crea en esta HU o se selecciona uno ya creado en HU-003 | No definido | [PEND] |
 | Si se puede cambiar el centro de un médico ya registrado | No definido (BR-004 solo impide asignar un segundo centro) | [PEND] |
@@ -2345,7 +2382,7 @@ Cada médico pertenece a un único centro médico. El sistema impide asignarlo a
 Los médicos se desactivan, no se eliminan **[I]**, y sus registros (citas, atenciones) se conservan.
 
 #### RN-04 — Médico vinculado a especialidad, centro y usuario
-Todo médico tiene una especialidad, un centro y un usuario asociado (FR-008).
+Todo médico tiene una especialidad, un centro y un usuario asociado (RF-08).
 
 #### RN-05 — Médico inactivo no recibe nuevas reservas
 Un médico desactivado no se ofrece para nuevas reservas **[I]**.
@@ -2565,12 +2602,12 @@ Feature: Gestionar médicos
 | Título | Gestionar horarios de atención |
 | Módulo | Catálogos y disponibilidad |
 | Actor principal | Administrador **[P]** |
-| Prioridad | Alta **[P]** (FR-009) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-09) |
 | Estimación | 5 Story Points — *Justificación:* generación de franjas a partir de días, hora de inicio, hora de fin y duración configurable; validación de solapamiento por médico; y posible impacto sobre citas existentes al modificar un horario. Complejidad media. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-009 · F-07 → O-02, O-04 → P-02, P-03 · BR-005, BR-009 · A-02 (zona horaria America/La_Paz) · CU-05 (flujo alterno: horario solapado se rechaza).
+**Trazabilidad:** RF-09 · F-07 → O-02, O-04 → P-02, P-03 · BR-005, BR-009 · A-02 (zona horaria America/La_Paz) · CU-05 (flujo alterno: horario solapado se rechaza).
 
 ---
 
@@ -2591,7 +2628,7 @@ Feature: Gestionar médicos
 | El centro del horario es el centro del médico | Por BR-004 (un médico, un solo centro) | [I] |
 | Hora de fin posterior a la de inicio | Condición lógica de validez | [I] |
 | Zona horaria America/La_Paz, hora de 24 horas, fecha dd/mm/aaaa | Sí | [I] (A-02) / [PR] (SRS 6.3) |
-| Operaciones: registrar, editar y desactivar horarios | FR-009 solo detalla el registro; se completa por analogía con los demás catálogos | [I] |
+| Operaciones: registrar, editar y desactivar horarios | RF-09 solo detalla el registro; se completa por analogía con los demás catálogos | [I] |
 | Si "días" son días de la semana recurrentes o fechas específicas | No definido | [PEND] |
 | Vigencia del horario (fecha de inicio y fin) | No definida | [PEND] |
 | Si la duración de franja se define por horario o es general | No definido ("configurable por el Administrador") | [PEND] |
@@ -2614,10 +2651,10 @@ Feature: Gestionar médicos
 Solo el Administrador gestiona horarios de atención.
 
 #### RN-02 — Sin solape de horarios del mismo médico
-No se puede registrar un horario que se solape con otro del mismo médico (FR-009).
+No se puede registrar un horario que se solape con otro del mismo médico (RF-09).
 
 #### RN-03 — Franjas reservables
-El horario genera franjas reservables de la duración indicada; por defecto 30 minutos, configurable por el Administrador (FR-009).
+El horario genera franjas reservables de la duración indicada; por defecto 30 minutos, configurable por el Administrador (RF-09).
 
 #### RN-04 — Reservas solo dentro del horario (BR-009)
 No se pueden reservar citas fuera del horario de atención del médico. Las franjas generadas por este horario son las únicas reservables.
@@ -2849,12 +2886,12 @@ Feature: Gestionar horarios de atención
 | Título | Consultar disponibilidad |
 | Módulo | Catálogos y disponibilidad |
 | Actor principal | Paciente y Personal administrativo **[P]** |
-| Prioridad | Alta **[P]** (FR-010) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-10) |
 | Estimación | 3 Story Points — *Justificación:* consulta de solo lectura con 4 filtros encadenados y cálculo de franjas libres (excluyendo ocupadas y pasadas); la complejidad está en la consistencia con reservas y cancelaciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-010 · F-07, F-08 → O-03 → P-03 · BR-002, BR-009 · NFR-001, NFR-002 · CU-01 y CU-02 (paso previo a reservar).
+**Trazabilidad:** RF-10 · F-07, F-08 → O-03 → P-03 · BR-002, BR-009 · RNF-01, RNF-02 · CU-01 y CU-02 (paso previo a reservar).
 
 ---
 
@@ -2871,12 +2908,12 @@ Feature: Gestionar horarios de atención
 | Una franja ya reservada no aparece como libre | Sí | [P] (aceptación y BR-002) |
 | No se ofrecen franjas pasadas ni fuera del horario de atención | Sí | [I] (BR-009) |
 | Solo se muestran centros, especialidades y médicos activos | Coherente con HU-006, HU-007 y HU-008 | [I] |
-| Una franja de una cita cancelada o reprogramada vuelve a ser libre | FR-013 libera la franja al cancelar; FR-014 cambia la original a Reprogramada | [P] / [I] |
+| Una franja de una cita cancelada o reprogramada vuelve a ser libre | RF-13 libera la franja al cancelar; RF-14 cambia la original a Reprogramada | [P] / [I] |
 | Filtros en cascada (centro → especialidad → médico → fecha) | Facilita elegir | [I] |
-| La consulta exige sesión iniciada | Coherente con FR-011 (paciente autenticado) y HU-002 | [I] |
+| La consulta exige sesión iniciada | Coherente con RF-11 (paciente autenticado) y HU-002 | [I] |
 | La consulta no modifica datos | Operación de solo lectura | [I] |
 | Si el filtro de médico es opcional (ver todos los médicos de una especialidad) | No definido | [PEND] |
-| Si se consulta una fecha o un rango de fechas | FR-010 indica "fecha" | [PEND] (se asume una fecha) |
+| Si se consulta una fecha o un rango de fechas | RF-10 indica "fecha" | [PEND] (se asume una fecha) |
 | Anticipación máxima y mínima para reservar (por ejemplo, ¿se ofrece una franja que empieza en 10 minutos?) | No definida (BR-003 solo regula cancelar o reprogramar) | [PEND] |
 | Si se avisa al paciente que ya tiene una cita ese día (BR-001) al consultar | No definido (BR-001 se valida al reservar) | [PEND] |
 
@@ -2898,7 +2935,7 @@ No puede existir más de una cita activa para el mismo médico, fecha y hora; po
 No se pueden reservar citas en fechas u horas pasadas ni fuera del horario de atención del médico; por eso no se muestran franjas pasadas ni fuera de horario.
 
 #### RN-03 — Franjas liberadas
-Al cancelar una cita, su franja queda libre (FR-013) y vuelve a mostrarse como disponible. Una cita reprogramada libera su franja original **[I]**.
+Al cancelar una cita, su franja queda libre (RF-13) y vuelve a mostrarse como disponible. Una cita reprogramada libera su franja original **[I]**.
 
 #### RN-04 — Alcance de los roles
 Solo el Paciente y el Personal administrativo consultan la disponibilidad (HU-002, matriz de acceso).
@@ -2988,7 +3025,7 @@ Se ofrecen únicamente centros, especialidades y médicos activos **[I]**.
 #### CA-10 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** se consulta la disponibilidad
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -3025,7 +3062,7 @@ Esta HU es de solo lectura; ninguna consulta, exitosa o fallida:
 - Crea, modifica o bloquea franjas ni citas.
 - Reserva una franja por el solo hecho de mostrarla.
 
-Una franja mostrada como libre puede ser tomada por otra persona antes de confirmar; la reserva debe revalidar la disponibilidad en el momento de confirmar (HU-011, BR-002 y NFR-008).
+Una franja mostrada como libre puede ser tomada por otra persona antes de confirmar; la reserva debe revalidar la disponibilidad en el momento de confirmar (HU-011, BR-002 y RNF-08).
 
 ---
 
@@ -3114,12 +3151,12 @@ Feature: Consultar disponibilidad
 | Título | Reservar cita |
 | Módulo | Citas |
 | Actor principal | Paciente **[P]** |
-| Prioridad | Alta **[P]** (FR-011) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-11) |
 | Estimación | 8 Story Points — *Justificación:* núcleo del sistema; combina tres validaciones de negocio (una cita por día, sin duplicados, dentro del horario), manejo de concurrencia con garantía en base de datos, operación sin registros parciales y un objetivo de tiempo de 5 minutos. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-011 · F-08 → O-02, O-03 → P-02, P-03, P-04 · BR-001, BR-002, BR-009 · CON-09 · NFR-001, NFR-002, NFR-008 · A-04 · CU-01.
+**Trazabilidad:** RF-11 · F-08 → O-02, O-03 → P-02, P-03, P-04 · BR-001, BR-002, BR-009 · CON-09 · RNF-01, RNF-02, RNF-08 · A-04 · CU-01.
 
 ---
 
@@ -3136,11 +3173,11 @@ Feature: Consultar disponibilidad
 | Salida | Confirmación en pantalla con centro, médico, especialidad, fecha y hora | [P] |
 | Tiempo máximo | 5 minutos desde que el paciente autenticado inicia la reserva hasta ver la confirmación | [P] / [PR] (A-04) |
 | Una cita activa por día por paciente, en cualquier especialidad y centro | Sí | [P] (BR-001, CON-09) |
-| Una sola cita activa por médico, fecha y hora | Sí; la unicidad la garantiza también la base de datos | [P] (BR-002, NFR-008) |
+| Una sola cita activa por médico, fecha y hora | Sí; la unicidad la garantiza también la base de datos | [P] (BR-002, RNF-08) |
 | No se reserva en fechas u horas pasadas ni fuera del horario | Sí | [I] (BR-009) |
 | Si dos pacientes reservan la misma franja, solo uno la obtiene | Sí | [P] |
 | Si la franja fue tomada por otro, se pide elegir otra | Sí | [P] (CU-01) |
-| Una cita Cancelada o Reprogramada no cuenta como activa para BR-001 | FR-013 y FR-014 | [P] / [I] |
+| Una cita Cancelada o Reprogramada no cuenta como activa para BR-001 | RF-13 y RF-14 | [P] / [I] |
 | Obligatoriedad y longitud del motivo de la consulta | No definidas | [PEND] |
 | Notificación de la confirmación por correo o mensaje | Fuera de alcance en v1; solo confirmación en pantalla | [P] |
 | Anticipación mínima y máxima para reservar | No definida | [PEND] |
@@ -3168,9 +3205,9 @@ No puede existir más de una cita activa para el mismo médico, fecha y hora.
 No se pueden reservar citas en fechas u horas pasadas ni fuera del horario de atención del médico.
 
 #### RN-04 — Estado inicial Confirmada
-La cita reservada se registra en estado Confirmada y bloquea la franja (FR-011).
+La cita reservada se registra en estado Confirmada y bloquea la franja (RF-11).
 
-#### RN-05 — Unicidad garantizada por la base de datos (NFR-008)
+#### RN-05 — Unicidad garantizada por la base de datos (RNF-08)
 Ante reservas simultáneas no se generan citas duplicadas; la unicidad la garantiza también la base de datos.
 
 #### RN-06 — Cita a nombre del propio paciente
@@ -3191,7 +3228,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 4. **Resultado exitoso:** se registra la cita en estado Confirmada, la franja queda bloqueada y se muestra en pantalla la confirmación con centro, médico, especialidad, fecha y hora.
 5. **Resultado ante error:** se informa el motivo del rechazo (ya tiene cita ese día, franja ya tomada, etc.); si la franja fue tomada, se invita a elegir otra.
 6. **Información que se actualiza:** se crea la cita y se bloquea la franja. Nada más.
-7. **Tiempo:** el proceso completo, desde que el paciente autenticado inicia la reserva hasta ver la confirmación, debe poder completarse en máximo 5 minutos (NFR-001).
+7. **Tiempo:** el proceso completo, desde que el paciente autenticado inicia la reserva hasta ver la confirmación, debe poder completarse en máximo 5 minutos (RNF-01).
 
 ---
 
@@ -3219,7 +3256,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 #### CA-02 — Tiempo de reserva
 **Dado que** un paciente autenticado inicia la reserva
 **Cuando** completa el proceso de selección y confirmación
-**Entonces** puede ver la confirmación en pantalla en un máximo de 5 minutos desde que inició (NFR-001).
+**Entonces** puede ver la confirmación en pantalla en un máximo de 5 minutos desde que inició (RNF-01).
 
 #### CA-03 — Una cita por día
 **Dado que** un paciente ya tiene una cita Confirmada el día D en cualquier especialidad o centro
@@ -3264,7 +3301,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 #### CA-11 — Sin duplicados bajo concurrencia
 **Dado que** múltiples pacientes reservan simultáneamente la misma franja
 **Cuando** se procesan todas las solicitudes
-**Entonces** existe una única cita activa para ese médico, fecha y hora (NFR-008).
+**Entonces** existe una única cita activa para ese médico, fecha y hora (RNF-08).
 
 #### CA-12 — Solo para el propio paciente
 **Dado que** un paciente está autenticado
@@ -3415,12 +3452,12 @@ Feature: Reservar cita
 | Título | Reservar cita asistida |
 | Módulo | Citas |
 | Actor principal | Personal administrativo **[P]** |
-| Prioridad | Alta **[P]** (FR-012) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-12) |
 | Estimación | 5 Story Points — *Justificación:* reutiliza las validaciones y el manejo de concurrencia de HU-011 y añade la selección del paciente y el control del rol; menor que HU-011 porque la lógica central ya existe. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-012 · F-08 → O-02, O-03 → P-02, P-04 · BR-001, BR-002, BR-006, BR-009 · CON-09 · NFR-002, NFR-008 · CU-02.
+**Trazabilidad:** RF-12 · F-08 → O-02, O-03 → P-02, P-04 · BR-001, BR-002, BR-006, BR-009 · CON-09 · RNF-02, RNF-08 · CU-02.
 
 ---
 
@@ -3433,16 +3470,16 @@ Feature: Reservar cita
 | Valor | Reducir la sobrecarga y el tiempo de agendamiento del personal (P-04); evitar conflictos de horario (P-02, O-02) | [P] |
 | Módulo | Citas (F-08) | [P] |
 | Precondición | Paciente registrado | [P] |
-| Datos y proceso | Igual que FR-011, seleccionando al paciente: centro, especialidad, médico, fecha, franja y motivo | [P] |
+| Datos y proceso | Igual que RF-11, seleccionando al paciente: centro, especialidad, médico, fecha, franja y motivo | [P] |
 | Estado inicial de la cita | Confirmada, a nombre del paciente | [P] (aceptación) |
 | Una cita activa por paciente por día | Sí | [P] (BR-001, CU-02 flujo alterno) |
 | Una sola cita activa por médico, fecha y hora | Sí | [P] (BR-002) |
 | Solo dentro del horario y a futuro | Sí | [I] (BR-009) |
 | El personal no accede a información clínica | Sí | [P] / [PR] (BR-006) |
 | Flujo habitual: busca o registra al paciente, elige la franja y confirma | Sí | [P] (CU-02) |
-| El paciente puede o no tener cuenta de usuario | FR-005 prevé pacientes "sin cuenta" | [P] |
-| El objetivo de 5 minutos (NFR-001) se define para el paciente con cuenta | No se extiende explícitamente a la reserva asistida | [PEND] |
-| Si se registra qué usuario del personal creó la cita | No definido (NFR-007 se refiere solo a información clínica) | [PEND] |
+| El paciente puede o no tener cuenta de usuario | RF-05 prevé pacientes "sin cuenta" | [P] |
+| El objetivo de 5 minutos (RNF-01) se define para el paciente con cuenta | No se extiende explícitamente a la reserva asistida | [PEND] |
+| Si se registra qué usuario del personal creó la cita | No definido (RNF-07 se refiere solo a información clínica) | [PEND] |
 | Cómo se confirma la identidad del paciente o su consentimiento | No definido | [PEND] |
 | Obligatoriedad del motivo de consulta | No definida | [PEND] |
 | Cómo se informa la cita al paciente que no tiene cuenta (notificaciones fuera de alcance) | No definido; la confirmación se muestra en pantalla | [PEND] |
@@ -3472,9 +3509,9 @@ No se pueden reservar citas en fechas u horas pasadas ni fuera del horario de at
 El Personal administrativo asiste en la reserva y gestión de citas; no accede a información clínica.
 
 #### RN-05 — Cita a nombre del paciente
-La cita queda registrada a nombre del paciente seleccionado, no del usuario del personal que la crea (FR-012).
+La cita queda registrada a nombre del paciente seleccionado, no del usuario del personal que la crea (RF-12).
 
-#### RN-06 — Unicidad garantizada por la base de datos (NFR-008)
+#### RN-06 — Unicidad garantizada por la base de datos (RNF-08)
 Ante reservas simultáneas, incluidas las hechas por pacientes y personal a la vez, no se generan citas duplicadas.
 
 ---
@@ -3555,7 +3592,7 @@ Ante reservas simultáneas, incluidas las hechas por pacientes y personal a la v
 #### CA-09 — Sin duplicados bajo concurrencia
 **Dado que** el personal y un paciente (o dos usuarios de personal) reservan la misma franja al mismo tiempo
 **Cuando** ambos confirman
-**Entonces** solo uno obtiene la cita Confirmada y el otro recibe el aviso de franja no disponible (BR-002, NFR-008).
+**Entonces** solo uno obtiene la cita Confirmada y el otro recibe el aviso de franja no disponible (BR-002, RNF-08).
 
 #### CA-10 — Sin acceso a información clínica
 **Dado que** el personal reserva una cita para un paciente
@@ -3679,7 +3716,7 @@ Feature: Reservar cita asistida
 
 | Tema | Estado |
 |---|---|
-| Si el objetivo de 5 minutos (NFR-001) también aplica a la reserva asistida | Pendiente de definición |
+| Si el objetivo de 5 minutos (RNF-01) también aplica a la reserva asistida | Pendiente de definición |
 | Si se registra qué usuario del personal creó o modificó la cita (trazabilidad) | Pendiente de definición |
 | Cómo se verifica la identidad del paciente o su consentimiento al reservar en su nombre | Pendiente de definición |
 | Obligatoriedad, longitud y formato del motivo de la consulta | Pendiente de definición |
@@ -3706,13 +3743,13 @@ Feature: Reservar cita asistida
 | ID | HU-013 |
 | Título | Cancelar cita |
 | Módulo | Citas |
-| Actor principal | Paciente; Personal administrativo en su nombre **[P]** / **[PR]** (FR-013) |
-| Prioridad | Alta **[P]** (FR-013) |
+| Actor principal | Paciente; Personal administrativo en su nombre **[P]** / **[PR]** (RF-13) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-13) |
 | Estimación | 3 Story Points — *Justificación:* cambio de estado con una regla de tiempo (2 horas), liberación de la franja y control de quién puede cancelar; sin cálculos complejos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-013 · F-09 → O-04 → P-03 · BR-003, BR-008 · A-02 (zona horaria America/La_Paz) · CU-03.
+**Trazabilidad:** RF-13 · F-09 → O-04 → P-03 · BR-003, BR-008 · A-02 (zona horaria America/La_Paz) · CU-03.
 
 ---
 
@@ -3728,10 +3765,10 @@ Feature: Reservar cita asistida
 | Proceso | La cita pasa a Cancelada y la franja queda libre | [P] |
 | Regla de tiempo | Solo hasta 2 horas antes de la hora programada | [P] (BR-003) |
 | La cita cancelada se conserva y no se elimina | Los registros no se eliminan (BR-008); estado Cancelada del ciclo de vida | [P] / [PR] |
-| Una cita Cancelada no cuenta como activa para BR-001 | FR-011 y FR-014 hablan de citas activas (Confirmada) | [I] |
+| Una cita Cancelada no cuenta como activa para BR-001 | RF-11 y RF-14 hablan de citas activas (Confirmada) | [I] |
 | Solo se pueden cancelar citas Confirmadas | Solo ellas pueden pasar a Cancelada en el diagrama de estados | [PR] (SRS apéndice D) |
 | El paciente solo cancela sus propias citas | BR-010 y HU-002 | [P] / [I] |
-| La regla de 2 horas también aplica al Personal administrativo | BR-003 es general; FR-013 no la exceptúa | [I] |
+| La regla de 2 horas también aplica al Personal administrativo | BR-003 es general; RF-13 no la exceptúa | [I] |
 | Si el límite es inclusivo (justo 2 horas antes) | "Hasta 2 horas antes" se interpreta como permitido | [I] / [PEND] |
 | Cómo localiza la cita el personal | Mediante la búsqueda de citas (HU-016) | [I] |
 | Si se registra el motivo de la cancelación y quién la realizó | No definido | [PEND] |
@@ -3757,7 +3794,7 @@ Una cita solo puede cancelarse hasta 2 horas antes de su hora programada. Pasado
 Solo una cita en estado Confirmada puede pasar a Cancelada. Las citas Atendida, No asistió, Cancelada y Reprogramada no se pueden cancelar **[I]**.
 
 #### RN-03 — Liberación de la franja
-Al cancelar, la franja queda libre y puede ofrecerse nuevamente en la consulta de disponibilidad (FR-013, HU-010).
+Al cancelar, la franja queda libre y puede ofrecerse nuevamente en la consulta de disponibilidad (RF-13, HU-010).
 
 #### RN-04 — Conservación del registro (BR-008)
 La cita cancelada no se elimina; permanece con estado Cancelada en el historial.
@@ -3766,7 +3803,7 @@ La cita cancelada no se elimina; permanece con estado Cancelada en el historial.
 Una cita Cancelada deja de ser activa y no impide reservar otra cita el mismo día (BR-001) **[I]**.
 
 #### RN-06 — Solo citas propias o gestionadas
-El paciente solo cancela sus propias citas; el Personal administrativo lo hace en nombre del paciente (BR-010, FR-013).
+El paciente solo cancela sus propias citas; el Personal administrativo lo hace en nombre del paciente (BR-010, RF-13).
 
 ---
 
@@ -3991,13 +4028,13 @@ Feature: Cancelar cita
 | ID | HU-014 |
 | Título | Reprogramar cita |
 | Módulo | Citas |
-| Actor principal | Paciente; Personal administrativo en su nombre **[P]** / **[PR]** (FR-014) |
-| Prioridad | Alta **[P]** (FR-014) |
+| Actor principal | Paciente; Personal administrativo en su nombre **[P]** / **[PR]** (RF-14) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-14) |
 | Estimación | 5 Story Points — *Justificación:* operación atómica que combina la regla de 2 horas sobre la cita original, las validaciones de una reserva sobre la nueva, la vinculación entre ambas citas y el manejo de concurrencia. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-014 · F-09 → O-04 → P-03 · BR-001, BR-002, BR-003, BR-009 · NFR-008 · A-02 · CU-03.
+**Trazabilidad:** RF-14 · F-09 → O-04 → P-03 · BR-001, BR-002, BR-003, BR-009 · RNF-08 · A-02 · CU-03.
 
 ---
 
@@ -4020,10 +4057,10 @@ Feature: Cancelar cita
 | La nueva cita puede ser el mismo día que la original | Al excluirse la original de BR-001, no hay conflicto | [I] |
 | La nueva franja debe ser distinta de la original | No tiene sentido reprogramar a la misma | [I] |
 | La nueva cita puede reprogramarse otra vez | Es Confirmada, por lo que cumple las condiciones | [I] |
-| Si se puede cambiar de médico, especialidad o centro al reprogramar | FR-014 solo habla de "una nueva franja libre" | [PEND] |
+| Si se puede cambiar de médico, especialidad o centro al reprogramar | RF-14 solo habla de "una nueva franja libre" | [PEND] |
 | Si el motivo de la consulta se conserva o se puede editar | No definido | [PEND] |
 | Límite de reprogramaciones por cita | No definido | [PEND] |
-| Cómo tratan los reportes el estado Reprogramada | FR-021 no lo lista entre los estados del reporte | [PEND] |
+| Cómo tratan los reportes el estado Reprogramada | RF-21 no lo lista entre los estados del reporte | [PEND] |
 
 ---
 
@@ -4048,7 +4085,7 @@ La nueva franja debe estar libre (sin otra cita activa para ese médico, fecha y
 El paciente no puede tener más de una cita activa por día. Al validar la nueva cita, la cita original no se cuenta, por lo que puede reprogramarse incluso al mismo día.
 
 #### RN-04 — Estados resultantes
-La cita original pasa a Reprogramada y se crea una nueva en estado Confirmada, vinculada a la original (FR-014).
+La cita original pasa a Reprogramada y se crea una nueva en estado Confirmada, vinculada a la original (RF-14).
 
 #### RN-05 — Operación atómica
 La reprogramación se ejecuta completa o no se ejecuta: no puede quedar la original en Reprogramada sin la nueva cita Confirmada, ni ambas activas a la vez.
@@ -4057,7 +4094,7 @@ La reprogramación se ejecuta completa o no se ejecuta: no puede quedar la origi
 La cita original no se elimina; permanece con estado Reprogramada y vinculada a la nueva.
 
 #### RN-07 — Solo citas propias o gestionadas
-El paciente solo reprograma sus propias citas; el Personal administrativo lo hace en nombre del paciente (BR-010, FR-014).
+El paciente solo reprograma sus propias citas; el Personal administrativo lo hace en nombre del paciente (BR-010, RF-14).
 
 ---
 
@@ -4152,7 +4189,7 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 #### CA-12 — Concurrencia
 **Dado que** otro usuario reserva la franja elegida mientras se reprograma
 **Cuando** se confirman ambas operaciones
-**Entonces** solo una obtiene la franja; si pierde la reprogramación, la cita original sigue Confirmada (NFR-008).
+**Entonces** solo una obtiene la franja; si pierde la reprogramación, la cita original sigue Confirmada (RNF-08).
 
 #### CA-13 — Solo citas propias
 **Dado que** un paciente está autenticado
@@ -4296,7 +4333,7 @@ Feature: Reprogramar cita
 | Si existe un límite de reprogramaciones por cita | Pendiente de definición |
 | Si el límite de 2 horas es inclusivo (se asume que sí) | Pendiente de confirmación (igual que HU-013) |
 | Si la regla de 2 horas aplica también al Personal administrativo (se asume que sí) | Pendiente de confirmación (igual que HU-013) |
-| Cómo cuentan las citas Reprogramadas en los reportes (FR-021 no las lista entre los estados) | Pendiente de definición |
+| Cómo cuentan las citas Reprogramadas en los reportes (RF-21 no las lista entre los estados) | Pendiente de definición |
 | Anticipación mínima y máxima de la nueva franja | Pendiente de definición (igual que HU-010 y HU-011) |
 | Notificación al paciente o al médico de la reprogramación | Fuera de alcance en la v1 (SRS 1.2) |
 
@@ -4320,12 +4357,12 @@ Feature: Reprogramar cita
 | Título | Consultar mis citas |
 | Módulo | Citas |
 | Actor principal | Paciente **[P]** |
-| Prioridad | Alta **[P]** (FR-015) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-15) |
 | Estimación | 2 Story Points — *Justificación:* consulta de solo lectura filtrada por el paciente autenticado, con 6 datos por cita; la complejidad se limita a la restricción de visibilidad y al criterio de qué citas se listan. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-015 · F-10 → O-04 → P-03 · BR-010, BR-011 · NFR-002 · A-05 (consultas sobre el último año).
+**Trazabilidad:** RF-15 · F-10 → O-04 → P-03 · BR-010, BR-011 · RNF-02 · A-05 (consultas sobre el último año).
 
 ---
 
@@ -4340,13 +4377,13 @@ Feature: Reprogramar cita
 | Datos mostrados | Fecha, hora, centro, médico, especialidad y estado | [P] |
 | Solo ve sus propias citas | Sí | [P] (aceptación, BR-010) |
 | Estados posibles de la cita | Confirmada, Atendida, Cancelada, No asistió, Reprogramada | [PR] (SRS sección 3) |
-| La lista incluye citas de todos los estados | FR-015 no restringe por estado | [I] |
+| La lista incluye citas de todos los estados | RF-15 no restringe por estado | [I] |
 | No se muestra información clínica | Solo la ve el médico que atendió la cita | [P] (BR-011) |
 | Solo se consultan citas del último año; las anteriores están archivadas | Tras 1 año los registros salen de las consultas normales | [P] / [I] (BR-008, A-05) |
 | Desde la lista se puede cancelar o reprogramar una cita Confirmada | HU-013 y HU-014 parten de esta consulta | [I] |
 | Si "mis citas" muestra solo próximas o también pasadas (diferencia con el historial, HU-020) | No definido | [PEND] |
 | Orden de la lista (por fecha, más reciente primero, etc.) | No definido | [PEND] |
-| Si se muestra el vínculo entre una cita Reprogramada y la nueva | No definido (FR-014 las vincula) | [PEND] |
+| Si se muestra el vínculo entre una cita Reprogramada y la nueva | No definido (RF-14 las vincula) | [PEND] |
 | Si se indica visualmente cuándo ya no se puede cancelar o reprogramar (menos de 2 horas) | No definido | [PEND] |
 
 ---
@@ -4458,7 +4495,7 @@ Cada cita muestra su estado: Confirmada, Atendida, Cancelada, No asistió o Repr
 #### CA-11 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** el paciente consulta sus citas
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -4585,12 +4622,12 @@ Feature: Consultar mis citas
 | Título | Buscar y consultar citas |
 | Módulo | Citas |
 | Actor principal | Personal administrativo y Administrador **[P]** |
-| Prioridad | Media **[P]** (FR-016) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-16) |
 | Estimación | 3 Story Points — *Justificación:* consulta de solo lectura con 5 filtros combinables, control de visibilidad (sin información clínica) y restricción de citas archivadas; sin cálculos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-016 · F-10 → O-04 → P-04 · BR-006, BR-010, BR-011 · NFR-002 · A-05.
+**Trazabilidad:** RF-16 · F-10 → O-04 → P-04 · BR-006, BR-010, BR-011 · RNF-02 · A-05.
 
 ---
 
@@ -4608,14 +4645,14 @@ Feature: Consultar mis citas
 | La información clínica solo la ve el médico que atendió la cita; tampoco el Administrador | Sí | [P] (BR-011) |
 | Estados filtrables | Confirmada, Atendida, Cancelada, No asistió, Reprogramada | [PR] |
 | Solo se consultan citas del último año; las anteriores están archivadas | Sí | [P] / [I] (BR-008, A-05) |
-| Los filtros son opcionales y se pueden combinar | FR-016 no lo detalla | [I] |
+| Los filtros son opcionales y se pueden combinar | RF-16 no lo detalla | [I] |
 | Desde un resultado el personal puede iniciar la cancelación o reprogramación en nombre del paciente | HU-013 y HU-014 parten de esta búsqueda | [I] |
 | Los datos de cada cita incluyen al paciente, además de fecha, hora, centro, médico, especialidad y estado | Necesario para ubicar la cita | [I] |
 | Si el Administrador puede cancelar o reprogramar desde la búsqueda | El SRS solo asigna esas acciones a Paciente y Personal administrativo | [PEND] |
 | Si el motivo de la consulta se muestra al personal y al Administrador | No es "información clínica" según el SRS, pero no se define su visibilidad | [PEND] |
 | Cómo se busca al paciente (nombre, documento) | HU-005 usa nombre o documento; aquí no se detalla | [PEND] |
 | Orden y paginación de resultados | No definidos | [PEND] |
-| Si se permite exportar el listado | No definido (FR-023 exporta reportes) | [PEND] |
+| Si se permite exportar el listado | No definido (RF-23 exporta reportes) | [PEND] |
 
 ---
 
@@ -4638,7 +4675,7 @@ Los resultados nunca incluyen diagnóstico, receta, indicaciones, exámenes ni i
 Las citas con más de 1 año salen de las consultas normales y no se muestran.
 
 #### RN-04 — Solo citas que cumplen el filtro
-El listado contiene únicamente las citas que cumplen todos los filtros aplicados (FR-016).
+El listado contiene únicamente las citas que cumplen todos los filtros aplicados (RF-16).
 
 #### RN-05 — Búsqueda de solo lectura
 La búsqueda no modifica citas; cualquier cambio se realiza en la función correspondiente (HU-013, HU-014).
@@ -4739,7 +4776,7 @@ La búsqueda no modifica citas; cualquier cambio se realiza en la función corre
 #### CA-13 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** el usuario realiza una búsqueda
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -4845,7 +4882,7 @@ Feature: Buscar y consultar citas
 | Comportamiento sin filtros: listar todo el último año o exigir al menos un filtro | Pendiente de definición |
 | Cómo se selecciona el paciente en el filtro (nombre, documento) y si la coincidencia es parcial | Pendiente de definición |
 | Orden y paginación de los resultados | Pendiente de definición |
-| Si se permite exportar el listado (FR-023 solo exporta reportes) | Pendiente de definición |
+| Si se permite exportar el listado (RF-23 solo exporta reportes) | Pendiente de definición |
 | Cómo se presenta el resultado (lista, calendario) | Pendiente de definición (etapa de diseño, SRS 5.1) |
 
 ---
@@ -4868,12 +4905,12 @@ Feature: Buscar y consultar citas
 | Título | Consultar agenda del médico |
 | Módulo | Atención médica e historial |
 | Actor principal | Médico **[P]** |
-| Prioridad | Alta **[P]** (FR-017) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-17) |
 | Estimación | 2 Story Points — *Justificación:* consulta de solo lectura filtrada por el médico autenticado y por fecha, con 4 datos por cita; la complejidad se limita a vincular al usuario con su médico y a la restricción de visibilidad. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-017 · F-10 → O-04 → P-02, P-03 · BR-007, BR-010 · NFR-002 · CU-04 (paso inicial) · A-05.
+**Trazabilidad:** RF-17 · F-10 → O-04 → P-02, P-03 · BR-007, BR-010 · RNF-02 · CU-04 (paso inicial) · A-05.
 
 ---
 
@@ -4888,17 +4925,17 @@ Feature: Buscar y consultar citas
 | Datos mostrados | Citas del médico por fecha, con paciente, hora, motivo y estado | [P] |
 | Solo ve sus propias citas del día | Sí | [P] (aceptación, BR-010) |
 | El médico solo consulta su agenda; no la modifica | Sí | [P] (PD-05, confirmado) |
-| El médico se identifica por el usuario asociado a su registro | FR-008: usuario asociado | [I] |
+| El médico se identifica por el usuario asociado a su registro | RF-08: usuario asociado | [I] |
 | Estados posibles de la cita | Confirmada, Atendida, Cancelada, No asistió, Reprogramada | [PR] |
-| La agenda incluye citas de todos los estados | FR-017 no restringe por estado | [I] |
+| La agenda incluye citas de todos los estados | RF-17 no restringe por estado | [I] |
 | El motivo de la consulta lo ve el médico | Figura explícitamente en las salidas | [P] |
 | La agenda no muestra información clínica de otros médicos | Solo la ve el médico que atendió la cita | [P] (BR-011) |
 | Desde una cita Confirmada propia el médico registra la atención o marca inasistencia | HU-018 y HU-019 parten de esta agenda | [I] |
 | Solo se consultan citas del último año | Tras 1 año pasan a archivo | [P] / [I] (BR-008, A-05) |
 | Si la agenda muestra, para una cita ya Atendida, la información clínica que el propio médico registró | No definido | [PEND] |
-| Si se puede consultar un rango (semana) o solo un día | FR-017 indica "por fecha" | [PEND] |
+| Si se puede consultar un rango (semana) o solo un día | RF-17 indica "por fecha" | [PEND] |
 | Fecha mostrada por defecto al abrir la agenda | No definida (se asume hoy) | [PEND] |
-| Si la agenda muestra también las franjas libres o solo las citas | No definido (FR-017 indica solo citas) | [PEND] |
+| Si la agenda muestra también las franjas libres o solo las citas | No definido (RF-17 indica solo citas) | [PEND] |
 | Orden de las citas | No definido (se asume por hora) | [PEND] |
 
 ---
@@ -4920,7 +4957,7 @@ El médico ve únicamente las citas que le corresponden. No ve la agenda de otro
 El médico consulta su agenda; no crea, cancela ni reprograma citas ni modifica horarios (BR-005, BR-007).
 
 #### RN-03 — Datos de cada cita
-Cada cita muestra paciente, hora, motivo y estado (FR-017).
+Cada cita muestra paciente, hora, motivo y estado (RF-17).
 
 #### RN-04 — Información clínica restringida (BR-011)
 La agenda no expone información clínica de citas atendidas por otros médicos.
@@ -5021,7 +5058,7 @@ Las citas con más de 1 año salen de las consultas normales y no se muestran.
 #### CA-12 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** el médico consulta su agenda
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -5152,12 +5189,12 @@ Feature: Consultar agenda del médico
 | Título | Registrar atención médica |
 | Módulo | Atención médica e historial |
 | Actor principal | Médico **[P]** |
-| Prioridad | Alta **[P]** (FR-018) |
-| Estimación | 5 Story Points — *Justificación:* formulario con 5 datos clínicos, cambio de estado de la cita, control estricto de acceso al médico asignado, conservación de versiones previas en las correcciones y registro de quién modifica y cuándo (NFR-007). **[I]** |
+| Prioridad (MoSCoW) | Must **[P]** (RF-18) |
+| Estimación | 5 Story Points — *Justificación:* formulario con 5 datos clínicos, cambio de estado de la cita, control estricto de acceso al médico asignado, conservación de versiones previas en las correcciones y registro de quién modifica y cuándo (RNF-07). **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-018 · F-11 → O-05 → P-05 · BR-007, BR-008, BR-011 · NFR-007 · CU-04 · Estados de la cita (SRS apéndice D).
+**Trazabilidad:** RF-18 · F-11 → O-05 → P-05 · BR-007, BR-008, BR-011 · RNF-07 · CU-04 · Estados de la cita (SRS apéndice D).
 
 ---
 
@@ -5175,7 +5212,7 @@ Feature: Consultar agenda del médico
 | Correcciones | Conservan el registro previo | [PR] |
 | Solo el médico asignado a la cita registra su información clínica | Sí | [P] (BR-007) |
 | La información clínica solo la ve el médico que atendió la cita | Ni el paciente, ni otros médicos, ni otros roles, incluido el Administrador | [P] (BR-011) |
-| Se registra qué usuario crea o modifica información clínica y cuándo | Sí | [PR] (NFR-007) |
+| Se registra qué usuario crea o modifica información clínica y cuándo | Sí | [PR] (RNF-07) |
 | Citas e información clínica se conservan 1 año consultables y luego 10 años archivados | Sí | [P] (BR-008) |
 | Una cita Atendida no cambia a otro estado | El diagrama de estados no define transiciones desde Atendida | [PR] (apéndice D) |
 | El indicador de próxima visita es solo un sí/no; no genera una cita ni un recordatorio | Sí | [P] (PD-14) / [I] |
@@ -5183,7 +5220,7 @@ Feature: Consultar agenda del médico
 | Qué campos son obligatorios | No definido | [PEND] |
 | Longitud máxima y formato de cada campo | No definidos | [PEND] |
 | Si se puede registrar la atención antes de la hora de la cita o en un día posterior | No definido | [PEND] |
-| Cómo se corrige un registro y qué se muestra de las versiones anteriores | FR-018 solo indica que se conserva el registro previo | [PEND] |
+| Cómo se corrige un registro y qué se muestra de las versiones anteriores | RF-18 solo indica que se conserva el registro previo | [PEND] |
 | Hasta cuándo se puede corregir una atención | No definido | [PEND] |
 | Si el médico puede consultar la información clínica que registró (para revisarla o corregirla) | Implícito por BR-011; no se define la pantalla | [I] / [PEND] |
 | Qué ocurre con la cita si el guardado de la información falla a medias | No definido; se resuelve en la sección de integridad | [I] |
@@ -5206,12 +5243,12 @@ Solo el médico asignado a una cita registra su información clínica y su estad
 La información clínica solo puede ser vista por el médico que atendió la cita. No la ven el paciente, otros médicos ni otros roles, incluido el Administrador.
 
 #### RN-03 — Cambio de estado a Atendida
-Al guardar la atención, la cita pasa de Confirmada a Atendida (FR-018). Solo una cita Confirmada puede pasar a Atendida.
+Al guardar la atención, la cita pasa de Confirmada a Atendida (RF-18). Solo una cita Confirmada puede pasar a Atendida.
 
 #### RN-04 — Correcciones conservan el registro previo
-Una corrección no sobrescribe sin dejar rastro: se conserva el registro anterior (FR-018, [PR]).
+Una corrección no sobrescribe sin dejar rastro: se conserva el registro anterior (RF-18, [PR]).
 
-#### RN-05 — Trazabilidad de cambios (NFR-007)
+#### RN-05 — Trazabilidad de cambios (RNF-07)
 Se registra qué usuario crea o modifica la información clínica y cuándo.
 
 #### RN-06 — Conservación (BR-008)
@@ -5229,7 +5266,7 @@ La información clínica se conserva 1 año consultable y luego 10 años archiva
    - La cita pertenece al médico autenticado (BR-007).
    - La cita está en estado Confirmada.
    - Los campos obligatorios están completos **[PEND]** (se define cuáles).
-5. **Resultado exitoso:** la información clínica queda guardada y asociada a la cita, la cita pasa a Atendida y se registra quién la guardó y cuándo (NFR-007).
+5. **Resultado exitoso:** la información clínica queda guardada y asociada a la cita, la cita pasa a Atendida y se registra quién la guardó y cuándo (RNF-07).
 6. **Corrección:** el médico puede corregir un registro ya guardado de una cita propia Atendida; el registro anterior se conserva y se registra quién corrigió y cuándo **[PR]**.
 7. **Resultado ante error:** se informa el motivo y no se guarda nada ni cambia el estado.
 8. **Información que se actualiza:** información clínica de la cita y su estado. No se modifican datos del paciente, horarios ni otras citas.
@@ -5291,7 +5328,7 @@ La información clínica se conserva 1 año consultable y luego 10 años archiva
 #### CA-08 — Registro de quién modifica y cuándo
 **Dado que** se crea o corrige la información clínica
 **Cuando** se guarda
-**Entonces** el sistema registra qué usuario la creó o modificó y cuándo (NFR-007).
+**Entonces** el sistema registra qué usuario la creó o modificó y cuándo (RNF-07).
 
 #### CA-09 — Información clínica no visible para otros roles
 **Dado que** una cita fue atendida
@@ -5455,12 +5492,12 @@ Feature: Registrar atención médica
 | Título | Marcar inasistencia |
 | Módulo | Atención médica e historial |
 | Actor principal | Médico **[P]** |
-| Prioridad | Media **[P]** (FR-019) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-19) |
 | Estimación | 2 Story Points — *Justificación:* un único cambio de estado con control de que la cita sea propia y esté Confirmada; sin formularios ni cálculos. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-019 · F-11 → O-05 → P-05 · BR-007 · CU-04 (flujo alterno: paciente ausente) · Estados de la cita (SRS apéndice D).
+**Trazabilidad:** RF-19 · F-11 → O-05 → P-05 · BR-007 · CU-04 (flujo alterno: paciente ausente) · Estados de la cita (SRS apéndice D).
 
 ---
 
@@ -5480,13 +5517,13 @@ Feature: Registrar atención médica
 | Es alternativa excluyente de registrar la atención (HU-018) | Ambas parten de una cita Confirmada | [I] |
 | Una cita No asistió ya no cuenta como activa para BR-001 | BR-001 habla de citas activas (Confirmada) | [I] |
 | La cita No asistió no se elimina y se conserva 1 año consultable y 10 años archivada | Sí | [P] (BR-008) |
-| No se pide información clínica para marcar la inasistencia | FR-019 no define entradas | [I] |
+| No se pide información clínica para marcar la inasistencia | RF-19 no define entradas | [I] |
 | Si se puede marcar antes de la hora de la cita o solo a partir de ella | No definido | [PEND] |
 | Hasta cuándo se puede marcar (plazo) | No definido | [PEND] |
 | Si se puede revertir (por ejemplo, el paciente llegó tarde o hubo un error) | No definido; el diagrama no prevé transiciones desde No asistió | [PEND] |
-| Si se registra qué usuario la marcó y cuándo | NFR-007 aplica solo a información clínica | [PEND] |
+| Si se registra qué usuario la marcó y cuándo | RNF-07 aplica solo a información clínica | [PEND] |
 | Consecuencias para el paciente (por ejemplo, restricciones al reservar) | No definidas; no se asume ninguna | [PEND] |
-| Si el personal administrativo puede marcar inasistencias | FR-019 solo asigna esta acción al Médico | [PEND] |
+| Si el personal administrativo puede marcar inasistencias | RF-19 solo asigna esta acción al Médico | [PEND] |
 
 ---
 
@@ -5700,9 +5737,9 @@ Feature: Marcar inasistencia
 |---|---|
 | Si se puede marcar la inasistencia antes de la hora de la cita o solo a partir de ella, y hasta cuándo | Pendiente de definición |
 | Si una inasistencia puede revertirse (paciente que llega tarde o error del médico); el diagrama de estados no prevé transiciones desde No asistió | Pendiente de definición |
-| Si se registra qué usuario marcó la inasistencia y cuándo (NFR-007 solo cubre información clínica) | Pendiente de definición |
+| Si se registra qué usuario marcó la inasistencia y cuándo (RNF-07 solo cubre información clínica) | Pendiente de definición |
 | Consecuencias para el paciente (restricciones, avisos); no se asume ninguna | Pendiente de definición |
-| Si el Personal administrativo también puede marcar inasistencias (FR-019 solo menciona al Médico) | Pendiente de definición |
+| Si el Personal administrativo también puede marcar inasistencias (RF-19 solo menciona al Médico) | Pendiente de definición |
 | Qué ocurre con una cita Confirmada cuya hora ya pasó y no fue marcada ni atendida | Pendiente de definición (mismo vacío que HU-020) |
 | Si la franja de una cita No asistió se considera libre (la hora ya pasó, por lo que no es reservable) | Pendiente de confirmación |
 
@@ -5726,12 +5763,12 @@ Feature: Marcar inasistencia
 | Título | Consultar historial de citas |
 | Módulo | Atención médica e historial |
 | Actor principal | Paciente (el propio), Médico (sus pacientes), Administrador (todos) **[P]** |
-| Prioridad | Media **[P]** (FR-020) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-20) |
 | Estimación | 3 Story Points — *Justificación:* consulta de solo lectura con tres alcances de visibilidad distintos por rol, restricción de información clínica al médico que atendió y límite de un año; sin cálculos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-020 · F-12 → O-05 → P-05 · BR-008, BR-010, BR-011 · NFR-002 · A-05.
+**Trazabilidad:** RF-20 · F-12 → O-05 → P-05 · BR-008, BR-010, BR-011 · RNF-02 · A-05.
 
 ---
 
@@ -5747,10 +5784,10 @@ Feature: Marcar inasistencia
 | Datos que ve el paciente | Fecha, centro, médico, especialidad y estado (sin información clínica) | [P] |
 | La información clínica solo la ve el médico que atendió la cita | Sí; no la ven el paciente, otros médicos ni otros roles, incluido el Administrador | [P] (BR-011) |
 | Solo se muestran las citas del último año; las anteriores están archivadas | Sí | [P] (aceptación, BR-008, A-05) |
-| Roles sin acceso | Personal administrativo y Contabilidad (no figuran como actores de FR-020) | [I] (matriz de HU-002) |
+| Roles sin acceso | Personal administrativo y Contabilidad (no figuran como actores de RF-20) | [I] (matriz de HU-002) |
 | Estados posibles de la cita | Confirmada, Atendida, Cancelada, No asistió, Reprogramada | [PR] |
-| El historial incluye citas pasadas de todos los estados finales | FR-020 no restringe por estado | [I] |
-| Diferencia con "Mis citas" (HU-015): el historial se centra en citas pasadas | FR-020 indica "citas pasadas" | [I] |
+| El historial incluye citas pasadas de todos los estados finales | RF-20 no restringe por estado | [I] |
+| Diferencia con "Mis citas" (HU-015): el historial se centra en citas pasadas | RF-20 indica "citas pasadas" | [I] |
 | El médico ve la información clínica de las citas que él atendió; de las demás de ese paciente solo los datos no clínicos | Aplicación de BR-011 | [I] |
 | Qué significa "sus pacientes" para el médico (los que tienen o tuvieron citas con él, o solo los que atendió) | No definido | [PEND] |
 | Qué se considera "cita pasada" cuando una cita Confirmada ya venció sin marcarse como Atendida o No asistió | No definido | [PEND] |
@@ -5776,7 +5813,7 @@ El paciente ve solo su propio historial. El médico ve el historial de sus pacie
 La información clínica de una cita solo la ve el médico que la atendió. El paciente, otros médicos y el Administrador no la ven.
 
 #### RN-03 — Datos visibles para el paciente
-El paciente consulta fecha, centro, médico, especialidad y estado de sus citas pasadas (FR-020).
+El paciente consulta fecha, centro, médico, especialidad y estado de sus citas pasadas (RF-20).
 
 #### RN-04 — Solo el último año (BR-008, A-05)
 Las citas con más de 1 año salen del historial consultable y pasan a archivo; no se muestran aquí.
@@ -5884,7 +5921,7 @@ El Personal administrativo y Contabilidad no consultan el historial por esta fun
 #### CA-13 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** se consulta el historial
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -6022,13 +6059,13 @@ Feature: Consultar historial de citas
 | ID | HU-025 |
 | Título | Archivar registros vencidos |
 | Módulo | Atención médica e historial |
-| Actor principal | Sistema **[P]** (FR-025: "Actor: sistema") |
-| Prioridad | Media **[P]** (FR-025) |
+| Actor principal | Sistema **[P]** (RF-25: "Actor: sistema") |
+| Prioridad (MoSCoW) | Should **[P]** (RF-25) |
 | Estimación | 5 Story Points — *Justificación:* proceso automático sobre datos sensibles que debe mover registros sin perderlos ni duplicarlos, mantener la coherencia entre citas e información clínica, excluirlos de todas las consultas y reportes, y recuperarse de fallos a medias. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-025 · F-12 → O-05 → P-05 · BR-008 · CON-08 · A-05 · NFR-009 (respaldo) · R-02 (validación legal de los plazos) · SRS 6.4 (retención).
+**Trazabilidad:** RF-25 · F-12 → O-05 → P-05 · BR-008 · CON-08 · A-05 · RNF-09 (respaldo) · R-02 (validación legal de los plazos) · SRS 6.4 (retención).
 
 ---
 
@@ -6048,10 +6085,10 @@ Feature: Consultar historial de citas
 | El tratamiento posterior a los 10 años (eliminación o anonimización) está fuera de la v1 | Sí | [I] (A-05) |
 | El acceso al archivo (quién y cómo) está fuera de la v1 | Sí | [I] (A-05) |
 | Los usuarios y los catálogos (centros, especialidades, médicos) no se archivan: se desactivan, no se eliminan | Sí | [P] (BR-008) |
-| Los pacientes no se archivan; solo sus citas e información clínica | FR-025 solo menciona citas e información clínica | [I] |
-| Las correcciones de la información clínica (versiones previas) y el registro de quién modificó y cuándo se archivan junto con la atención | Son parte de la información clínica | [I] (FR-018, NFR-007) |
+| Los pacientes no se archivan; solo sus citas e información clínica | RF-25 solo menciona citas e información clínica | [I] |
+| Las correcciones de la información clínica (versiones previas) y el registro de quién modificó y cuándo se archivan junto con la atención | Son parte de la información clínica | [I] (RF-18, RNF-07) |
 | El archivo conserva la información íntegra y los vínculos entre cita, paciente, médico y atención | Condición para que no se pierdan registros | [I] |
-| Los respaldos de la base de datos son diarios | Sí | [PR] (NFR-009) |
+| Los respaldos de la base de datos son diarios | Sí | [PR] (RNF-09) |
 | El plazo de 1 año se cuenta desde la fecha de la cita | "Más de 1 año" respecto de la fecha de la cita | [I] (BR-008) |
 | El archivado es una operación interna, sin pantalla para usuarios | Actor sistema | [I] |
 | Los plazos de 1 y 10 años requieren validación legal | Sí | [P] (SRS 6.1, R-02) |
@@ -6067,7 +6104,7 @@ Feature: Consultar historial de citas
 
 - Existen citas con más de 1 año desde su fecha (HU-011, HU-012).
 - El sistema y su base de datos están disponibles para ejecutar el proceso.
-- Los respaldos diarios de la base de datos están operativos (NFR-009).
+- Los respaldos diarios de la base de datos están operativos (RNF-09).
 
 ---
 
@@ -6119,7 +6156,7 @@ El tratamiento posterior al vencimiento de los 10 años (eliminación o anonimiz
 | HU-018 Registrar atención médica | Genera la información clínica que se archiva con la cita. |
 | HU-013, HU-014, HU-019 | Definen los estados finales de las citas que se archivan. |
 | HU-015, HU-016, HU-017, HU-020, HU-021, HU-022 (relacionadas) | Deben excluir los registros archivados de sus resultados. |
-| NFR-009 Respaldo diario | Protege los datos mientras se conservan 10 años. |
+| RNF-09 Respaldo diario | Protege los datos mientras se conservan 10 años. |
 | Validación legal de los plazos (SRS 6.1, R-02) | Los plazos de 1 y 10 años deben confirmarse antes del despliegue. |
 
 ---
@@ -6329,12 +6366,12 @@ Feature: Archivar registros vencidos
 | Título | Reporte de citas |
 | Módulo | Reportes |
 | Actor principal | Administrador y Contabilidad **[P]** |
-| Prioridad | Media **[P]** (FR-021) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-21) |
 | Estimación | 5 Story Points — *Justificación:* consulta agregada con cinco filtros combinables, conteos por categoría que deben coincidir con las citas registradas, listado sin datos clínicos y restricción de acceso por rol; la mayor dificultad es definir y mantener coherentes las categorías de conteo. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-021 · F-13 → O-05 → P-05 · BR-012, BR-013, BR-011 · NFR-002 · A-05.
+**Trazabilidad:** RF-21 · F-13 → O-05 → P-05 · BR-012, BR-013, BR-011 · RNF-02 · A-05.
 
 ---
 
@@ -6351,7 +6388,7 @@ Feature: Archivar registros vencidos
 | El reporte no incluye datos clínicos | Sí | [P] (BR-013) |
 | Solo el Administrador y Contabilidad consultan y exportan reportes | Sí | [P] (BR-012) |
 | Las cantidades coinciden con las citas registradas | Sí | [P] (aceptación) |
-| Los reportes cubren datos del último año | Las citas de más de 1 año están archivadas | [I] (A-05, FR-025) |
+| Los reportes cubren datos del último año | Las citas de más de 1 año están archivadas | [I] (A-05, RF-25) |
 | Estados reales de la cita | Confirmada, Atendida, Cancelada, No asistió, Reprogramada | [PR] |
 | Correspondencia entre las categorías del reporte y los estados: Atendidas = Atendida; Canceladas = Cancelada; No asistidas = No asistió | Equivalencia directa | [I] |
 | Qué cuentan exactamente "programadas" y "pendientes" (no son estados del sistema) | No definido | [PEND] |
@@ -6359,7 +6396,7 @@ Feature: Archivar registros vencidos
 | Cómo se trata una cita Confirmada cuya hora ya pasó sin marcarse | No definido (mismo vacío que HU-019 y HU-020) | [PEND] |
 | Si el listado incluye el nombre del paciente (Contabilidad) | BR-013 solo prohíbe información clínica | [PEND] |
 | Si el reporte se genera con la fecha de la cita o de su registro | No definido | [PEND] |
-| Si se permite exportar desde esta pantalla | La exportación se define en FR-023 | [I] (HU-023) |
+| Si se permite exportar desde esta pantalla | La exportación se define en RF-23 | [I] (HU-023) |
 
 ---
 
@@ -6379,7 +6416,7 @@ Solo el Administrador y Contabilidad consultan reportes. Los demás roles no tie
 Los reportes y listados incluyen solo cifras y listados sin información clínica, tanto para Contabilidad como para el Administrador.
 
 #### RN-03 — Cantidades coherentes
-Las cantidades del reporte coinciden con las citas registradas que cumplen los filtros (FR-021).
+Las cantidades del reporte coinciden con las citas registradas que cumplen los filtros (RF-21).
 
 #### RN-04 — Solo datos del último año (A-05, BR-008)
 Los reportes cubren las citas del último año; las citas archivadas no se incluyen.
@@ -6488,7 +6525,7 @@ El reporte no modifica citas ni ningún otro dato.
 #### CA-14 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** se genera un reporte
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -6631,12 +6668,12 @@ Feature: Reporte de citas
 | Título | Reporte de pacientes atendidos |
 | Módulo | Reportes |
 | Actor principal | Administrador y Contabilidad **[P]** |
-| Prioridad | Media **[P]** (FR-022) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-22) |
 | Estimación | 3 Story Points — *Justificación:* consulta agregada con un único filtro de período y un conteo de pacientes distintos por centro y en total; la dificultad está en el conteo sin duplicados y en la definición de semana y mes. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-022 · F-13 → O-05 → P-05 · BR-012, BR-013, BR-011 · NFR-002 · A-02, A-05.
+**Trazabilidad:** RF-22 · F-13 → O-05 → P-05 · BR-012, BR-013, BR-011 · RNF-02 · A-02, A-05.
 
 ---
 
@@ -6658,11 +6695,11 @@ Feature: Reporte de citas
 | Los reportes cubren datos del último año | Sí | [I] (A-05) |
 | "Fecha de atención" corresponde a la fecha de la cita Atendida | Interpretación más directa | [I] / [PEND] |
 | Zona horaria America/La_Paz para delimitar días, semanas y meses | Sí | [I] (A-02) |
-| Diferencia entre el alcance del SRS ("pacientes que solicitaron atención") y FR-022 ("pacientes atendidos") | El alcance 1.2 habla de pacientes que solicitaron atención; FR-022 cuenta citas Atendidas | [PEND] |
+| Diferencia entre el alcance del SRS ("pacientes que solicitaron atención") y RF-22 ("pacientes atendidos") | El alcance 1.2 habla de pacientes que solicitaron atención; RF-22 cuenta citas Atendidas | [PEND] |
 | Cuál es el primer día de la semana | No definido | [PEND] |
 | Si un paciente atendido en dos centros del mismo período se cuenta en cada centro y una sola vez en el total | No definido | [PEND] |
 | Si un paciente con atenciones en días distintos de la misma semana o mes se cuenta una sola vez en ese período | Coherente con contar pacientes distintos; no se confirma | [PEND] |
-| Si el reporte lista a los pacientes o solo muestra cantidades | FR-022 solo define cantidades | [PEND] |
+| Si el reporte lista a los pacientes o solo muestra cantidades | RF-22 solo define cantidades | [PEND] |
 | Desglose adicional por médico o especialidad | No definido | [PEND] |
 
 ---
@@ -6683,16 +6720,16 @@ Solo el Administrador y Contabilidad consultan reportes. Los demás roles no tie
 El reporte incluye solo cifras sin información clínica, tanto para Contabilidad como para el Administrador.
 
 #### RN-03 — Paciente atendido
-Un paciente se cuenta como atendido cuando tiene al menos una cita en estado Atendida en el período (FR-022).
+Un paciente se cuenta como atendido cuando tiene al menos una cita en estado Atendida en el período (RF-22).
 
 #### RN-04 — Pacientes distintos
 Se cuentan pacientes distintos, no citas: un paciente con varias citas Atendidas en el mismo período cuenta una sola vez.
 
 #### RN-05 — Criterio de fecha
-El período se determina por la fecha de atención (FR-022), en la zona horaria America/La_Paz **[I]**.
+El período se determina por la fecha de atención (RF-22), en la zona horaria America/La_Paz **[I]**.
 
 #### RN-06 — Cifras por centro y en total
-El reporte muestra la cantidad por centro y en total (FR-022).
+El reporte muestra la cantidad por centro y en total (RF-22).
 
 #### RN-07 — Solo datos del último año (A-05, BR-008)
 Las citas archivadas (más de 1 año) no se incluyen.
@@ -6793,7 +6830,7 @@ Las citas archivadas (más de 1 año) no se incluyen.
 #### CA-13 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** se genera el reporte
-**Entonces** el sistema responde en un máximo de 3 segundos (NFR-002).
+**Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
 ---
 
@@ -6897,7 +6934,7 @@ Feature: Reporte de pacientes atendidos
 
 | Tema | Estado |
 |---|---|
-| El alcance del SRS (1.2, punto 9) habla de "pacientes que solicitaron atención", mientras FR-022 cuenta pacientes atendidos (citas Atendidas); confirmar cuál es la intención | Pendiente de confirmación (se sigue FR-022) |
+| El alcance del SRS (1.2, punto 9) habla de "pacientes que solicitaron atención", mientras RF-22 cuenta pacientes atendidos (citas Atendidas); confirmar cuál es la intención | Pendiente de confirmación (se sigue RF-22) |
 | Si "fecha de atención" es la fecha de la cita o la fecha en que el médico registró la atención | Pendiente de definición (se asume la fecha de la cita) |
 | Cuál es el primer día de la semana y cómo se elige el período concreto (semana ISO, lunes a domingo, etc.) | Pendiente de definición |
 | Si un paciente atendido en dos centros en el mismo período se cuenta en cada centro y una sola vez en el total (la suma por centro podría superar el total) | Pendiente de definición |
@@ -6926,12 +6963,12 @@ Feature: Reporte de pacientes atendidos
 | Título | Exportar reportes |
 | Módulo | Reportes |
 | Actor principal | Administrador y Contabilidad **[P]** |
-| Prioridad | Media **[P]** (FR-023) |
+| Prioridad (MoSCoW) | Should **[P]** (RF-23) |
 | Estimación | 3 Story Points — *Justificación:* generación de dos formatos de archivo (PDF y Excel) a partir de un reporte ya calculado, con fidelidad respecto a la pantalla; sin cálculos nuevos ni integraciones. **[I]** |
 | Dependencias | Ver sección 6 |
 | Estado | Pendiente |
 
-**Trazabilidad:** FR-023 · F-13 → O-05 → P-05 · BR-012, BR-013 · NFR-002 · SRS 6.3 (formato de fecha y hora).
+**Trazabilidad:** RF-23 · F-13 → O-05 → P-05 · BR-012, BR-013 · RNF-02 · SRS 6.3 (formato de fecha y hora).
 
 ---
 
@@ -6951,7 +6988,7 @@ Feature: Reporte de pacientes atendidos
 | Se exportan los reportes de HU-021 (citas) y de HU-022 (pacientes atendidos) | Son los reportes definidos en F-13 | [I] |
 | Se debe haber generado un reporte antes de exportar | "El reporte mostrado" lo presupone | [I] |
 | Formato de fecha dd/mm/aaaa, hora de 24 horas y zona America/La_Paz | Sí | [PR] (SRS 6.3) / [I] |
-| Verificación mediante demostración | Sí | [P] (FR-023, método D) |
+| Verificación mediante demostración | Sí | [P] (RF-23, método D) |
 | Elementos del archivo además de los datos (título, filtros aplicados, fecha y hora de generación, usuario) | No definidos | [PEND] |
 | Nombre del archivo | No definido | [PEND] |
 | Si se puede exportar en ambos formatos a la vez o uno por vez | No definido (se asume uno por exportación) | [PEND] |
@@ -6974,10 +7011,10 @@ Feature: Reporte de pacientes atendidos
 Solo el Administrador y Contabilidad exportan reportes. Los demás roles no tienen acceso.
 
 #### RN-02 — Mismos datos que la pantalla
-El archivo exportado contiene los mismos datos que el reporte mostrado: mismas cantidades, mismo listado y mismos filtros aplicados (FR-023).
+El archivo exportado contiene los mismos datos que el reporte mostrado: mismas cantidades, mismo listado y mismos filtros aplicados (RF-23).
 
 #### RN-03 — Formatos permitidos
-La exportación se ofrece en PDF y en Excel (FR-023).
+La exportación se ofrece en PDF y en Excel (RF-23).
 
 #### RN-04 — Sin información clínica (BR-013, BR-011)
 El archivo no contiene información clínica, igual que el reporte del que proviene.
@@ -7073,7 +7110,7 @@ La exportación no modifica citas, reportes ni ningún otro dato.
 #### CA-12 — Tiempo de respuesta
 **Dado que** hay uso normal del sistema
 **Cuando** el usuario exporta un reporte
-**Entonces** el archivo se genera y queda disponible en un máximo de 3 segundos (NFR-002).
+**Entonces** el archivo se genera y queda disponible en un máximo de 3 segundos (RNF-02).
 
 ---
 
