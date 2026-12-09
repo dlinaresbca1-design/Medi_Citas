@@ -121,6 +121,60 @@ class ReporteService
         ];
     }
 
+    /**
+     * RF-28 Indicador de inasistencias: entre las citas ya cerradas del rango
+     * (Atendidas + No asistió), cuántas fueron inasistencias, por especialidad
+     * y por médico. Tasa = No asistió / cerradas × 100. Las citas confirmadas,
+     * canceladas o reprogramadas no cuentan: no se sabe si el paciente faltó.
+     * Sin información clínica (BR-013).
+     */
+    public function inasistencias(array $f): array
+    {
+        $citas = Cita::with(['medico.user', 'especialidad'])
+            ->noArchivadas()
+            ->whereIn('estado', [Cita::ATENDIDA, Cita::NO_ASISTIO])
+            ->whereDate('fecha', '>=', $f['desde'])
+            ->whereDate('fecha', '<=', $f['hasta'])
+            ->when($f['centro_medico_id'] ?? null, fn ($q, $id) => $q->where('centro_medico_id', $id))
+            ->get(['id', 'estado', 'medico_id', 'especialidad_id']);
+
+        $fila = function (string $nombre, $grupo): array {
+            $faltas = $grupo->where('estado', Cita::NO_ASISTIO)->count();
+            $cerradas = $grupo->count();
+
+            return [
+                'nombre' => $nombre,
+                'atendidas' => $cerradas - $faltas,
+                'no_asistio' => $faltas,
+                'cerradas' => $cerradas,
+                'tasa' => $cerradas > 0 ? round($faltas * 100 / $cerradas, 1) : null,
+            ];
+        };
+        $ordenar = fn (array $filas) => collect($filas)
+            ->sortBy([['tasa', 'desc'], ['no_asistio', 'desc'], ['nombre', 'asc']])->values()->all();
+
+        $porEspecialidad = $citas->groupBy('especialidad_id')
+            ->map(fn ($g) => $fila($g->first()->especialidad?->nombre ?? '—', $g))->all();
+        $porMedico = $citas->groupBy('medico_id')
+            ->map(fn ($g) => $fila($g->first()->medico?->nombreCompleto() ?? '—', $g) + [
+                'especialidad' => $g->first()->especialidad?->nombre,
+            ])->all();
+
+        $centro = isset($f['centro_medico_id']) ? CentroMedico::find($f['centro_medico_id'])?->nombre : null;
+
+        return [
+            'filtros' => [
+                'desde' => $f['desde'],
+                'hasta' => $f['hasta'],
+                'centro_medico_id' => $f['centro_medico_id'] ?? null,
+                'descripcion' => 'Del '.self::fecha($f['desde']).' al '.self::fecha($f['hasta']).($centro ? ' · '.$centro : ' · Todos los centros'),
+            ],
+            'total' => $fila('Total', $citas),
+            'por_especialidad' => $ordenar($porEspecialidad),
+            'por_medico' => $ordenar($porMedico),
+        ];
+    }
+
     /** @return array{0: Carbon, 1: Carbon} */
     public function rango(string $periodo, string $fecha): array
     {

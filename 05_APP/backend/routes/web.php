@@ -10,6 +10,7 @@ use App\Http\Controllers\DisponibilidadController;
 use App\Http\Controllers\EspecialidadController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\HorarioAtencionController;
+use App\Http\Controllers\ListaEsperaController;
 use App\Http\Controllers\MedicoController;
 use App\Http\Controllers\MisDatosController;
 use App\Http\Controllers\PacienteController;
@@ -117,6 +118,7 @@ Route::prefix('api')->group(function () {
             Route::get('/citas/exportar', [ReporteController::class, 'exportarCitas']);
             Route::get('/atendidos', [ReporteController::class, 'atendidos']);
             Route::get('/atendidos/exportar', [ReporteController::class, 'exportarAtendidos']);
+            Route::get('/inasistencias', [ReporteController::class, 'inasistencias']); // RF-28
         });
 
         // HU-010 Consultar disponibilidad (Paciente y Personal administrativo).
@@ -125,6 +127,13 @@ Route::prefix('api')->group(function () {
             Route::get('/especialidades', [DisponibilidadController::class, 'especialidades']);
             Route::get('/medicos', [DisponibilidadController::class, 'medicos']);
             Route::get('/franjas', [DisponibilidadController::class, 'franjas']);
+        });
+
+        // HU-027 Lista de espera (RF-27): solo el paciente, sobre sus inscripciones.
+        Route::middleware('rol:'.Rol::PACIENTE)->prefix('lista-espera')->group(function () {
+            Route::get('/', [ListaEsperaController::class, 'index']);
+            Route::post('/', [ListaEsperaController::class, 'store']);
+            Route::post('/{listaEspera}/retirar', [ListaEsperaController::class, 'retirar'])->whereNumber('listaEspera');
         });
 
         // HU-004 El paciente ve y edita solo sus propios datos (BR-010).

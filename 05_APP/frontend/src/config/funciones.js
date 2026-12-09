@@ -59,6 +59,8 @@ export const FUNCIONES = [
   { id: 'reservar', label: 'Reservar cita', short: 'Reservar', icon: 'add_circle', path: '/reservar', seccion: 'Citas', roles: [PACIENTE], primary: true, pagina: () => import('@/pages/citas/ReservarCitaPage.vue') },
   { id: 'reserva-asistida', label: 'Reserva asistida', short: 'Reservar', icon: 'support_agent', path: '/reserva-asistida', seccion: 'Citas', roles: [PERSONAL], primary: true, pagina: () => import('@/pages/citas/ReservaAsistidaPage.vue') },
   { id: 'mis-citas', label: 'Mis citas', icon: 'event_note', path: '/mis-citas', seccion: 'Citas', roles: [PACIENTE], primary: true, pagina: () => import('@/pages/citas/MisCitasPage.vue') },
+  // Mejora RF-27: lista de espera del paciente (HU-027)
+  { id: 'lista-espera', label: 'Lista de espera', short: 'Espera', icon: 'hourglass_top', path: '/lista-espera', seccion: 'Citas', roles: [PACIENTE], pagina: () => import('@/pages/citas/ListaEsperaPage.vue') },
   { id: 'buscar-citas', label: 'Buscar citas', short: 'Citas', icon: 'manage_search', path: '/citas', seccion: 'Citas', roles: [PERSONAL, ADMINISTRADOR], primary: true, pagina: () => import('@/pages/citas/BuscarCitasPage.vue') },
 
   // Atención médica e historial (HU-017 a HU-020)
@@ -67,7 +69,9 @@ export const FUNCIONES = [
 
   // Reportes (HU-021 a HU-023)
   { id: 'reporte-citas', label: 'Reporte de citas', short: 'Rep. citas', icon: 'insert_chart', path: '/reportes/citas', seccion: 'Reportes', roles: [ADMINISTRADOR, CONTABILIDAD], primary: true, pagina: () => import('@/pages/reportes/ReporteCitasPage.vue') },
-  { id: 'reporte-atendidos', label: 'Reporte de pacientes atendidos', short: 'Atendidos', icon: 'query_stats', path: '/reportes/pacientes-atendidos', seccion: 'Reportes', roles: [ADMINISTRADOR, CONTABILIDAD], pagina: () => import('@/pages/reportes/ReporteAtendidosPage.vue') }
+  { id: 'reporte-atendidos', label: 'Reporte de pacientes atendidos', short: 'Atendidos', icon: 'query_stats', path: '/reportes/pacientes-atendidos', seccion: 'Reportes', roles: [ADMINISTRADOR, CONTABILIDAD], pagina: () => import('@/pages/reportes/ReporteAtendidosPage.vue') },
+  // Mejora RF-28: indicador de inasistencias por especialidad y médico (HU-028)
+  { id: 'reporte-inasistencias', label: 'Indicador de inasistencias', short: 'Inasistencias', icon: 'person_off', path: '/reportes/inasistencias', seccion: 'Reportes', roles: [ADMINISTRADOR, CONTABILIDAD], pagina: () => import('@/pages/reportes/ReporteInasistenciasPage.vue') }
 ]
 
 export const INICIO = { id: 'inicio', label: 'Inicio', icon: 'home', path: '/', roles: TODOS, primary: true }

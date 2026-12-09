@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 /**
- * Reportes (RF-21 a RF-23), solo Administrador y Contabilidad (BR-012).
+ * Reportes (RF-21 a RF-23) e indicador de inasistencias (RF-28), solo Administrador y Contabilidad (BR-012).
  * La exportación usa exactamente la misma consulta que la pantalla, así el
  * archivo contiene los mismos datos (HU-023). Fechas dd/mm/aaaa, horas 24 h
  * en America/La_Paz. Sin información clínica (BR-013).
@@ -47,6 +47,26 @@ class ReporteController extends Controller
         [$periodo, $fecha] = $this->filtrosAtendidos($request);
 
         return response()->json($this->servicio->atendidos($periodo, $fecha));
+    }
+
+    /** RF-28: indicador de inasistencias por especialidad y por médico. */
+    public function inasistencias(Request $request): JsonResponse
+    {
+        $f = $request->validate(
+            [
+                'desde' => ['required', 'date_format:Y-m-d'],
+                'hasta' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde'],
+                'centro_medico_id' => ['nullable', 'integer'],
+            ],
+            [
+                'desde.required' => 'Indique la fecha inicial.',
+                'hasta.required' => 'Indique la fecha final.',
+                'date_format' => 'La fecha no es válida.',
+                'hasta.after_or_equal' => 'El rango de fechas no es válido: la fecha final es anterior a la inicial.',
+            ]
+        );
+
+        return response()->json($this->servicio->inasistencias($f));
     }
 
     public function exportarCitas(Request $request): Response

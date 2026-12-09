@@ -9,7 +9,7 @@
     </cita-confirmacion>
 
     <template v-else>
-      <selector-franja v-model="seleccion" />
+      <selector-franja v-model="seleccion" lista-espera />
 
       <q-form ref="formulario" class="q-mt-lg md-reserva__form" novalidate @submit.prevent="confirmar">
         <q-banner v-if="error" rounded dense class="md-reserva__error q-mb-md" role="alert">{{ error }}</q-banner>

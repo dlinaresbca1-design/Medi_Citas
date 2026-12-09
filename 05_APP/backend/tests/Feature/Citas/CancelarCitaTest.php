@@ -54,7 +54,7 @@ class CancelarCitaTest extends TestCase
         ];
 
         foreach ($casos as [$ahora, $status, $estado]) {
-            $this->cita->update(['estado' => Cita::CONFIRMADA]);
+            $this->cita->refresh()->update(['estado' => Cita::CONFIRMADA]);
             $this->ahora($ahora);
             $this->cancelar($this->anaUser)->assertStatus($status);
             $this->assertSame($estado, $this->cita->fresh()->estado, "Caso {$ahora}");

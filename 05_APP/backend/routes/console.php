@@ -14,3 +14,10 @@ Artisan::command('inspire', function () {
  * `php artisan schedule:run` cada minuto (cron o Programador de tareas).
  */
 Schedule::command('citas:archivar')->dailyAt('02:00')->withoutOverlapping();
+
+/*
+ * RF-26: recordatorio por correo de las citas confirmadas de mañana. A las
+ * 18:00 el paciente todavía puede cancelar con más de 2 horas de anticipación
+ * (BR-003) y liberar la franja para la lista de espera (RF-27).
+ */
+Schedule::command('citas:recordar')->dailyAt('18:00')->withoutOverlapping();
