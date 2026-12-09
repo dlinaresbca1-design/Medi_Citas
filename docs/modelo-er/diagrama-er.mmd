@@ -1,0 +1,152 @@
+%% MediCita — Modelo entidad-relación (fuente del diagrama)
+%% Generado a partir de database/schema.sql (PostgreSQL 16+). 11 tablas.
+%% Renderizar: npx -p @mermaid-js/mermaid-cli mmdc -i diagrama-er.mmd -o diagrama-er.png -w 2400 -b white
+%% PK = clave primaria · FK = clave foránea · UK = única
+
+erDiagram
+    roles ||--o{ users : "asigna rol"
+    users ||--o| pacientes : "cuenta de"
+    users ||--o| medicos : "es"
+    especialidades ||--o{ medicos : "especialidad de"
+    centros_medicos ||--o{ medicos : "trabaja en (BR-004)"
+    medicos ||--o{ horarios_atencion : "tiene"
+    pacientes ||--o{ citas : "solicita"
+    medicos ||--o{ citas : "atiende"
+    especialidades ||--o{ citas : "especialidad de la cita"
+    centros_medicos ||--o{ citas : "centro de la cita"
+    horarios_atencion ||--o{ citas : "franja de"
+    citas |o--o| citas : "reprogramada en (RF-14)"
+    users ||--o{ citas : "registra"
+    citas ||--o| atenciones : "genera (RF-18)"
+    users ||--o{ atenciones : "registra"
+    atenciones ||--o{ atencion_versiones : "versiones previas"
+    users ||--o{ atencion_versiones : "registra"
+    users |o..o| password_reset_tokens : "por email (sin FK)"
+
+    roles {
+        bigint id PK
+        varchar(50) nombre UK
+        varchar(255) descripcion
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    users {
+        bigint id PK
+        bigint rol_id FK
+        varchar(100) nombres
+        varchar(100) apellidos
+        varchar(150) email UK "único sin distinguir mayúsculas"
+        varchar(20) telefono
+        varchar(50) username UK "único sin distinguir mayúsculas"
+        varchar(255) password "hash (RNF-03)"
+        boolean estado "TRUE = activo"
+        varchar(100) remember_token
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    password_reset_tokens {
+        varchar(150) email PK
+        varchar(255) token "hash, un solo uso"
+        timestamp created_at
+    }
+
+    pacientes {
+        bigint id PK
+        bigint user_id FK,UK "NULL = sin cuenta"
+        varchar(20) documento_identidad UK
+        varchar(100) nombres
+        varchar(100) apellidos
+        varchar(150) correo
+        varchar(20) telefono
+        boolean estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    centros_medicos {
+        bigint id PK
+        varchar(150) nombre UK
+        varchar(255) direccion
+        varchar(20) telefono
+        boolean estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    especialidades {
+        bigint id PK
+        varchar(100) nombre UK
+        text descripcion
+        boolean estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    medicos {
+        bigint id PK
+        bigint user_id FK,UK
+        bigint especialidad_id FK
+        bigint centro_medico_id FK
+        boolean estado
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    horarios_atencion {
+        bigint id PK
+        bigint medico_id FK
+        smallint dia_semana "1 = lunes ... 7 = domingo"
+        time hora_inicio
+        time hora_fin "mayor que hora_inicio"
+        smallint duracion_franja_minutos "por defecto 30"
+        boolean estado "EXCLUDE: sin solape por médico y día"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    citas {
+        bigint id PK
+        bigint paciente_id FK "UK parcial (paciente, fecha) si confirmada"
+        bigint medico_id FK "EXCLUDE: sin solape si confirmada"
+        bigint especialidad_id FK
+        bigint centro_medico_id FK
+        bigint horario_atencion_id FK
+        date fecha
+        time hora_inicio
+        time hora_fin
+        text motivo
+        varchar(20) estado "confirmada, atendida, cancelada, no_asistio, reprogramada"
+        bigint cita_original_id FK,UK "reprogramación"
+        bigint user_id FK "quién registró"
+        timestamp archivado_en "NULL = consultable"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    atenciones {
+        bigint id PK
+        bigint cita_id FK,UK
+        text diagnostico
+        text receta
+        text indicaciones
+        text examenes_solicitados
+        boolean requiere_proxima_visita
+        bigint user_id FK "médico que registró"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    atencion_versiones {
+        bigint id PK
+        bigint atencion_id FK "UK (atencion_id, version)"
+        smallint version
+        text diagnostico
+        text receta
+        text indicaciones
+        text examenes_solicitados
+        boolean requiere_proxima_visita
+        bigint user_id FK
+        timestamp created_at
+    }
