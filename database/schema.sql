@@ -2,7 +2,7 @@
 --  MediCita — Sistema de Gestión de Citas Médicas
 --  Script de base de datos para PostgreSQL (16+) con convenciones Laravel
 --  Fuentes: SRS/PRD MediCita v1.0 (VALIDADO) + HU-001 a HU-025
---  Archivo: database.sql
+--  Archivo: database/schema.sql (datos de prueba: database/seed.sql)
 -- =====================================================================
 --
 --  DECISIONES GENERALES
@@ -28,8 +28,9 @@
 --  * Eliminación: todas las FK usan ON DELETE RESTRICT / ON UPDATE
 --    RESTRICT, porque BR-008 prohíbe eliminar registros (se desactivan o
 --    se archivan).
---  * No se incluyen datos de prueba. Los 5 roles y el Administrador
---    inicial (SRS 6.2) se cargan con seeders de Laravel.
+--  * Este script solo crea la estructura. Los datos de prueba están en
+--    database/seed.sql; en la aplicación Laravel, los 5 roles y el
+--    Administrador inicial (SRS 6.2) se cargan con seeders.
 --
 --  SUPUESTOS REGISTRADOS (pendientes en las HU; revisar antes de migrar)
 --  --------------------------------------------------------------------
