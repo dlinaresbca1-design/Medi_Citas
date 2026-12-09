@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Rules\UnicoSinMayusculas;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Centro médico (FR-006). Obligatorio: nombre (único). Dirección y teléfono opcionales. */
+/** Centro médico (RF-06). Obligatorio: nombre (único). Dirección y teléfono opcionales. */
 class CentroMedicoRequest extends FormRequest
 {
     public function authorize(): bool

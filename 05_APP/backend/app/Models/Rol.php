@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Catálogo de roles (FR-002, BR-010).
+ * Catálogo de roles (RF-02, BR-010).
  */
 #[Fillable(['nombre', 'descripcion'])]
 class Rol extends Model

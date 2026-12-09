@@ -9,7 +9,7 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Médico (FR-008, HU-008). Al registrar: usuario con rol Médico (creado antes
+ * Médico (RF-08, HU-008). Al registrar: usuario con rol Médico (creado antes
  * en Gestión de usuarios) sin otro médico asociado, especialidad y centro.
  * El centro no se puede cambiar después (BR-004: un único centro).
  * El teléfono es el del usuario asociado.

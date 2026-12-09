@@ -8,7 +8,7 @@ use App\Models\Especialidad;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Gestión de especialidades por el Administrador (FR-007, HU-007). Sin eliminación (BR-008). */
+/** Gestión de especialidades por el Administrador (RF-07, HU-007). Sin eliminación (BR-008). */
 class EspecialidadController extends Controller
 {
     public function index(): JsonResponse

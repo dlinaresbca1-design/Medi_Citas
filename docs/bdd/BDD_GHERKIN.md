@@ -4,9 +4,9 @@
 
 ## 1. Alcance
 
-Cubre los 25 requisitos funcionales de la versión 1 de MediCita (FR-001 a FR-025), sus 25 historias de usuario (HU-001 a HU-025) con sus 283 criterios de aceptación, las 13 reglas de negocio (BR-001 a BR-013) y los requisitos no funcionales que describen un comportamiento verificable (NFR-001, 002, 003, 005, 006, 007, 008 y 014).
+Cubre los 25 requisitos funcionales de la versión 1 de MediCita (RF-01 a RF-25), sus 25 historias de usuario (HU-001 a HU-025) con sus 283 criterios de aceptación, las 13 reglas de negocio (BR-001 a BR-013) y los requisitos no funcionales que describen un comportamiento verificable (RNF-01, 02, 03, 05, 06, 07, 08 y 14).
 
-Queda fuera lo que el SRS excluye de la v1: notificaciones y recordatorios, integraciones externas salvo el correo, consulta del archivo, aplicaciones móviles, entrega de la historia clínica y facturación. También quedan fuera los NFR que se verifican por inspección, demostración o monitoreo (ver matriz, sección 3).
+Queda fuera lo que el SRS excluye de la v1: notificaciones y recordatorios, integraciones externas salvo el correo, consulta del archivo, aplicaciones móviles, entrega de la historia clínica y facturación. También quedan fuera los RNF que se verifican por inspección, demostración o monitoreo (ver matriz, sección 3).
 
 ## 2. Fuentes
 
@@ -16,7 +16,7 @@ Queda fuera lo que el SRS excluye de la v1: notificaciones y recordatorios, inte
 | Historias de usuario HU-001 a HU-025 | `docs/historias-usuario.md` | Versión final (idénticas a la copia de `ER BD/historias_usuario_final`) |
 | Lista de módulos | `docs/historias-usuario.md` (índice por módulo) | Usada para agrupar los `.feature` |
 | Modelo entidad-relación | `docs/modelo-er/diagrama-er.svg` | Referencia de nombres y estados |
-| Script de base de datos | `database/schema.sql` | Referencia de restricciones (BR-001, BR-002, FR-009, BR-008) |
+| Script de base de datos | `database/schema.sql` | Referencia de restricciones (BR-001, BR-002, RF-09, BR-008) |
 
 ## 3. Actores y módulos
 
@@ -30,7 +30,7 @@ Actores: Administrador, Personal administrativo, Médico, Contabilidad, Paciente
 | Citas | `features/` | `reservar_cita`, `cancelar_cita`, `reprogramar_cita`, `consultar_citas` | 011 a 016 |
 | Atención médica e historial | `features/` | `agenda_atencion_medica`, `historial_citas`, `archivar_registros` | 017 a 020, 025 |
 | Reportes | `features/` | `reportes` | 021 a 023 |
-| Transversal | `features/` | `conservacion_registros`, `rendimiento` | BR-008, NFR-002 |
+| Transversal | `features/` | `conservacion_registros`, `rendimiento` | BR-008, RNF-02 |
 
 ## 4. Reglas de negocio y dónde se verifican
 
@@ -56,9 +56,9 @@ Estados de la cita usados en los escenarios (SRS sección 3, `citas.estado` en `
 
 - **Idioma:** cada archivo empieza con `# language: es` y usa solo palabras clave en español: `Característica`, `Antecedentes`, `Regla`, `Escenario`, `Esquema del escenario`, `Ejemplos`, `Dado`, `Cuando`, `Entonces`, `Y`, `Pero`.
 - **Identificadores:** `BDD-<MÓDULO>-<HU>-<nn>`, con módulos ACC (accesos y usuarios), PAC (pacientes), CAT (catálogos y disponibilidad), CIT (citas), ATH (atención e historial), REP (reportes) y TRV (transversal). El caso de prueba conserva el número: `CP-<MÓDULO>-<HU>-<nn>`.
-- **Etiquetas de trazabilidad:** `@HU-011`, `@FR-011` (en la Característica), `@CA-011-03` (criterio de aceptación: HU y número del CA), `@BR-001`, `@NFR-008`. Cuando un esquema reúne criterios de varias HU, las etiquetas van en cada bloque `Ejemplos`.
+- **Etiquetas de trazabilidad:** `@HU-011`, `@RF-11` (en la Característica), `@CA-011-03` (criterio de aceptación: HU y número del CA), `@BR-001`, `@RNF-08`. Cuando un esquema reúne criterios de varias HU, las etiquetas van en cada bloque `Ejemplos`.
 - **Etiquetas de tipo:** `@positivo`, `@negativo`, `@limite`, `@permisos`, `@cambio-estado`, `@integridad`, `@concurrencia`, `@idempotencia`, `@error-servicio-externo`, `@no-funcional`, `@rendimiento`, `@inspeccion-bd`, `@tecnico`.
-- **Prioridad:** `@prioridad-alta` o `@prioridad-media`, tomada de la prioridad del FR en el SRS (los escenarios de seguridad de datos clínicos son siempre altos).
+- **Prioridad:** `@must` o `@should`, tomada de la prioridad del RF en el SRS (los escenarios de seguridad de datos clínicos son siempre altos).
 - **Estado:** `@pendiente-validacion` marca escenarios cuyo resultado depende de un supuesto [I]/[PR] o de un dato pendiente (ver HALLAZGOS).
 - **Tiempo:** los escenarios que dependen de la hora fijan el reloj (`Dado que la fecha y hora actual del sistema es "…" en la zona "America/La_Paz"`). Fechas en formato dd/mm/aaaa y horas de 24 h (SRS 6.3).
 - **Consolidación:** los criterios repetidos en muchas HU (rol no autorizado, sin sesión, información clínica, contraseña con hash, tiempo de respuesta, citas archivadas, no eliminar) se escriben una sola vez como `Esquema del escenario`, con un bloque `Ejemplos` etiquetado por HU. Cada archivo indica en su cabecera dónde quedaron sus criterios consolidados.
@@ -88,5 +88,5 @@ Los escenarios no agregan supuestos nuevos: usan los marcados [I] o [PR] en las 
 
 - La validación de sintaxis se hizo con un validador estructural propio, no con el parser oficial de Cucumber (no instalado y sin red para instalarlo).
 - No hay definiciones de pasos: el backend es Laravel 13 con PHPUnit y el frontend Quasar sin pruebas; ninguno tiene Cucumber ni Behat configurado.
-- NFR-002 y NFR-001 están escritos en Gherkin para trazabilidad, pero se verifican con prueba de carga y prueba cronometrada con usuarios.
+- RNF-02 y RNF-01 están escritos en Gherkin para trazabilidad, pero se verifican con prueba de carga y prueba cronometrada con usuarios.
 - CA-016-06 no tiene escenario (bloqueado, H-04).

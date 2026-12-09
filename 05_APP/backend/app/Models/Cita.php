@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
- * Cita (FR-011 a FR-019). Estados: confirmada, atendida, cancelada,
+ * Cita (RF-11 a RF-19). Estados: confirmada, atendida, cancelada,
  * no_asistio, reprogramada. Solo una cita confirmada ocupa su franja (BR-002)
  * y cuenta para el límite de una por paciente y día (BR-001).
  */

@@ -1,11 +1,11 @@
 # language: es
-# Fuentes: NFR-002 (valor [PR] propuesto en el SRS); criterios "Tiempo de respuesta" de
+# Fuentes: RNF-02 (valor [PR] propuesto en el SRS); criterios "Tiempo de respuesta" de
 # HU-010 CA-10, HU-015 CA-11, HU-016 CA-13, HU-017 CA-12, HU-020 CA-13, HU-021 CA-14,
 # HU-022 CA-13, HU-023 CA-12
-# NFR-001 (5 minutos) se verifica en citas/reservar_cita.feature (BDD-CIT-011-02)
+# RNF-01 (5 minutos) se verifica en citas/reservar_cita.feature (BDD-CIT-011-02)
 # Verificación prevista: prueba de carga con 30 usuarios simultáneos (SRS 7.1), no prueba funcional
 
-@transversal @no-funcional @rendimiento @NFR-002 @pendiente-validacion
+@transversal @no-funcional @rendimiento @RNF-02 @pendiente-validacion
 Característica: Tiempo de respuesta en uso normal
   Como usuario de MediCita
   Quiero que las consultas respondan rápido
@@ -14,9 +14,9 @@ Característica: Tiempo de respuesta en uso normal
   Antecedentes:
     Dado que el sistema está en uso normal con 30 usuarios simultáneos
 
-  Regla: Las consultas y operaciones responden en un máximo de 3 segundos (NFR-002)
+  Regla: Las consultas y operaciones responden en un máximo de 3 segundos (RNF-02)
 
-    @BDD-TRV-002-01 @prioridad-media
+    @BDD-TRV-002-01 @should
     Esquema del escenario: Tiempo máximo de respuesta por operación
       Cuando el usuario con rol "<rol>" ejecuta "<operación>"
       Entonces la respuesta completa llega en un máximo de 3 segundos

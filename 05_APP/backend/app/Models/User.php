@@ -16,7 +16,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 
 /**
- * Cuenta de acceso (FR-001, FR-003). Un único rol por usuario (S-01).
+ * Cuenta de acceso (RF-01, RF-03). Un único rol por usuario (S-01).
  * No se elimina: se desactiva con `estado = false` (BR-008).
  */
 #[Fillable(['rol_id', 'nombres', 'apellidos', 'email', 'telefono', 'username', 'password', 'estado'])]

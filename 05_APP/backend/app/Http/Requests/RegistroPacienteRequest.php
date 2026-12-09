@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Autorregistro del paciente (FR-004, HU-004). Todos los datos son obligatorios salvo el teléfono. */
+/** Autorregistro del paciente (RF-04, HU-004). Todos los datos son obligatorios salvo el teléfono. */
 class RegistroPacienteRequest extends FormRequest
 {
     use ReglasPaciente;

@@ -11,7 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
-/** Gestión de horarios de atención por el Administrador (FR-009, HU-009). */
+/** Gestión de horarios de atención por el Administrador (RF-09, HU-009). */
 class HorarioAtencionController extends Controller
 {
     public function __construct(private HorarioService $servicio) {}

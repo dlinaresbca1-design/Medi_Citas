@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Consultar disponibilidad (FR-010, HU-010), para Paciente y Personal
+ * Consultar disponibilidad (RF-10, HU-010), para Paciente y Personal
  * administrativo. Solo ofrece centros, especialidades y médicos activos
  * (HU-010 RN-05) y filtra los médicos por centro y especialidad (CA-08).
  */

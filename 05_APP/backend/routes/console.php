@@ -9,7 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 /*
- * FR-025 / HU-025: archivado diario de citas con más de 1 año, de madrugada
+ * RF-25 / HU-025: archivado diario de citas con más de 1 año, de madrugada
  * (hora de la aplicación, America/La_Paz). Requiere que el servidor ejecute
  * `php artisan schedule:run` cada minuto (cron o Programador de tareas).
  */

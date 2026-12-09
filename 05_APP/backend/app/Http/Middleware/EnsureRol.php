@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Restringe una ruta a uno o más roles (FR-002, BR-005, BR-010).
+ * Restringe una ruta a uno o más roles (RF-02, BR-005, BR-010).
  *
  * Uso: ->middleware('rol:Administrador') o 'rol:Administrador,Contabilidad'.
  * El rol se lee de la base de datos en cada petición, así un cambio de rol

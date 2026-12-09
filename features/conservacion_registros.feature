@@ -10,7 +10,7 @@ Característica: Conservación de registros
 
   Regla: No existe la acción de eliminar; solo editar y activar o desactivar (BR-008)
 
-    @BDD-TRV-008-01 @integridad @prioridad-alta
+    @BDD-TRV-008-01 @integridad @must
     Esquema del escenario: El detalle no ofrece eliminar
       Dado que el usuario con rol "<rol>" inició sesión
       Cuando abre el detalle de <registro>
@@ -42,7 +42,7 @@ Característica: Conservación de registros
         | rol           | registro            | acciones disponibles                          |
         | Administrador | un médico           | solo puede editarlo y activarlo o desactivarlo |
 
-    @BDD-TRV-008-02 @integridad @inspeccion-bd @prioridad-media @pendiente-validacion
+    @BDD-TRV-008-02 @integridad @inspeccion-bd @should @pendiente-validacion
     Escenario: La base de datos impide borrar un catálogo con registros asociados
       Dado que el centro "Centro Sur" tiene médicos registrados
       Cuando se intenta eliminar directamente la fila del centro en la tabla "centros_medicos"

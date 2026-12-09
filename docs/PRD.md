@@ -1,10 +1,10 @@
 # SRS/PRD — MediCita: Sistema de Gestión de Citas Médicas
 
-**Versión:** v1.0 — **ESTADO: VALIDADO** **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
+**Versión:** v1.2 — **ESTADO: VALIDADO** **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
 
 **Leyenda de fuentes:** **\[P\]** proporcionada · **\[I\]** inferida · **\[PR\]** propuesta del agente, aceptada por el estudiante en la revisión · **\[PEND\]** pendiente de definición.
 
-**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18).
+**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial**.
 
 ---
 
@@ -91,7 +91,7 @@ El levantamiento no declaraba objetivos explícitos; se derivaron de la sección
 | usuario_interno / usuario_paciente | Categorías de usuario: interno (Administrador, Personal administrativo, Médico, Contabilidad) y paciente. |
 | Personal administrativo | Usuario que ayuda a pacientes a generar citas y a registrarlos. |
 | SRS/PRD | Especificación de requisitos de software / documento de requisitos del producto. |
-| FR / NFR / BR | Requisito funcional / no funcional / regla de negocio. |
+| RF / RNF / BR | Requisito funcional / no funcional / regla de negocio. |
 
 ## 1.6 Descripción general del documento
 
@@ -189,7 +189,7 @@ Administrador ──┘
 
 # 3. REQUERIMIENTOS FUNCIONALES
 
-**Convenciones.** Prioridad: Alta / Media. Verificación: Prueba (P), Demostración (D), Inspección (I). Trazabilidad: Función → Objetivo → Problema. Estados de la cita **\[PR, aceptados en tu respuesta 7\]**: Confirmada, Atendida, Cancelada, No asistió, Reprogramada. Cada requisito lista Actor, Precondición, Entradas, Procesamiento, Salidas, Reglas relacionadas, Prioridad, Aceptación, Verificación y Trazabilidad.
+**Convenciones.** Prioridad según MoSCoW: **Must** (imprescindible para la v1), **Should** (importante, pero la v1 funciona sin él), **Could** (deseable si hay tiempo) y **Won't** (fuera de la v1); el resumen está en la sección 3.7. Verificación: Prueba (P), Demostración (D), Inspección (I). Trazabilidad: Función → Objetivo → Problema. Estados de la cita **\[PR, aceptados en tu respuesta 7\]**: Confirmada, Atendida, Cancelada, No asistió, Reprogramada. Cada requisito lista Actor, Precondición, Entradas, Procesamiento, Salidas, Reglas relacionadas, Prioridad, Aceptación, Verificación y Trazabilidad.
 
 ## 3.0 Reglas de negocio
 
@@ -211,142 +211,155 @@ Administrador ──┘
 
 ## 3.1 Acceso y usuarios (F-01, F-02)
 
-**FR-001 — Iniciar y cerrar sesión.** Actor: todos · Prioridad: Alta · Verif.: P · Traz.: F-01 → O-06 → P-01
+**RF-01 — Iniciar y cerrar sesión.** Actor: todos · Prioridad: Must · Verif.: P · Traz.: F-01 → O-06 → P-01
 
 - **Pre:** usuario activo. **Entradas:** nombre de usuario y contraseña; captcha si es paciente. **Proceso:** valida credenciales y abre sesión según el rol. **Salidas:** acceso a las funciones del rol. **BR:** BR-010.
 - **Aceptación:** DADO un usuario activo, CUANDO ingresa credenciales correctas, ENTONCES accede a su panel; CUANDO son incorrectas, ENTONCES se rechaza el acceso sin revelar cuál dato falló; CUANDO un paciente no resuelve el captcha, ENTONCES no se procesa el inicio de sesión.
 
-**FR-002 — Restringir acceso por rol.** Actor: sistema · Prioridad: Alta · Verif.: P · Traz.: F-01 → O-06 → P-01
+**RF-02 — Restringir acceso por rol.** Actor: sistema · Prioridad: Must · Verif.: P · Traz.: F-01 → O-06 → P-01
 
 - **Pre:** sesión iniciada. **Proceso:** permite solo las funciones del rol (Administrador, Personal administrativo, Médico, Contabilidad, Paciente). **Salidas:** acceso o denegación. **BR:** BR-005, 006, 010.
 - **Aceptación:** DADO un paciente autenticado, CUANDO intenta abrir la gestión de médicos, ENTONCES el sistema deniega el acceso.
 
-**FR-003 — Gestionar usuarios.** Actor: Administrador · Prioridad: Alta · Verif.: P · Traz.: F-02 → O-06 → P-01
+**RF-03 — Gestionar usuarios.** Actor: Administrador · Prioridad: Must · Verif.: P · Traz.: F-02 → O-06 → P-01
 
 - **Pre:** sesión de Administrador. **Entradas:** nombres, apellidos, correo, teléfono, usuario, contraseña, rol. **Proceso:** crea, edita, asigna rol y activa o desactiva usuarios (sin eliminar). **Salidas:** usuario guardado. **BR:** BR-005, 008.
 - **Aceptación:** DADO un usuario existente, CUANDO el Administrador lo desactiva, ENTONCES no puede iniciar sesión y sus registros se conservan.
 
-**FR-024 — Restablecer contraseña por correo.** Actor: todos los usuarios (extensión a usuarios internos **\[PR\]**) · Prioridad: Media · Verif.: P · Traz.: F-01 → O-06 → P-01
+**RF-24 — Restablecer contraseña por correo.** Actor: todos los usuarios (extensión a usuarios internos **\[PR\]**) · Prioridad: Should · Verif.: P · Traz.: F-01 → O-06 → P-01
 
 - **Pre:** usuario activo con correo registrado. **Entradas:** correo. **Proceso:** envía un enlace de un solo uso y con vencimiento; permite definir una nueva contraseña. **Salidas:** contraseña actualizada. **BR:** BR-010.
 - **Aceptación:** DADO un usuario con correo registrado, CUANDO solicita restablecer, ENTONCES recibe un enlace y puede fijar una nueva contraseña; DADO un enlace usado o vencido, ENTONCES se rechaza.
 
 ## 3.2 Pacientes (F-03)
 
-**FR-004 — Autorregistro y actualización de datos del paciente.** Actor: Paciente · Prioridad: Alta · Verif.: P · Traz.: F-03 → O-01, O-03 → P-01, P-04
+**RF-04 — Autorregistro y actualización de datos del paciente.** Actor: Paciente · Prioridad: Must · Verif.: P · Traz.: F-03 → O-01, O-03 → P-01, P-04
 
 - **Entradas:** nombres, apellidos, documento de identidad **\[PR\]**, correo, teléfono, usuario, contraseña y captcha. **Proceso:** valida campos obligatorios, crea cuenta con rol Paciente y permite editar sus datos. **Salidas:** cuenta creada.
 - **Aceptación:** DADO un visitante, CUANDO completa los datos obligatorios, ENTONCES se crea su cuenta de paciente; CUANDO el documento ya existe, ENTONCES se rechaza el registro.
 
-**FR-005 — Registrar y editar pacientes (asistido).** Actor: Personal administrativo · Prioridad: Alta · Verif.: P · Traz.: F-03 → O-01, O-03 → P-01, P-04
+**RF-05 — Registrar y editar pacientes (asistido).** Actor: Personal administrativo · Prioridad: Must · Verif.: P · Traz.: F-03 → O-01, O-03 → P-01, P-04
 
-- **Entradas y proceso:** igual que FR-004, a nombre del paciente; permite búsqueda por nombre o documento. **BR:** BR-006, 008.
+- **Entradas y proceso:** igual que RF-04, a nombre del paciente; permite búsqueda por nombre o documento. **BR:** BR-006, 008.
 - **Aceptación:** DADO un paciente sin cuenta, CUANDO el personal lo registra, ENTONCES queda disponible para reservar citas.
 
 ## 3.3 Catálogos y disponibilidad (F-04 a F-07)
 
-**FR-006 — Gestionar centros médicos.** Actor: Administrador · Prioridad: Alta · Verif.: P · Traz.: F-04 → O-01 → P-01
+**RF-06 — Gestionar centros médicos.** Actor: Administrador · Prioridad: Must · Verif.: P · Traz.: F-04 → O-01 → P-01
 
 - **Entradas:** nombre, dirección y teléfono del centro **\[PR\]**. **Proceso:** crear, editar, activar y desactivar. **BR:** BR-005, 008.
 - **Aceptación:** DADO el Administrador, CUANDO registra un centro, ENTONCES aparece como opción para el paciente.
 
-**FR-007 — Gestionar especialidades.** Actor: Administrador · Prioridad: Alta · Verif.: P · Traz.: F-05 → O-01 → P-01
+**RF-07 — Gestionar especialidades.** Actor: Administrador · Prioridad: Must · Verif.: P · Traz.: F-05 → O-01 → P-01
 
 - **Entradas:** nombre y descripción. **Proceso:** crear, editar, activar y desactivar. **BR:** BR-005, 008.
 - **Aceptación:** DADO el Administrador, CUANDO desactiva una especialidad, ENTONCES no se ofrece para nuevas reservas y las citas previas se conservan.
 
-**FR-008 — Gestionar médicos.** Actor: Administrador · Prioridad: Alta · Verif.: P · Traz.: F-06 → O-01, O-04 → P-01, P-03
+**RF-08 — Gestionar médicos.** Actor: Administrador · Prioridad: Must · Verif.: P · Traz.: F-06 → O-01, O-04 → P-01, P-03
 
 - **Entradas:** datos personales y de contacto, especialidad, centro médico y usuario asociado. **Proceso:** asigna cada médico a un único centro. **BR:** BR-004, 005, 008.
 - **Aceptación:** DADO un médico registrado, CUANDO se intenta asignarlo a un segundo centro, ENTONCES el sistema lo impide.
 
-**FR-009 — Gestionar horarios de atención.** Actor: Administrador · Prioridad: Alta · Verif.: P · Traz.: F-07 → O-02, O-04 → P-02, P-03
+**RF-09 — Gestionar horarios de atención.** Actor: Administrador · Prioridad: Must · Verif.: P · Traz.: F-07 → O-02, O-04 → P-02, P-03
 
 - **Entradas:** médico, días, hora de inicio y fin, duración de cada franja (por defecto 30 minutos, configurable por el Administrador) **\[P\] confirmado**. **Proceso:** genera franjas reservables; impide solapar horarios del mismo médico. **BR:** BR-005, 009.
 - **Aceptación:** DADO un horario ya definido, CUANDO se registra otro que se solapa para el mismo médico, ENTONCES se rechaza.
 
-**FR-010 — Consultar disponibilidad.** Actor: Paciente, Personal administrativo · Prioridad: Alta · Verif.: P · Traz.: F-07, F-08 → O-03 → P-03
+**RF-10 — Consultar disponibilidad.** Actor: Paciente, Personal administrativo · Prioridad: Must · Verif.: P · Traz.: F-07, F-08 → O-03 → P-03
 
 - **Entradas:** centro, especialidad, médico y fecha. **Proceso:** lista solo franjas libres futuras. **Salidas:** franjas disponibles. **BR:** BR-002, 009.
 - **Aceptación:** DADO una franja ya reservada, CUANDO se consulta la disponibilidad, ENTONCES no aparece como libre.
 
 ## 3.4 Citas (F-08 a F-10)
 
-**FR-011 — Reservar cita.** Actor: Paciente · Prioridad: Alta · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-03, P-04
+**RF-11 — Reservar cita.** Actor: Paciente · Prioridad: Must · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-03, P-04
 
 - **Pre:** paciente autenticado. **Entradas:** centro, especialidad, médico, fecha, franja y motivo de la consulta. **Proceso:** valida BR-001, 002 y 009 y registra la cita en estado Confirmada, bloqueando la franja. **Salidas:** confirmación en pantalla con centro, médico, especialidad, fecha y hora. **BR:** BR-001, 002, 009.
 - **Aceptación:** DADO un paciente sin cita ese día, CUANDO elige una franja libre y confirma, ENTONCES la cita queda Confirmada en máximo 5 minutos desde el inicio del proceso. DADO un paciente con cita ese día, CUANDO intenta reservar otra, ENTONCES se rechaza. DADO dos pacientes que reservan la misma franja, ENTONCES solo uno la obtiene.
 
-**FR-012 — Reservar cita asistida.** Actor: Personal administrativo · Prioridad: Alta · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-04
+**RF-12 — Reservar cita asistida.** Actor: Personal administrativo · Prioridad: Must · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-04
 
-- **Pre:** paciente registrado. **Entradas y proceso:** igual que FR-011, seleccionando al paciente. **BR:** BR-001, 002, 006, 009.
+- **Pre:** paciente registrado. **Entradas y proceso:** igual que RF-11, seleccionando al paciente. **BR:** BR-001, 002, 006, 009.
 - **Aceptación:** DADO un paciente registrado, CUANDO el personal reserva por él una franja libre, ENTONCES la cita queda Confirmada a nombre del paciente.
 
-**FR-013 — Cancelar cita.** Actor: Paciente; Personal administrativo en su nombre **\[PR\]** · Prioridad: Alta · Verif.: P · Traz.: F-09 → O-04 → P-03
+**RF-13 — Cancelar cita.** Actor: Paciente; Personal administrativo en su nombre **\[PR\]** · Prioridad: Must · Verif.: P · Traz.: F-09 → O-04 → P-03
 
 - **Entradas:** cita Confirmada. **Proceso:** cambia el estado a Cancelada y libera la franja. **BR:** BR-003, 008.
 - **Aceptación:** DADO una cita a más de 2 horas, CUANDO se cancela, ENTONCES pasa a Cancelada y la franja queda libre. DADO una cita a menos de 2 horas, ENTONCES se rechaza la cancelación.
 
-**FR-014 — Reprogramar cita.** Actor: Paciente; Personal administrativo en su nombre **\[PR\]** · Prioridad: Alta · Verif.: P · Traz.: F-09 → O-04 → P-03
+**RF-14 — Reprogramar cita.** Actor: Paciente; Personal administrativo en su nombre **\[PR\]** · Prioridad: Must · Verif.: P · Traz.: F-09 → O-04 → P-03
 
 - **Proceso \[PR\]:** elige una nueva franja libre; la cita original pasa a Reprogramada y se crea una nueva Confirmada vinculada. La operación es atómica: la cita original no cuenta para BR-001 al validar la nueva. **BR:** BR-001, 002, 003, 009.
 - **Aceptación:** DADO una cita a más de 2 horas, CUANDO se reprograma a una franja libre, ENTONCES la original queda Reprogramada y la nueva Confirmada.
 
-**FR-015 — Consultar mis citas.** Actor: Paciente · Prioridad: Alta · Verif.: P · Traz.: F-10 → O-04 → P-03
+**RF-15 — Consultar mis citas.** Actor: Paciente · Prioridad: Must · Verif.: P · Traz.: F-10 → O-04 → P-03
 
 - **Salidas:** citas del paciente con fecha, hora, centro, médico, especialidad y estado. **BR:** BR-010.
 - **Aceptación:** DADO un paciente, CUANDO consulta sus citas, ENTONCES ve solo las suyas.
 
-**FR-016 — Buscar y consultar citas.** Actor: Personal administrativo, Administrador · Prioridad: Media · Verif.: P · Traz.: F-10 → O-04 → P-04
+**RF-16 — Buscar y consultar citas.** Actor: Personal administrativo, Administrador · Prioridad: Should · Verif.: P · Traz.: F-10 → O-04 → P-04
 
 - **Entradas:** filtros por paciente, médico, centro, fecha y estado. **BR:** BR-006, 010.
 - **Aceptación:** DADO un filtro por fecha y centro, CUANDO se consulta, ENTONCES se listan solo las citas que cumplen el filtro.
 
 ## 3.5 Atención médica e historial (F-10 a F-12)
 
-**FR-017 — Consultar agenda del médico.** Actor: Médico · Prioridad: Alta · Verif.: P · Traz.: F-10 → O-04 → P-02, P-03
+**RF-17 — Consultar agenda del médico.** Actor: Médico · Prioridad: Must · Verif.: P · Traz.: F-10 → O-04 → P-02, P-03
 
 - **Salidas:** citas del médico por fecha, con paciente, hora, motivo y estado. **BR:** BR-007, 010.
 - **Aceptación:** DADO un médico, CUANDO abre su agenda de un día, ENTONCES ve solo sus citas de ese día.
 
-**FR-018 — Registrar atención médica.** Actor: Médico · Prioridad: Alta · Verif.: P · Traz.: F-11 → O-05 → P-05
+**RF-18 — Registrar atención médica.** Actor: Médico · Prioridad: Must · Verif.: P · Traz.: F-11 → O-05 → P-05
 
 - **Pre:** cita Confirmada propia. **Entradas:** diagnóstico, receta, indicaciones, exámenes solicitados e indicador de próxima visita para resultados (sí/no) **\[P\]**. **Proceso:** guarda la información y cambia el estado a Atendida; las correcciones conservan el registro previo **\[PR\]**. **BR:** BR-007, 008, 011.
 - **Aceptación:** DADO una cita propia Confirmada, CUANDO el médico guarda la atención, ENTONCES la cita pasa a Atendida con la información clínica asociada. DADO una cita de otro médico, ENTONCES no puede registrarla.
 
-**FR-019 — Marcar inasistencia.** Actor: Médico · Prioridad: Media · Verif.: P · Traz.: F-11 → O-05 → P-05
+**RF-19 — Marcar inasistencia.** Actor: Médico · Prioridad: Should · Verif.: P · Traz.: F-11 → O-05 → P-05
 
 - **Proceso:** cambia una cita propia Confirmada a No asistió. **BR:** BR-007.
 - **Aceptación:** DADO una cita propia Confirmada, CUANDO el médico la marca como No asistió, ENTONCES el estado se actualiza y queda en el historial.
 
-**FR-020 — Consultar historial de citas.** Actor: Paciente (propio), Médico (sus pacientes), Administrador (todos) · Prioridad: Media · Verif.: P · Traz.: F-12 → O-05 → P-05
+**RF-20 — Consultar historial de citas.** Actor: Paciente (propio), Médico (sus pacientes), Administrador (todos) · Prioridad: Should · Verif.: P · Traz.: F-12 → O-05 → P-05
 
 - **Salidas:** citas pasadas con estado. La información clínica solo la ve el médico que atendió la cita (BR-011); el paciente consulta fecha, centro, médico, especialidad y estado. **BR:** BR-008, 010, 011.
 - **Aceptación:** DADO un historial con citas de más de 1 año, CUANDO se consulta, ENTONCES solo se muestran las del último año.
 
-**FR-025 — Archivar registros vencidos.** Actor: sistema · Prioridad: Media · Verif.: P · Traz.: F-12 → O-05 → P-05
+**RF-25 — Archivar registros vencidos.** Actor: sistema · Prioridad: Should · Verif.: P · Traz.: F-12 → O-05 → P-05
 
 - **Pre:** existen citas con más de 1 año. **Proceso:** traslada citas e información clínica con más de 1 año a archivo, conservándolas 10 años desde la fecha de la cita; no se eliminan antes. **Salidas:** registros archivados fuera de consultas y reportes. **BR:** BR-008.
 - **Aceptación:** DADO una cita de hace 13 meses, CUANDO se ejecuta el archivado, ENTONCES deja de aparecer en historial y reportes y permanece en archivo.
 
 ## 3.6 Reportes (F-13)
 
-**FR-021 — Reporte de citas.** Actor: Administrador, Contabilidad **\[P\]** · Prioridad: Media · Verif.: P · Traz.: F-13 → O-05 → P-05
+**RF-21 — Reporte de citas.** Actor: Administrador, Contabilidad **\[P\]** · Prioridad: Should · Verif.: P · Traz.: F-13 → O-05 → P-05
 
 - **Entradas:** rango de fechas, centro, médico, especialidad y estado. **BR:** BR-012, 013. **Salidas:** cantidad y listado (sin datos clínicos, BR-013) de citas programadas, atendidas, canceladas, no asistidas y pendientes.
 - **Aceptación:** DADO un rango de fechas, CUANDO se genera el reporte, ENTONCES las cantidades coinciden con las citas registradas.
 
-**FR-022 — Reporte de pacientes atendidos.** Actor: Administrador, Contabilidad **\[P\]** · Prioridad: Media · Verif.: P · Traz.: F-13 → O-05 → P-05
+**RF-22 — Reporte de pacientes atendidos.** Actor: Administrador, Contabilidad **\[P\]** · Prioridad: Should · Verif.: P · Traz.: F-13 → O-05 → P-05
 
 - **Entradas:** día, semana o mes. **BR:** BR-012, 013. **Salidas:** cantidad de pacientes atendidos (cita en estado Atendida) en el período, por centro y en total. Criterio de fecha: fecha de atención **\[P\]**.
 - **Aceptación:** DADO un día con 12 citas Atendidas de 11 pacientes distintos, CUANDO se genera el reporte diario, ENTONCES muestra 11 pacientes.
 
-**FR-023 — Exportar reportes.** Actor: Administrador, Contabilidad · Prioridad: Media · Verif.: D · Traz.: F-13 → O-05 → P-05
+**RF-23 — Exportar reportes.** Actor: Administrador, Contabilidad · Prioridad: Should · Verif.: D · Traz.: F-13 → O-05 → P-05
 
 - **Proceso:** exporta el reporte mostrado. **BR:** BR-012. Formatos: PDF y Excel **\[P\]**.
 - **Aceptación:** DADO un reporte generado, CUANDO se exporta, ENTONCES el archivo contiene los mismos datos que la pantalla.
 
-**Totales:** 25 requisitos funcionales (FR-001 a FR-025) y 13 reglas de negocio (BR-001 a BR-013).
+**Totales:** 25 requisitos funcionales (RF-01 a RF-25) y 13 reglas de negocio (BR-001 a BR-013).
+
+## 3.7 Priorización MoSCoW
+
+La prioridad Alta del SRS original pasa a **Must** y la Media a **Should**. Los requisitos no funcionales no tenían prioridad: se asignó **Must** a los que protegen datos o sostienen las reglas críticas (seguridad, unicidad de citas, respaldo, idioma y navegadores) y **Should** a los de calidad que no bloquean la entrega. **\[PR\]**
+
+| Categoría | Requisitos funcionales | Requisitos no funcionales |
+| --- | --- | --- |
+| **Must** (17 RF, 10 RNF) | RF-01 Iniciar y cerrar sesión<br>RF-02 Restringir acceso por rol<br>RF-03 Gestionar usuarios<br>RF-04 Autorregistro y actualización de datos del paciente<br>RF-05 Registrar y editar pacientes (asistido)<br>RF-06 Gestionar centros médicos<br>RF-07 Gestionar especialidades<br>RF-08 Gestionar médicos<br>RF-09 Gestionar horarios de atención<br>RF-10 Consultar disponibilidad<br>RF-11 Reservar cita<br>RF-12 Reservar cita asistida<br>RF-13 Cancelar cita<br>RF-14 Reprogramar cita<br>RF-15 Consultar mis citas<br>RF-17 Consultar agenda del médico<br>RF-18 Registrar atención médica | RNF-01 Reserva en máximo 5 minutos<br>RNF-03 Contraseñas con hash<br>RNF-04 HTTPS<br>RNF-05 Captcha en el login del paciente<br>RNF-06 Enlace de restablecimiento de un solo uso<br>RNF-08 Sin citas duplicadas bajo concurrencia<br>RNF-09 Respaldo diario<br>RNF-10 Interfaz en español (Bolivia)<br>RNF-11 Chrome y Edge<br>RNF-14 Captcha accesible |
+| **Should** (8 RF, 4 RNF) | RF-16 Buscar y consultar citas<br>RF-19 Marcar inasistencia<br>RF-20 Consultar historial de citas<br>RF-21 Reporte de citas<br>RF-22 Reporte de pacientes atendidos<br>RF-23 Exportar reportes<br>RF-24 Restablecer contraseña por correo<br>RF-25 Archivar registros vencidos | RNF-02 Respuesta en máximo 3 segundos<br>RNF-07 Registro de cambios en información clínica<br>RNF-12 Diseño adaptable<br>RNF-13 Disponibilidad 99 % mensual |
+| **Could** | CO-01 Indicador de inasistencias por especialidad y médico en los reportes<br>CO-02 Vista de agenda del día con acciones rápidas (Atendida / No asistió) | — |
+| **Won't (v1)** | Notificaciones y recordatorios de citas<br>Lista de espera con aviso al liberarse una franja<br>Integraciones con sistemas externos (salvo el correo)<br>Consulta del archivo (registros de más de 1 año)<br>Aplicaciones móviles nativas<br>Entrega de la historia clínica al paciente<br>Facturación y pagos | — |
+
+**Criterio de entrega:** la v1 se acepta cuando todos los requisitos **Must** superan sus pruebas (sección 7.2). Los **Should** se incluyen si el plazo lo permite; los **Could** quedan como mejoras opcionales y los **Won't** se registran para una versión futura.
 
 ---
 
@@ -356,44 +369,44 @@ Solo se incluyen las categorías relevantes. Mantenibilidad, testabilidad e inte
 
 ## 4.1 Rendimiento
 
-| ID | Requisito | Fuente | Verif. |
-| --- | --- | --- | --- |
-| NFR-001 | Un paciente con cuenta debe poder completar una reserva (FR-011) en un máximo de 5 minutos, desde que inicia el proceso hasta ver la confirmación. | \[P\] (O-03) | Prueba cronometrada con usuarios |
-| NFR-002 | En uso normal, las consultas y operaciones del sistema deben responder en un máximo de 3 segundos. | \[PR\] | Prueba de carga con 30 usuarios simultáneos |
+| ID | Requisito | Fuente | Verif. | MoSCoW |
+| --- | --- | --- | --- | --- |
+| RNF-01 | Un paciente con cuenta debe poder completar una reserva (RF-11) en un máximo de 5 minutos, desde que inicia el proceso hasta ver la confirmación. | \[P\] (O-03) | Prueba cronometrada con usuarios | Must |
+| RNF-02 | En uso normal, las consultas y operaciones del sistema deben responder en un máximo de 3 segundos. | \[PR\] | Prueba de carga con 30 usuarios simultáneos | Should |
 
 ## 4.2 Seguridad
 
-| ID | Requisito | Fuente | Verif. |
-| --- | --- | --- | --- |
-| NFR-003 | Las contraseñas se almacenan cifradas con hash; nunca en texto plano. | \[PR\] | Inspección de la base de datos |
-| NFR-004 | Toda comunicación entre navegador y servidor usa HTTPS. | \[PR\] | Inspección |
-| NFR-005 | El inicio de sesión del paciente exige resolver un captcha. | \[P\] | Prueba |
-| NFR-006 | El enlace de restablecimiento de contraseña es de un solo uso y vence en un plazo definido (propuesta: 60 minutos). | \[PR\] | Prueba |
-| NFR-007 | Se registra qué usuario crea o modifica información clínica y cuándo. | \[PR\] | Inspección |
+| ID | Requisito | Fuente | Verif. | MoSCoW |
+| --- | --- | --- | --- | --- |
+| RNF-03 | Las contraseñas se almacenan cifradas con hash; nunca en texto plano. | \[PR\] | Inspección de la base de datos | Must |
+| RNF-04 | Toda comunicación entre navegador y servidor usa HTTPS. | \[PR\] | Inspección | Must |
+| RNF-05 | El inicio de sesión del paciente exige resolver un captcha. | \[P\] | Prueba | Must |
+| RNF-06 | El enlace de restablecimiento de contraseña es de un solo uso y vence en un plazo definido (propuesta: 60 minutos). | \[PR\] | Prueba | Must |
+| RNF-07 | Se registra qué usuario crea o modifica información clínica y cuándo. | \[PR\] | Inspección | Should |
 
 ## 4.3 Disponibilidad y confiabilidad
 
-| ID | Requisito | Fuente | Verif. |
-| --- | --- | --- | --- |
-| NFR-008 | Bajo reservas simultáneas, el sistema no debe generar citas duplicadas; la unicidad la garantiza también la base de datos. | \[P\] (O-02) | Prueba de concurrencia |
-| NFR-009 | Se realizan copias de respaldo de la base de datos, dado que los datos se conservan 10 años. Frecuencia: diaria. | \[P\] | Inspección |
+| ID | Requisito | Fuente | Verif. | MoSCoW |
+| --- | --- | --- | --- | --- |
+| RNF-08 | Bajo reservas simultáneas, el sistema no debe generar citas duplicadas; la unicidad la garantiza también la base de datos. | \[P\] (O-02) | Prueba de concurrencia | Must |
+| RNF-09 | Se realizan copias de respaldo de la base de datos, dado que los datos se conservan 10 años. Frecuencia: diaria. | \[P\] | Inspección | Must |
 
-**NFR-013 — Disponibilidad.** El sistema debe estar disponible las 24 horas, todos los días, con un objetivo de 99 % mensual (unas 7 horas de indisponibilidad como máximo al mes). Pediste "siempre disponible"; se propone 99 % por ser verificable y realista con hosting de bajo costo. **\[PR\]** Verif.: análisis de monitoreo.
+**RNF-13 — Disponibilidad.** El sistema debe estar disponible las 24 horas, todos los días, con un objetivo de 99 % mensual (unas 7 horas de indisponibilidad como máximo al mes). Pediste "siempre disponible"; se propone 99 % por ser verificable y realista con hosting de bajo costo. **\[PR\]** Verif.: análisis de monitoreo. Prioridad: Should.
 
 ## 4.4 Usabilidad y accesibilidad
 
-| ID | Requisito | Fuente | Verif. |
-| --- | --- | --- | --- |
-| NFR-010 | Toda la interfaz está en español (Bolivia). | \[P\] | Inspección |
+| ID | Requisito | Fuente | Verif. | MoSCoW |
+| --- | --- | --- | --- | --- |
+| RNF-10 | Toda la interfaz está en español (Bolivia). | \[P\] | Inspección | Must |
 
-La facilidad de uso se mide con NFR-001. **NFR-014 — Captcha accesible.** El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla, con bloqueo temporal tras 5 intentos fallidos seguidos. Aplica al inicio de sesión del paciente y a su registro. **\[P\] confirmado** Verif.: prueba.
+La facilidad de uso se mide con RNF-01. **RNF-14 — Captcha accesible.** El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla, con bloqueo temporal tras 5 intentos fallidos seguidos. Aplica al inicio de sesión del paciente y a su registro. **\[P\] confirmado** Verif.: prueba. Prioridad: Must.
 
 ## 4.5 Portabilidad y compatibilidad
 
-| ID | Requisito | Fuente | Verif. |
-| --- | --- | --- | --- |
-| NFR-011 | El sistema funciona en las dos últimas versiones estables de Chrome y Edge. | \[P\] navegadores / \[PR\] versiones | Prueba |
-| NFR-012 | La interfaz se adapta a pantallas de computadora, tablet y teléfono. | \[P\] | Demostración en tres tamaños |
+| ID | Requisito | Fuente | Verif. | MoSCoW |
+| --- | --- | --- | --- | --- |
+| RNF-11 | El sistema funciona en las dos últimas versiones estables de Chrome y Edge. | \[P\] navegadores / \[PR\] versiones | Prueba | Must |
+| RNF-12 | La interfaz se adapta a pantallas de computadora, tablet y teléfono. | \[P\] | Demostración en tres tamaños | Should |
 
 ---
 
@@ -402,7 +415,7 @@ La facilidad de uso se mide con NFR-001. **NFR-014 — Captcha accesible.** El c
 ## 5.1 Interfaces de usuario
 
 - **Tipo:** aplicación web responsive, en español. **Usuarios:** Administrador, Personal administrativo, Médico, Contabilidad y Paciente, cada uno con las opciones de su rol.
-- **Navegación:** menú según rol (FR-002). **Accesibilidad:** ver 4.4.
+- **Navegación:** menú según rol (RF-02). **Accesibilidad:** ver 4.4.
 - No se definen diseños visuales; se diseñarán en una etapa posterior.
 
 ## 5.2 Interfaces de hardware
@@ -414,14 +427,14 @@ No aplica.
 | Interfaz | Descripción | Fuente |
 | --- | --- | --- |
 | Base de datos | PostgreSQL 16+ propia | \[P\] (v1.1) |
-| Servicio de correo saliente | Envío del enlace de restablecimiento (FR-024). Propuesta: SMTP del hosting o proveedor con plan gratuito (CON-02) **\[P\] confirmado** | \[P\] |
+| Servicio de correo saliente | Envío del enlace de restablecimiento (RF-24). Propuesta: SMTP del hosting o proveedor con plan gratuito (CON-02) **\[P\] confirmado** | \[P\] |
 | Captcha | Implementación local, sin servicio externo | \[P\] |
 
 No hay otras integraciones, APIs ni importación de datos en la v1.
 
 ## 5.4 Interfaces de comunicación
 
-- HTTPS entre navegador y servidor (NFR-004). **\[PR\]**
+- HTTPS entre navegador y servidor (RNF-04). **\[PR\]**
 - SMTP con cifrado para el envío de correo. **\[PR\]**
 - Requiere conexión a Internet de usuarios y servidor.
 
@@ -436,7 +449,7 @@ No hay otras integraciones, APIs ni importación de datos en la v1.
 ## 6.2 Instalación, despliegue y distribución
 
 - Se despliega en servidor con Apache, PHP y PostgreSQL, en equipos convencionales. **\[P/PR\]**
-- Hosting: VPS o hosting con Apache, PHP y PostgreSQL, HTTPS con certificado gratuito y respaldo diario (NFR-009). Ambientes: desarrollo local y producción. **\[P\] confirmado**
+- Hosting: VPS o hosting con Apache, PHP y PostgreSQL, HTTPS con certificado gratuito y respaldo diario (RNF-09). Ambientes: desarrollo local y producción. **\[P\] confirmado**
 - Se crea un usuario Administrador inicial al instalar, porque no hay datos previos que importar. **\[PR\]**
 
 ## 6.3 Internacionalización y localización
@@ -456,9 +469,9 @@ Idioma español (Bolivia). **\[P\]** Zona horaria America/La_Paz, fecha dd/mm/aa
 | Atención clínica | diagnóstico, receta, indicaciones, exámenes, próxima visita (sí/no) | \[P\] |
 
 - **Retención:** 1 año consultable y 10 años archivado desde la fecha de la cita; tratamiento posterior: fuera de la v1 (A-05). **\[P\]**
-- **Integridad y consistencia:** NFR-008. **Archivado:** FR-025. **Respaldo:** NFR-009.
+- **Integridad y consistencia:** RNF-08. **Archivado:** RF-25. **Respaldo:** RNF-09.
 
-**Totales acumulados:** 25 FR, 13 BR, 14 NFR.
+**Totales acumulados:** 25 RF, 13 BR, 14 RNF.
 
 ---
 
@@ -468,19 +481,19 @@ Idioma español (Bolivia). **\[P\]** Zona horaria America/La_Paz, fecha dd/mm/aa
 
 | Método | Se aplica a |
 | --- | --- |
-| Prueba funcional | FR-001 a FR-022, FR-024 y FR-025; reglas BR-001 a BR-013 |
-| Prueba de concurrencia | NFR-008 (reservas simultáneas) |
-| Prueba de carga | NFR-002 (30 usuarios simultáneos) |
-| Prueba cronometrada con usuarios | NFR-001 (reserva en máximo 5 minutos) |
-| Demostración | FR-023, NFR-012 |
-| Inspección | NFR-003, 004, 007, 009, 010 |
-| Análisis (monitoreo) | NFR-013 |
+| Prueba funcional | RF-01 a RF-22, RF-24 y RF-25; reglas BR-001 a BR-013 |
+| Prueba de concurrencia | RNF-08 (reservas simultáneas) |
+| Prueba de carga | RNF-02 (30 usuarios simultáneos) |
+| Prueba cronometrada con usuarios | RNF-01 (reserva en máximo 5 minutos) |
+| Demostración | RF-23, RNF-12 |
+| Inspección | RNF-03, 04, 07, 09, 10 |
+| Análisis (monitoreo) | RNF-13 |
 
 El método de cada requisito figura en su ficha (secciones 3 y 4).
 
 ## 7.2 Criterios de aceptación
 
-Cada requisito funcional incluye criterios DADO/CUANDO/ENTONCES en la sección 3. Criterio global propuesto **\[PR\]**: la v1 se acepta cuando todos los FR de prioridad Alta superan sus pruebas y se cumplen NFR-001 y NFR-008.
+Cada requisito funcional incluye criterios DADO/CUANDO/ENTONCES en la sección 3. Criterio global propuesto **\[PR\]**: la v1 se acepta cuando todos los RF de prioridad Must superan sus pruebas y se cumplen RNF-01 y RNF-08.
 
 ---
 
@@ -506,18 +519,18 @@ Ver sección 1.5.
 
 | ID Problema | Objetivo | Funcionalidad | Requisitos | Criterio de aceptación (resumen) | Verificación |
 | --- | --- | --- | --- | --- | --- |
-| P-01 | O-06 | F-01 Acceso | FR-001, 002, 024; NFR-003 a 006 | Solo accede con credenciales y captcha; acceso denegado fuera del rol | Prueba, inspección |
-| P-01 | O-06 | F-02 Usuarios | FR-003; BR-005, 008 | Desactivar conserva los registros | Prueba |
-| P-01, P-04 | O-01, O-03 | F-03 Pacientes | FR-004, 005 | Cuenta creada; documento repetido rechazado | Prueba |
-| P-01 | O-01 | F-04, F-05, F-06 Centros, especialidades, médicos | FR-006, 007, 008; BR-004 | Médico asignado a un solo centro | Prueba |
-| P-02, P-03 | O-02, O-04 | F-07 Horarios | FR-009, 010; BR-009 | Horarios sin solapes; solo franjas libres | Prueba |
-| P-02, P-03, P-04 | O-02, O-03 | F-08 Reserva | FR-011, 012; BR-001, 002; NFR-001, 008 | Una cita por día; sin duplicados; reserva en 5 minutos | Prueba, concurrencia, cronometrada |
-| P-03 | O-04 | F-09 Cancelar y reprogramar | FR-013, 014; BR-003 | Permitido hasta 2 horas antes | Prueba |
-| P-03, P-04 | O-04 | F-10 Consulta y agenda | FR-015, 016, 017 | Cada rol ve solo lo suyo | Prueba |
-| P-05 | O-05 | F-11 Atención | FR-018, 019; BR-007, 011; NFR-007 | Solo el médico asignado registra y ve la información clínica | Prueba, inspección |
-| P-05 | O-05 | F-12 Historial | FR-020, 025; BR-008 | Último año visible; anteriores archivadas | Prueba |
-| P-05 | O-05 | F-13 Reportes | FR-021, 022, 023; BR-012, 013 | Cifras coinciden con las citas; sin datos clínicos | Prueba, demostración |
-| P-01 a P-05 | O-01 a O-06 | Transversal | NFR-002, 009, 010, 011, 012, 013, 014 | Según ficha de cada requisito | Carga, inspección, demostración |
+| P-01 | O-06 | F-01 Acceso | RF-01, 02, 24; RNF-03 a 06 | Solo accede con credenciales y captcha; acceso denegado fuera del rol | Prueba, inspección |
+| P-01 | O-06 | F-02 Usuarios | RF-03; BR-005, 008 | Desactivar conserva los registros | Prueba |
+| P-01, P-04 | O-01, O-03 | F-03 Pacientes | RF-04, 05 | Cuenta creada; documento repetido rechazado | Prueba |
+| P-01 | O-01 | F-04, F-05, F-06 Centros, especialidades, médicos | RF-06, 07, 08; BR-004 | Médico asignado a un solo centro | Prueba |
+| P-02, P-03 | O-02, O-04 | F-07 Horarios | RF-09, 10; BR-009 | Horarios sin solapes; solo franjas libres | Prueba |
+| P-02, P-03, P-04 | O-02, O-03 | F-08 Reserva | RF-11, 12; BR-001, 002; RNF-01, 08 | Una cita por día; sin duplicados; reserva en 5 minutos | Prueba, concurrencia, cronometrada |
+| P-03 | O-04 | F-09 Cancelar y reprogramar | RF-13, 14; BR-003 | Permitido hasta 2 horas antes | Prueba |
+| P-03, P-04 | O-04 | F-10 Consulta y agenda | RF-15, 16, 17 | Cada rol ve solo lo suyo | Prueba |
+| P-05 | O-05 | F-11 Atención | RF-18, 19; BR-007, 011; RNF-07 | Solo el médico asignado registra y ve la información clínica | Prueba, inspección |
+| P-05 | O-05 | F-12 Historial | RF-20, 25; BR-008 | Último año visible; anteriores archivadas | Prueba |
+| P-05 | O-05 | F-13 Reportes | RF-21, 22, 23; BR-012, 013 | Cifras coinciden con las citas; sin datos clínicos | Prueba, demostración |
+| P-01 a P-05 | O-01 a O-06 | Transversal | RNF-02, 09, 10, 11, 12, 13, 14 | Según ficha de cada requisito | Carga, inspección, demostración |
 
 ## D. Diagramas y material de apoyo
 
@@ -536,14 +549,14 @@ stateDiagram-v2
 
 | ID | Riesgo | Probabilidad | Impacto | Mitigación |
 | --- | --- | --- | --- | --- |
-| R-01 | Exposición de datos personales o clínicos | Media | Alto | Roles, hash de contraseñas, HTTPS, registro de cambios (NFR-003, 004, 007) |
+| R-01 | Exposición de datos personales o clínicos | Media | Alto | Roles, hash de contraseñas, HTTPS, registro de cambios (RNF-03, 04, 07) |
 | R-02 | Los plazos de retención (1 año y 10 años) no cumplen la normativa | Media | Alto | Validar los plazos con el área legal antes del despliegue |
-| R-03 | Tiempo y personal limitados impiden el alcance completo | Alta | Medio | Implementar primero los FR de prioridad Alta |
-| R-04 | Reservas simultáneas generan citas duplicadas | Baja | Alto | Restricción única en la base de datos y pruebas de concurrencia (NFR-008) |
+| R-03 | Tiempo y personal limitados impiden el alcance completo | Alta | Medio | Implementar primero los RF de prioridad Must |
+| R-04 | Reservas simultáneas generan citas duplicadas | Baja | Alto | Restricción única en la base de datos y pruebas de concurrencia (RNF-08) |
 | R-05 | El servicio de correo gratuito falla o tiene límites | Media | Medio | Usar el SMTP del hosting o un proveedor con plan gratuito y probar el envío |
 | R-06 | Reglas multi-centro mal entendidas generan retrabajo | Media | Medio | Confirmar BR-004 y el número de médicos por centro |
-| R-07 | Pérdida de datos por falta de respaldo | Baja | Alto | Respaldo diario (NFR-009) |
-| R-08 | Captcha local poco accesible o fácil de evadir | Media | Bajo | Captcha accesible (NFR-014) |
+| R-07 | Pérdida de datos por falta de respaldo | Baja | Alto | Respaldo diario (RNF-09) |
+| R-08 | Captcha local poco accesible o fácil de evadir | Media | Bajo | Captcha accesible (RNF-14) |
 
 ## F. Informe de viabilidad
 
@@ -553,7 +566,7 @@ stateDiagram-v2
 | --- | --- |
 | Funcional | Los requisitos responden a los cinco problemas (ver matriz) |
 | Técnica | PHP, Laravel, PostgreSQL y Apache cubren roles, formularios, validaciones y reportes |
-| Temporal | Razonable si se prioriza; 25 FR con equipo y tiempo limitados es el mayor riesgo (R-03) |
+| Temporal | Razonable si se prioriza; 25 RF con equipo y tiempo limitados es el mayor riesgo (R-03) |
 | Infraestructura | Suficiente: equipos convencionales y hosting propuesto (6.2) |
 | Integración | Solo correo saliente; técnicamente simple, proveedor propuesto |
 | Seguridad | Alcanzable con las medidas de la sección 4.2 |
@@ -565,11 +578,11 @@ stateDiagram-v2
 | Criterio | Resultado | Detalle |
 | --- | --- | --- |
 | Completitud | Cumple con observaciones | Sin pendientes que bloqueen; recomendada la validación legal de plazos (6.1) y la confirmación de A-05 |
-| Consistencia | Cumple tras correcciones | Corregido: FR-002 omitía el rol Contabilidad, FR-004 no incluía captcha, FR-014 sin atomicidad frente a BR-001, y FR-021 a 023 no citaban BR-012 y BR-013 |
-| Claridad | Cumple | Sin términos ambiguos en FR ni NFR; "organizadas" (P-05, O-04) se concreta en FR-009, 010 y 017 |
-| Verificabilidad | Cumple | 25 FR con criterios DADO/CUANDO/ENTONCES; 14 NFR con método. Valores propuestos por confirmar: NFR-002, 006, 013 y 014. "Siempre disponible" se reformuló como 99 % mensual |
-| Trazabilidad | Cumple | Los 25 FR figuran en la matriz; se cubren 5 problemas, 6 objetivos y 13 funciones |
-| No duplicidad | Cumple con solapes tolerados | CON-09 repite BR-001 (prevalece BR-001); FR-001 y NFR-005 mencionan el captcha (comportamiento y exigencia) |
+| Consistencia | Cumple tras correcciones | Corregido: RF-02 omitía el rol Contabilidad, RF-04 no incluía captcha, RF-14 sin atomicidad frente a BR-001, y RF-21 a 23 no citaban BR-012 y BR-013 |
+| Claridad | Cumple | Sin términos ambiguos en RF ni RNF; "organizadas" (P-05, O-04) se concreta en RF-09, 10 y 17 |
+| Verificabilidad | Cumple | 25 RF con criterios DADO/CUANDO/ENTONCES; 14 RNF con método. Valores propuestos por confirmar: RNF-02, 06, 13 y 14. "Siempre disponible" se reformuló como 99 % mensual |
+| Trazabilidad | Cumple | Los 25 RF figuran en la matriz; se cubren 5 problemas, 6 objetivos y 13 funciones |
+| No duplicidad | Cumple con solapes tolerados | CON-09 repite BR-001 (prevalece BR-001); RF-01 y RNF-05 mencionan el captcha (comportamiento y exigencia) |
 | Factibilidad | Viable con restricciones | Ver apéndice F |
 
 **Resultado de generación:** 13 funcionalidades, 25 requisitos funcionales, 13 reglas de negocio, 14 requisitos no funcionales, 7 casos de uso y 8 riesgos.

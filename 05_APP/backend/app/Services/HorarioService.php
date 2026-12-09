@@ -6,7 +6,7 @@ use App\Models\HorarioAtencion;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Reglas de los horarios de atención (FR-009, HU-009):
+ * Reglas de los horarios de atención (RF-09, HU-009):
  *   - fin posterior al inicio y franja que quepa (RN-06);
  *   - sin solape entre horarios activos del mismo médico y día, con rangos
  *     semiabiertos [inicio, fin): 08:00-12:00 y 12:00-16:00 son consecutivos

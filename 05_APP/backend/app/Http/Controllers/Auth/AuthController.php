@@ -15,11 +15,11 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Inicio y cierre de sesión (FR-001, HU-001).
+ * Inicio y cierre de sesión (RF-01, HU-001).
  *
  * Hay dos accesos: "interno" (Administrador, Personal administrativo, Médico,
  * Contabilidad) sin captcha, y "paciente" con captcha aritmético y bloqueo
- * temporal tras 5 fallos seguidos (NFR-005, NFR-014). Cada acceso solo
+ * temporal tras 5 fallos seguidos (RNF-05, RNF-14). Cada acceso solo
  * admite cuentas de su tipo, así el paciente no puede saltarse el captcha.
  */
 class AuthController extends Controller

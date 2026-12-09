@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use App\Rules\UnicoSinMayusculas;
 use Illuminate\Foundation\Http\FormRequest;
 
-/** Especialidad (FR-007). Obligatorio: nombre (único). Descripción opcional. */
+/** Especialidad (RF-07). Obligatorio: nombre (único). Descripción opcional. */
 class EspecialidadRequest extends FormRequest
 {
     public function authorize(): bool

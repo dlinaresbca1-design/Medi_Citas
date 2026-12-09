@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Información clínica vigente de una cita atendida (FR-018).
+ * Información clínica vigente de una cita atendida (RF-18).
  * Solo la ve el médico asignado a la cita (BR-011): nunca se incluye en las
  * respuestas para pacientes, personal, Administrador ni Contabilidad.
  */

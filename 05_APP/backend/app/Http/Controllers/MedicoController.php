@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
-/** Gestión de médicos por el Administrador (FR-008, HU-008). Sin eliminación (BR-008). */
+/** Gestión de médicos por el Administrador (RF-08, HU-008). Sin eliminación (BR-008). */
 class MedicoController extends Controller
 {
     public function index(Request $request): JsonResponse

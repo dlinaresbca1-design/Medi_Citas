@@ -14,7 +14,7 @@ return new class extends Migration
 {
     public function up(): void
     {
-        // roles — Catálogo de roles (FR-002, FR-003, BR-010)
+        // roles — Catálogo de roles (RF-02, RF-03, BR-010)
         Schema::create('roles', function (Blueprint $table) {
             $table->id();
             $table->string('nombre', 50)->unique();
@@ -22,7 +22,7 @@ return new class extends Migration
             $table->timestamps();
         });
 
-        // users — Cuentas de acceso (FR-001, FR-002, FR-003, FR-024)
+        // users — Cuentas de acceso (RF-01, RF-02, RF-03, RF-24)
         Schema::create('users', function (Blueprint $table) {
             $table->id();
             $table->foreignId('rol_id')
@@ -34,7 +34,7 @@ return new class extends Migration
             $table->string('email', 150);
             $table->string('telefono', 20)->nullable();
             $table->string('username', 50);
-            $table->string('password', 255);          // solo el hash (NFR-003)
+            $table->string('password', 255);          // solo el hash (RNF-03)
             $table->boolean('estado')->default(true);  // BR-008: se desactiva, no se elimina
             $table->rememberToken();
             $table->timestamps();
@@ -51,7 +51,7 @@ return new class extends Migration
             });
         }
 
-        // password_reset_tokens — Tabla estándar de Laravel (FR-024, NFR-006)
+        // password_reset_tokens — Tabla estándar de Laravel (RF-24, RNF-06)
         Schema::create('password_reset_tokens', function (Blueprint $table) {
             $table->string('email', 150)->primary();
             $table->string('token');

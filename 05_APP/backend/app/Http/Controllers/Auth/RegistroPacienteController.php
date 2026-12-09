@@ -10,8 +10,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Autorregistro del paciente (FR-004, HU-004): crea la ficha y la cuenta con
- * rol Paciente. Exige captcha con bloqueo tras 5 fallos seguidos (NFR-014).
+ * Autorregistro del paciente (RF-04, HU-004): crea la ficha y la cuenta con
+ * rol Paciente. Exige captcha con bloqueo tras 5 fallos seguidos (RNF-14).
  * No inicia sesión automáticamente: el paciente entra desde el login.
  */
 class RegistroPacienteController extends Controller

@@ -13,12 +13,12 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
 /**
- * Citas (FR-011 a FR-016):
+ * Citas (RF-11 a RF-16):
  *   - reservar: el paciente para sí (HU-011) o el personal para un paciente (HU-012);
  *   - mis citas del paciente (HU-015);
  *   - búsqueda para Personal administrativo y Administrador (HU-016);
  *   - cancelar (HU-013) y reprogramar (HU-014): paciente (propias) y personal.
- * Las citas archivadas (más de 1 año, FR-025) no se muestran.
+ * Las citas archivadas (más de 1 año, RF-25) no se muestran.
  */
 class CitaController extends Controller
 {

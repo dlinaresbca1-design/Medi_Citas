@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Catálogos y disponibilidad (FR-006 a FR-009), según ER BD/database.sql:
+ * Catálogos y disponibilidad (RF-06 a RF-09), según ER BD/database.sql:
  * centros_medicos, especialidades, medicos y horarios_atencion.
  * Ninguna fila se elimina: se desactiva con estado = false (BR-008).
  */

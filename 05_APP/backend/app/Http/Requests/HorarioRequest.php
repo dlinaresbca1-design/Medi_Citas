@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Horario de atención (FR-009, HU-009).
+ * Horario de atención (RF-09, HU-009).
  * Al registrar se eligen uno o más días (se crea un horario por día).
  * Al editar se cambia un horario (un día).
  * La duración de la franja es opcional: si no se envía, 30 minutos.

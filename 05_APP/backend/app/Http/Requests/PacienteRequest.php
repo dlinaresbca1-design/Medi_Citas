@@ -6,7 +6,7 @@ use App\Models\Paciente;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Registro y edición asistidos por el Personal administrativo (FR-005, HU-005).
+ * Registro y edición asistidos por el Personal administrativo (RF-05, HU-005).
  * Obligatorios: nombres, apellidos y documento. Correo y teléfono son
  * opcionales, salvo que se cree la cuenta del paciente o ya la tenga
  * (la cuenta necesita correo para restablecer la contraseña, HU-024).

@@ -9,7 +9,7 @@ use Carbon\CarbonInterface;
 use Illuminate\Support\Carbon;
 
 /**
- * Franjas libres de un médico en una fecha (FR-010, HU-010):
+ * Franjas libres de un médico en una fecha (RF-10, HU-010):
  *   - solo dentro de sus horarios activos de ese día de la semana (BR-009);
  *   - sin las ocupadas por citas confirmadas (BR-002); las canceladas,
  *     reprogramadas, atendidas o no asistidas no ocupan la franja;

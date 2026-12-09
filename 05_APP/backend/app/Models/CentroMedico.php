@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** Centro médico (FR-006). Se desactiva, no se elimina (BR-008). */
+/** Centro médico (RF-06). Se desactiva, no se elimina (BR-008). */
 #[Fillable(['nombre', 'direccion', 'telefono', 'estado'])]
 class CentroMedico extends Model
 {

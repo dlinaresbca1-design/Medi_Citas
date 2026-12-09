@@ -15,7 +15,7 @@ use Illuminate\Http\Response;
 use Illuminate\Validation\Rule;
 
 /**
- * Reportes (FR-021 a FR-023), solo Administrador y Contabilidad (BR-012).
+ * Reportes (RF-21 a RF-23), solo Administrador y Contabilidad (BR-012).
  * La exportación usa exactamente la misma consulta que la pantalla, así el
  * archivo contiene los mismos datos (HU-023). Fechas dd/mm/aaaa, horas 24 h
  * en America/La_Paz. Sin información clínica (BR-013).

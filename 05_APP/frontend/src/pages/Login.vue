@@ -2,7 +2,7 @@
   <auth-card subtitulo="Iniciar sesión">
     <!--
       HU-001: dos accesos. El personal entra sin captcha; el paciente responde
-      una pregunta aritmética accesible (NFR-005, NFR-014).
+      una pregunta aritmética accesible (RNF-05, RNF-14).
     -->
     <q-tabs
       v-model="tipo"

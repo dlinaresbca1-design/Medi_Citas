@@ -12,7 +12,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Gestión de usuarios internos por el Administrador (FR-003, HU-003).
+ * Gestión de usuarios internos por el Administrador (RF-03, HU-003).
  * No existe eliminación: los usuarios se desactivan y reactivan (BR-008).
  */
 class UserController extends Controller

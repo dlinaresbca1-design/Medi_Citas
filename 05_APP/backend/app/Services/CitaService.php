@@ -14,13 +14,13 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Ciclo de vida de las citas (FR-011 a FR-014):
+ * Ciclo de vida de las citas (RF-11 a RF-14):
  *   reservar  -> confirmada
  *   cancelar  -> cancelada (libera la franja)
  *   reprogramar -> la original pasa a reprogramada y se crea una nueva
  *                  confirmada vinculada, todo en una sola transacción.
  *
- * Concurrencia (BR-002, NFR-008): cada operación bloquea la fila del médico
+ * Concurrencia (BR-002, RNF-08): cada operación bloquea la fila del médico
  * y la del paciente (SELECT ... FOR UPDATE) antes de comprobar la franja, así
  * dos reservas de la misma franja se atienden una tras otra. Además, en
  * PostgreSQL la restricción EXCLUDE y el índice único parcial de la tabla
