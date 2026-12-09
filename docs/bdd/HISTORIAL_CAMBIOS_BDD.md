@@ -50,3 +50,11 @@ No se modificó ninguna fuente.
 - Desbloquear CA-016-06 (H-04).
 - Elegir Behat o Cucumber JS y escribir las definiciones de pasos.
 - Ejecutar `--dry-run` con el parser oficial.
+
+## 09/12/2026 — Reorganización y ejecución con Cucumber
+
+- Los `.feature` se movieron de `04_BDD/docs/pruebas/bdd/features/<módulo>/` a `features/` en la raíz, y esta documentación a `docs/bdd/`.
+- Identificadores FR-0xx → RF-xx y NFR-0xx → RNF-xx; etiquetas `@prioridad-alta` → `@must` y `@prioridad-media` → `@should` (MoSCoW).
+- Se agregaron `package.json` (con `@cucumber/cucumber` 13.3.0) y `cucumber.js`.
+- Ejecución: 314 escenarios y 1861 pasos analizados por el parser oficial, 0 errores de sintaxis, todos los pasos *undefined*.
+- `validar_bdd.py` lee las HU desde `docs/historias-usuario.md`: 0 errores.

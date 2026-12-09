@@ -2,38 +2,41 @@
 
 ## Objetivo
 
-Especificación de comportamiento de MediCita en Gherkin, lista para automatizar con Cucumber, con trazabilidad hacia el SRS/PRD, las historias de usuario y el modelo de datos. Generada siguiendo `04_BDD/04 agente_BDD.md` (versión 2.0).
+Especificación de comportamiento de MediCita en Gherkin (español), ejecutable con Cucumber, con trazabilidad hacia el PRD, las historias de usuario y el modelo de datos. Se generó siguiendo `docs/agentes/04-agente-bdd.md` (versión 2.0).
 
-## Fuentes analizadas (solo lectura, sin modificar)
+## Fuentes
 
 - `docs/PRD.md`: 25 RF, 13 BR, 14 RNF.
-- `docs/historias-usuario.md` … HU-025`: 283 criterios de aceptación.
-- `docs/historias-usuario.md` (índice por módulo): agrupación por módulos.
-- `docs/modelo-er/diagrama-er.svg` y `database/schema.sql`: nombres de tablas, estados y restricciones.
+- `docs/historias-usuario.md`: HU-001 a HU-025, 283 criterios de aceptación.
+- `docs/modelo-er/` y `database/schema.sql`: nombres de tablas, estados y restricciones.
 
-Las copias del SRS en `01_PRD` y `ER BD`, y las HU en `ER BD/historias_usuario_final`, son idénticas byte a byte a las de `02_Historias_Usuario`, así que no hay conflicto de versiones.
-
-## Estructura
+## Ubicación de los archivos
 
 ```text
+features/                          escenarios (.feature), en la raíz del repositorio
+├── *.feature                      20 archivos, 153 escenarios (55 esquemas, 216 filas de Ejemplos)
+└── step_definitions/              definiciones de pasos (pendientes)
+cucumber.js                        configuración de Cucumber
+package.json                       dependencia @cucumber/cucumber y scripts npm
 docs/bdd/
 ├── README.md                      este archivo
 ├── BDD_GHERKIN.md                 índice y síntesis de la especificación
 ├── MATRIZ_TRAZABILIDAD_BDD.md     RF/HU/CA/BR/RNF → escenarios y estado de cobertura
 ├── CASOS_PRUEBA_BDD.md            un caso de prueba por escenario
 ├── HALLAZGOS_BDD.md               ambigüedades, contradicciones y preguntas
-├── HISTORIAL_CAMBIOS_BDD.md       registro de esta generación
-├── herramientas/
-│   └── validar_bdd.py             validador estructural y extractor de trazabilidad
-└── features/
-    ├── accesos_usuarios/          HU-001, 002, 003, 024
-    ├── pacientes/                 HU-004, 005
-    ├── catalogos_disponibilidad/  HU-006 a 010
-    ├── citas/                     HU-011 a 016
-    ├── atencion_historial/        HU-017 a 020, 025
-    ├── reportes/                  HU-021 a 023
-    └── transversal/               BR-008 y RNF-02 (criterios comunes a varias HU)
+├── HISTORIAL_CAMBIOS_BDD.md       registro de la generación
+└── herramientas/validar_bdd.py    validador de estructura y trazabilidad
 ```
+
+| Módulo | Archivos `.feature` | HU |
+|---|---|---|
+| Accesos y usuarios | `autenticacion`, `control_acceso_roles`, `gestion_usuarios`, `restablecer_contrasena` | HU-001, 002, 003, 024 |
+| Pacientes | `autorregistro_paciente`, `registro_asistido_pacientes` | HU-004, 005 |
+| Catálogos y disponibilidad | `centros_especialidades`, `medicos`, `horarios_atencion`, `consultar_disponibilidad` | HU-006 a 010 |
+| Citas | `reservar_cita`, `cancelar_cita`, `reprogramar_cita`, `consultar_citas` | HU-011 a 016 |
+| Atención e historial | `agenda_atencion_medica`, `historial_citas`, `archivar_registros` | HU-017 a 020, 025 |
+| Reportes | `reportes` | HU-021 a 023 |
+| Transversal | `conservacion_registros`, `rendimiento` | BR-008, RNF-02 |
 
 ## Convenciones
 
@@ -41,7 +44,7 @@ Detalladas en `BDD_GHERKIN.md` sección 5. En resumen:
 
 - **Idioma:** Gherkin en español (`# language: es`), sin mezclar palabras clave en inglés.
 - **Identificadores:** `BDD-<MÓDULO>-<HU>-<nn>` para escenarios y `CP-<MÓDULO>-<HU>-<nn>` para casos de prueba.
-- **Etiquetas:** de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`, `@RNF-…`), de tipo y de prioridad. `@pendiente-validacion` marca los escenarios que dependen de un supuesto.
+- **Etiquetas:** de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`, `@RNF-…`), de tipo y de prioridad MoSCoW (`@must`, `@should`). `@pendiente-validacion` marca los escenarios que dependen de un supuesto.
 
 Filtrar con Cucumber, por ejemplo:
 
@@ -52,54 +55,55 @@ Filtrar con Cucumber, por ejemplo:
 --tags "not @no-funcional and not @tecnico"
 ```
 
-## Procedimiento de validación
+## Cómo ejecutar
 
-1. **Estructura y trazabilidad (disponible ahora):**
+Requisitos: Node.js 20 o superior y Python 3. Desde la raíz del repositorio:
 
-   ```bash
-   python3 herramientas/validar_bdd.py . ../../../../02_Historias_Usuario/historias_usuario_final
-   ```
+```bash
+npm install                 # instala @cucumber/cucumber (una sola vez)
+npm run bdd:validar         # 1. estructura y trazabilidad (validar_bdd.py)
+npm run bdd:dry             # 2. sintaxis con el parser oficial de Cucumber, sin ejecutar pasos
+npm run bdd                 # 3. ejecución completa
+```
 
-   El script comprueba:
-   - la primera línea `# language: es` y que no haya palabras clave en inglés;
-   - un `@BDD-` único por escenario y al menos un `Entonces`;
-   - que cada `<marcador>` de un esquema tenga columna en todos sus `Ejemplos`;
-   - que todas las filas de una tabla tengan el mismo número de celdas;
-   - que cada etiqueta `@CA-` exista en las HU;
-   - qué criterios de aceptación quedan sin escenario.
+1. **`npm run bdd:validar`** comprueba la primera línea `# language: es`, que no haya palabras clave en inglés, un `@BDD-` único por escenario, al menos un `Entonces`, que cada `<marcador>` tenga columna en sus `Ejemplos`, que cada `@CA-` exista en las HU y qué criterios quedan sin escenario. Sale con código 1 si encuentra errores.
+2. **`npm run bdd:dry`** (perfil `estructura`) analiza todos los `.feature` con `@cucumber/gherkin`, cuenta escenarios y pasos y lista los pasos sin definición en `reports/pasos-sin-definir.txt`. Termina con código 0.
+3. **`npm run bdd`** ejecuta los escenarios y genera `reports/cucumber-report.html`. Mientras no existan definiciones de pasos, todos quedan *undefined* y Cucumber termina con código 1, que es el comportamiento esperado en esta etapa.
 
-   Sale con código 1 si encuentra errores. **No sustituye al parser oficial de Cucumber.**
-2. **Sintaxis oficial (pendiente):** con Node disponible, ejecutar `npx @cucumber/cucumber --dry-run` sobre `features/`. Detecta escenarios sin definiciones de pasos y errores del parser `@cucumber/gherkin`.
-3. **Ejecución (pendiente):** requiere definiciones de pasos contra la aplicación real (ver más abajo).
+Para ejecutar solo una parte: `npx cucumber-js --tags "@HU-011"`.
 
-## Estado de los artefactos (02/12/2026)
+## Resultado de la ejecución (09/12/2026, Cucumber 13.3.0, Node 22.23)
+
+| Comando | Resultado |
+|---|---|
+| `npm run bdd:validar` | 20 archivos, 153 escenarios, 55 esquemas, 216 filas; **0 errores**; 282/283 CA cubiertos (CA-016-06 bloqueado por H-04) |
+| `npm run bdd:dry` | **314 escenarios (314 undefined), 1861 pasos (1861 undefined)**; 0 errores de sintaxis; código 0 |
+| `npm run bdd` | 314 escenarios *undefined*, 1861 pasos *undefined*; código 1 (faltan definiciones de pasos) |
+| `npx cucumber-js --tags "@HU-011"` | 25 escenarios, 213 pasos (*undefined*) |
+
+Cucumber cuenta 314 escenarios porque expande cada fila de `Ejemplos`: 98 escenarios simples + 216 filas de los 55 esquemas.
+
+## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 20 archivos `.feature`, 153 escenarios (55 esquemas, 216 filas de Ejemplos) | GENERADO |
-| Estructura, unicidad de IDs, marcadores y referencias a CA | VALIDADO (validador propio, 0 errores) |
-| Sintaxis con el parser oficial de Cucumber | PENDIENTE |
-| Definiciones de pasos | PENDIENTE (no generadas) |
-| Ejecución de escenarios | NO EJECUTADO |
-| Cobertura documental | 25/25 RF · 282/283 CA (CA-016-06 BLOQUEADO) |
+| 20 archivos `.feature`, 153 escenarios | GENERADO |
+| Estructura, IDs, marcadores y referencias a CA | VALIDADO (`validar_bdd.py`, 0 errores) |
+| Sintaxis con el parser oficial de Cucumber | VALIDADO (dry-run, 0 errores) |
+| Ejecución con Cucumber | EJECUTADO: todos los pasos *undefined* |
+| Definiciones de pasos | PENDIENTE |
+| Cobertura documental | 25/25 RF · 282/283 CA |
 
-## Integración con Cucumber (siguiente paso, no realizado)
+## Siguiente paso: definiciones de pasos
 
-El proyecto no tiene Cucumber ni Behat configurados:
+Para que los escenarios pasen de *undefined* a verdes o rojos hace falta escribir las definiciones en `features/step_definitions/`. Hay dos caminos posibles:
 
-- `backend`: Laravel 13, PHPUnit 12, PostgreSQL (`DB_CONNECTION=pgsql`).
-- `frontend`: Quasar 2 / Vue 3, sin pruebas (`"test": "echo \"No test specified\""`).
-
-Hay dos caminos posibles, y la decisión es del equipo:
-
-- **Behat (PHP)** sobre el backend Laravel. Lee estos mismos `.feature` y permite preparar datos con factories y transacciones de la base de pruebas.
-- **@cucumber/cucumber + Playwright (JavaScript)** contra el frontend y la API desplegados en un entorno de pruebas.
+- **@cucumber/cucumber + Playwright (JavaScript)**, contra el frontend y la API levantados en un entorno de pruebas. Es el camino ya configurado en este repositorio.
+- **Behat (PHP)** sobre el backend Laravel. Lee estos mismos `.feature` y permite preparar datos con factories y transacciones.
 
 En ambos casos hace falta:
 
+- **Base de datos de pruebas** creada con `database/schema.sql` y `database/seed.sql` (los nombres del seed coinciden con los de los escenarios: `mgarcia`, `lpaz`, `crios`, `jperez`, Centro Sur, Pediatría…).
 - **Reloj controlable** para los escenarios con hora fija (por ejemplo, `Carbon::setTestNow` o un endpoint de pruebas).
-- **Base de datos de pruebas** creada con `database/schema.sql` o con las migraciones equivalentes.
 - **Doble de prueba del correo** para HU-024.
 - **Forma de inyectar fallos** para los escenarios `@tecnico`.
-
-No se instaló ninguna dependencia ni se modificó la configuración del proyecto.

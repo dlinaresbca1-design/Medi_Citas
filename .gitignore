@@ -1,0 +1,9 @@
+# Dependencias de Node (Cucumber)
+node_modules/
+
+# Reportes generados por Cucumber
+reports/
+
+# Sistema
+.DS_Store
+Thumbs.db
