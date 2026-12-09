@@ -1,0 +1,17 @@
+{
+  "name": "medicita-bdd",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Escenarios BDD (Gherkin en español) de MediCita, ejecutables con Cucumber",
+  "scripts": {
+    "bdd": "cucumber-js",
+    "bdd:dry": "cucumber-js --profile estructura",
+    "bdd:validar": "python3 docs/bdd/herramientas/validar_bdd.py . docs/historias-usuario.md"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^13.3.0"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
