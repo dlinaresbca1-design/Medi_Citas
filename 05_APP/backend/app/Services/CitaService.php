@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Ciclo de vida de las citas (RF-11 a RF-14):
+ * Ciclo de vida de las citas (RF-11 a RF-14, y aviso a la lista de espera RF-27):
  *   reservar  -> confirmada
  *   cancelar  -> cancelada (libera la franja)
  *   reprogramar -> la original pasa a reprogramada y se crea una nueva
@@ -32,11 +32,14 @@ class CitaService
 
     public const YA_TIENE_CITA = 'El paciente ya tiene una cita confirmada ese día (solo se permite una por día).';
 
-    public function __construct(private DisponibilidadService $disponibilidad) {}
+    public function __construct(
+        private DisponibilidadService $disponibilidad,
+        private ListaEsperaService $listaEspera,
+    ) {}
 
     public function reservar(Paciente $paciente, int $medicoId, string $fecha, string $hora, string $motivo, User $registra): Cita
     {
-        return $this->conTraduccionDeConflictos(fn () => DB::transaction(function () use ($paciente, $medicoId, $fecha, $hora, $motivo, $registra) {
+        $cita = $this->conTraduccionDeConflictos(fn () => DB::transaction(function () use ($paciente, $medicoId, $fecha, $hora, $motivo, $registra) {
             $medico = $this->bloquearMedico($medicoId);
             $paciente = Paciente::whereKey($paciente->id)->lockForUpdate()->firstOrFail();
 
@@ -50,11 +53,15 @@ class CitaService
 
             return $this->crear($paciente, $medico, $dia, $franja, $motivo, $registra);
         }));
+
+        $this->listaEspera->marcarReservada($cita); // RF-27
+
+        return $cita;
     }
 
     public function cancelar(Cita $cita, User $actor): Cita
     {
-        return DB::transaction(function () use ($cita, $actor) {
+        $cita = DB::transaction(function () use ($cita, $actor) {
             $cita = Cita::whereKey($cita->id)->lockForUpdate()->firstOrFail();
             $this->autorizar($cita, $actor);
             $this->validarAdmiteCambios($cita, 'cancelar');
@@ -63,11 +70,17 @@ class CitaService
 
             return $cita;
         });
+
+        // RF-27: la franja quedó libre; se avisa a la lista de espera después
+        // de confirmar la cancelación (un fallo del correo no la deshace).
+        $this->listaEspera->avisarFranjaLiberada($cita);
+
+        return $cita;
     }
 
     public function reprogramar(Cita $cita, string $fecha, string $hora, User $actor): Cita
     {
-        return $this->conTraduccionDeConflictos(fn () => DB::transaction(function () use ($cita, $fecha, $hora, $actor) {
+        $nueva = $this->conTraduccionDeConflictos(fn () => DB::transaction(function () use ($cita, $fecha, $hora, $actor) {
             $original = Cita::whereKey($cita->id)->lockForUpdate()->firstOrFail();
             $this->autorizar($original, $actor);
             $this->validarAdmiteCambios($original, 'reprogramar');
@@ -90,6 +103,12 @@ class CitaService
 
             return $this->crear($paciente, $medico, $dia, $franja, $original->motivo, $actor, $original->id);
         }));
+
+        // RF-27: la franja original quedó libre.
+        $this->listaEspera->avisarFranjaLiberada(Cita::findOrFail($nueva->cita_original_id));
+        $this->listaEspera->marcarReservada($nueva);
+
+        return $nueva;
     }
 
     /** Paciente: solo sus citas. Personal administrativo: cualquiera (BR-010). */

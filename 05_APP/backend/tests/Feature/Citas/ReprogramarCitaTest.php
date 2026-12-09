@@ -31,7 +31,7 @@ class ReprogramarCitaTest extends TestCase
     {
         foreach ([$this->anaUser, $this->personal] as $actor) {
             Cita::query()->whereKeyNot($this->cita->id)->delete();
-            $this->cita->update(['estado' => Cita::CONFIRMADA]);
+            $this->cita->refresh()->update(['estado' => Cita::CONFIRMADA]);
 
             $nueva = $this->reprogramar($actor, '2027-03-23', '09:00')->assertCreated()
                 ->assertJsonPath('data.estado', 'confirmada')

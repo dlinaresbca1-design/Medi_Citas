@@ -10,7 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 
 /**
- * Agenda del médico (HU-017), registro de la atención (HU-018) e
+ * Agenda del médico (HU-017), con resumen del día y siguiente paciente
+ * (mejora "agenda del día"), registro de la atención (HU-018) e
  * inasistencia (HU-019). Solo rol Médico, y solo sobre sus propias citas.
  */
 class AgendaController extends Controller
@@ -32,8 +33,24 @@ class AgendaController extends Controller
             ->orderBy('hora_inicio')
             ->get();
 
+        // Mejora "agenda del día": resumen y siguiente paciente por atender.
+        $porEstado = $citas->countBy('estado');
+        $siguiente = $fecha < now()->toDateString() ? null : $citas
+            ->where('estado', Cita::CONFIRMADA)
+            ->first(fn (Cita $c) => $fecha > now()->toDateString()
+                || substr($c->hora_fin, 0, 5) > now()->format('H:i'));
+
         return response()->json([
             'fecha' => $fecha,
+            'es_hoy' => $fecha === now()->toDateString(),
+            'resumen' => [
+                'total' => $citas->count(),
+                'por_atender' => $porEstado[Cita::CONFIRMADA] ?? 0,
+                'atendidas' => $porEstado[Cita::ATENDIDA] ?? 0,
+                'no_asistio' => $porEstado[Cita::NO_ASISTIO] ?? 0,
+                'canceladas' => ($porEstado[Cita::CANCELADA] ?? 0) + ($porEstado[Cita::REPROGRAMADA] ?? 0),
+            ],
+            'siguiente_id' => $siguiente?->id,
             'medico' => ['id' => $medico->id, 'nombre_completo' => $medico->load('user')->nombreCompleto()],
             'data' => $citas->map(fn (Cita $c) => [
                 'id' => $c->id,

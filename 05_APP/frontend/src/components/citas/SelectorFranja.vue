@@ -38,9 +38,19 @@
                 :icon="seleccionada === f.hora_inicio ? 'check' : 'schedule'"
                 :label="`${f.hora_inicio} – ${f.hora_fin}`" @click="elegir(f)" />
             </div>
-            <p v-else-if="resultado" class="md-body-large q-mb-none" role="status">
-              {{ resultado.mensaje || 'No hay otras franjas disponibles para esta fecha.' }}
-            </p>
+            <template v-else-if="resultado">
+              <p class="md-body-large q-mb-none" role="status">
+                {{ resultado.mensaje || 'No hay otras franjas disponibles para esta fecha.' }}
+              </p>
+              <!-- RF-27: sin franjas libres, el paciente puede anotarse en la lista de espera. -->
+              <div v-if="listaEspera" class="q-mt-md">
+                <p class="md-body-medium md-sel__ayuda q-mb-sm">
+                  Si alguien cancela o reprograma su cita de ese día, le avisaremos por correo para que pueda reservar.
+                </p>
+                <q-btn outline no-caps icon="notification_add" label="Anotarme en la lista de espera"
+                  :loading="anotando" @click="anotarEnEspera" />
+              </div>
+            </template>
           </template>
         </q-card-section>
       </q-card>
@@ -50,7 +60,8 @@
 
 <script>
 import { computed, defineComponent, onMounted, ref, watch } from 'vue'
-import { date as qdate } from 'quasar'
+import { date as qdate, useQuasar } from 'quasar'
+import { useRouter } from 'vue-router'
 import { api, mensajeDeError } from '@/services/api.js'
 
 export default defineComponent({
@@ -60,12 +71,17 @@ export default defineComponent({
     modelValue: { type: Object, default: null },
     /** Reprogramación: médico fijo y franja actual a excluir. */
     medicoFijo: { type: Number, default: null },
-    excluir: { type: Object, default: null } // { fecha, hora_inicio }
+    excluir: { type: Object, default: null }, // { fecha, hora_inicio }
+    /** Paciente: ofrecer la lista de espera cuando no hay franjas (RF-27). */
+    listaEspera: { type: Boolean, default: false }
   },
 
   emits: [ 'update:modelValue' ],
 
   setup (props, { emit }) {
+    const $q = useQuasar()
+    const router = useRouter()
+    const anotando = ref(false)
     const centros = ref([])
     const especialidades = ref([])
     const medicos = ref([])
@@ -145,6 +161,18 @@ export default defineComponent({
       }
     }
 
+    async function anotarEnEspera () {
+      anotando.value = true
+      try {
+        const resp = await api('/lista-espera', { method: 'POST', body: { medico_id: medicoIdEfectivo.value, fecha: fecha.value } })
+        $q.notify({ type: 'positive', message: resp.message, actions: [{ label: 'Ver lista', color: 'white', noCaps: true, handler: () => router.push('/lista-espera') }] })
+      } catch (e) {
+        $q.notify({ type: 'negative', message: mensajeDeError(e) })
+      } finally {
+        anotando.value = false
+      }
+    }
+
     function elegir (f) {
       seleccionada.value = f.hora_inicio
       emit('update:modelValue', {
@@ -176,7 +204,7 @@ export default defineComponent({
     return {
       centros, especialidades, medicos, centroId, especialidadId, medicoId, medicoIdEfectivo, fecha, resultado, seleccionada,
       cargandoListas, consultando, error, fechaPermitida, fechaLarga, franjasVisibles,
-      alCambiarCentro, alCambiarEspecialidad, consultar, elegir
+      anotando, alCambiarCentro, alCambiarEspecialidad, consultar, elegir, anotarEnEspera
     }
   }
 })
