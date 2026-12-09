@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 /*
- * Información clínica (FR-018, BR-007, BR-011, NFR-007), según ER BD/database.sql:
+ * Información clínica (RF-18, BR-007, BR-011, RNF-07), según ER BD/database.sql:
  *   atenciones          -> registro vigente de una cita (1:0..1 con citas)
  *   atencion_versiones  -> registros anteriores, copiados antes de cada corrección
  * Nada se elimina (BR-008); al archivar la cita, su atención queda archivada con ella.

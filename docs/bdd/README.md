@@ -6,7 +6,7 @@ Especificación de comportamiento de MediCita en Gherkin, lista para automatizar
 
 ## Fuentes analizadas (solo lectura, sin modificar)
 
-- `docs/PRD.md`: 25 FR, 13 BR, 14 NFR.
+- `docs/PRD.md`: 25 RF, 13 BR, 14 RNF.
 - `docs/historias-usuario.md` … HU-025`: 283 criterios de aceptación.
 - `docs/historias-usuario.md` (índice por módulo): agrupación por módulos.
 - `docs/modelo-er/diagrama-er.svg` y `database/schema.sql`: nombres de tablas, estados y restricciones.
@@ -19,7 +19,7 @@ Las copias del SRS en `01_PRD` y `ER BD`, y las HU en `ER BD/historias_usuario_f
 docs/bdd/
 ├── README.md                      este archivo
 ├── BDD_GHERKIN.md                 índice y síntesis de la especificación
-├── MATRIZ_TRAZABILIDAD_BDD.md     FR/HU/CA/BR/NFR → escenarios y estado de cobertura
+├── MATRIZ_TRAZABILIDAD_BDD.md     RF/HU/CA/BR/RNF → escenarios y estado de cobertura
 ├── CASOS_PRUEBA_BDD.md            un caso de prueba por escenario
 ├── HALLAZGOS_BDD.md               ambigüedades, contradicciones y preguntas
 ├── HISTORIAL_CAMBIOS_BDD.md       registro de esta generación
@@ -32,7 +32,7 @@ docs/bdd/
     ├── citas/                     HU-011 a 016
     ├── atencion_historial/        HU-017 a 020, 025
     ├── reportes/                  HU-021 a 023
-    └── transversal/               BR-008 y NFR-002 (criterios comunes a varias HU)
+    └── transversal/               BR-008 y RNF-02 (criterios comunes a varias HU)
 ```
 
 ## Convenciones
@@ -41,14 +41,14 @@ Detalladas en `BDD_GHERKIN.md` sección 5. En resumen:
 
 - **Idioma:** Gherkin en español (`# language: es`), sin mezclar palabras clave en inglés.
 - **Identificadores:** `BDD-<MÓDULO>-<HU>-<nn>` para escenarios y `CP-<MÓDULO>-<HU>-<nn>` para casos de prueba.
-- **Etiquetas:** de trazabilidad (`@HU-…`, `@FR-…`, `@CA-…`, `@BR-…`, `@NFR-…`), de tipo y de prioridad. `@pendiente-validacion` marca los escenarios que dependen de un supuesto.
+- **Etiquetas:** de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`, `@RNF-…`), de tipo y de prioridad. `@pendiente-validacion` marca los escenarios que dependen de un supuesto.
 
 Filtrar con Cucumber, por ejemplo:
 
 ```text
 --tags "@HU-011"
 --tags "@BR-001"
---tags "@prioridad-alta and not @pendiente-validacion"
+--tags "@must and not @pendiente-validacion"
 --tags "not @no-funcional and not @tecnico"
 ```
 
@@ -81,7 +81,7 @@ Filtrar con Cucumber, por ejemplo:
 | Sintaxis con el parser oficial de Cucumber | PENDIENTE |
 | Definiciones de pasos | PENDIENTE (no generadas) |
 | Ejecución de escenarios | NO EJECUTADO |
-| Cobertura documental | 25/25 FR · 282/283 CA (CA-016-06 BLOQUEADO) |
+| Cobertura documental | 25/25 RF · 282/283 CA (CA-016-06 BLOQUEADO) |
 
 ## Integración con Cucumber (siguiente paso, no realizado)
 

@@ -6,7 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 
 /**
- * Captcha aritmético local y accesible (NFR-005, NFR-014): una pregunta en
+ * Captcha aritmético local y accesible (RNF-05, RNF-14): una pregunta en
  * texto que un lector de pantalla puede leer. La respuesta se guarda en la
  * sesión, vence a los 5 minutos y sirve para un solo intento.
  *

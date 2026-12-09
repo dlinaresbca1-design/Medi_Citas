@@ -1,6 +1,6 @@
 <template>
   <auth-card subtitulo="Crear cuenta de paciente">
-    <!-- HU-004: autorregistro con captcha aritmético accesible (NFR-014). -->
+    <!-- HU-004: autorregistro con captcha aritmético accesible (RNF-14). -->
     <q-card-section>
       <q-form ref="formulario" class="q-gutter-sm" novalidate @submit.prevent="registrar">
         <q-banner v-if="error" rounded dense class="md-auth__error q-mb-sm" role="alert">{{ error }}</q-banner>

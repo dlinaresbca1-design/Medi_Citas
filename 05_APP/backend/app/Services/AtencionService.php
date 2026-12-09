@@ -12,11 +12,11 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Atención médica (FR-017 a FR-019):
+ * Atención médica (RF-17 a RF-19):
  *   - solo el médico asignado a la cita registra su atención o su inasistencia (BR-007);
  *   - solo sobre citas Confirmadas y a partir de la hora de la cita;
  *   - registrar la atención pasa la cita a Atendida; las correcciones guardan
- *     antes una copia del registro vigente en atencion_versiones (NFR-007).
+ *     antes una copia del registro vigente en atencion_versiones (RNF-07).
  */
 class AtencionService
 {

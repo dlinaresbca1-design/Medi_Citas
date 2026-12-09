@@ -6,7 +6,7 @@ use App\Models\Rol;
 use Illuminate\Database\Seeder;
 
 /**
- * Los 5 roles del SRS (FR-002, BR-010).
+ * Los 5 roles del SRS (RF-02, BR-010).
  */
 class RolSeeder extends Seeder
 {

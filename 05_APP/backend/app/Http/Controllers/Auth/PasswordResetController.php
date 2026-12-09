@@ -13,7 +13,7 @@ use Illuminate\Support\Str;
 use Throwable;
 
 /**
- * Restablecer contraseña por correo (FR-024, HU-024).
+ * Restablecer contraseña por correo (RF-24, HU-024).
  *
  * - La respuesta a la solicitud es siempre la misma, exista o no el correo
  *   (RN-05); a usuarios desactivados no se envía enlace (CA-07).

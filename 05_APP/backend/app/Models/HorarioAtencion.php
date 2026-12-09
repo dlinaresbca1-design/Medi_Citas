@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Horario semanal de un médico (FR-009). dia_semana: 1 = lunes ... 7 = domingo.
+ * Horario semanal de un médico (RF-09). dia_semana: 1 = lunes ... 7 = domingo.
  * Genera franjas de duracion_franja_minutos dentro de [hora_inicio, hora_fin).
  */
 #[Fillable(['medico_id', 'dia_semana', 'hora_inicio', 'hora_fin', 'duracion_franja_minutos', 'estado'])]

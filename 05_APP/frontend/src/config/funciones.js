@@ -1,5 +1,5 @@
 /*
- * Funciones de MediCita y roles que pueden usarlas (FR-002, BR-005, BR-006,
+ * Funciones de MediCita y roles que pueden usarlas (RF-02, BR-005, BR-006,
  * BR-007, BR-010, BR-012). Es la única fuente para:
  *   - el menú de cada rol (config/navigation.js), y
  *   - las rutas protegidas (router/routes.js -> meta.roles).

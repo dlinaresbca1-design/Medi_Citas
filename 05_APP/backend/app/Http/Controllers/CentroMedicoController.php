@@ -8,7 +8,7 @@ use App\Models\Cita;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
-/** Gestión de centros médicos por el Administrador (FR-006, HU-006). Sin eliminación (BR-008). */
+/** Gestión de centros médicos por el Administrador (RF-06, HU-006). Sin eliminación (BR-008). */
 class CentroMedicoController extends Controller
 {
     public function index(): JsonResponse

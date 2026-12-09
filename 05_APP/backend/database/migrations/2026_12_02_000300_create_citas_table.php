@@ -19,7 +19,7 @@ return new class extends Migration
             $table->foreignId('paciente_id')->constrained('pacientes')->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('medico_id')->constrained('medicos')->restrictOnDelete()->restrictOnUpdate();
             // Dato histórico: la especialidad y el centro de la cita no cambian
-            // aunque cambie el médico (reportes FR-021/FR-022).
+            // aunque cambie el médico (reportes RF-21/RF-22).
             $table->foreignId('especialidad_id')->constrained('especialidades')->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('centro_medico_id')->constrained('centros_medicos')->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('horario_atencion_id')->constrained('horarios_atencion')->restrictOnDelete()->restrictOnUpdate();
@@ -30,7 +30,7 @@ return new class extends Migration
             $table->string('estado', 20)->default('confirmada');
             $table->foreignId('cita_original_id')->nullable()->unique()->constrained('citas')->restrictOnDelete()->restrictOnUpdate();
             $table->foreignId('user_id')->constrained('users')->restrictOnDelete()->restrictOnUpdate(); // quién la registró (S-10)
-            $table->timestamp('archivado_en', 0)->nullable(); // FR-025 (S-07)
+            $table->timestamp('archivado_en', 0)->nullable(); // RF-25 (S-07)
             $table->timestamps();
 
             $table->index(['medico_id', 'fecha']);

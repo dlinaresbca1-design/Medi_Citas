@@ -24,7 +24,7 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 | H-10 | BAJO | La sección Gherkin de las HU mezcla palabras clave en inglés con texto en español | — | INFORMATIVO |
 | H-11 | ALTO | Alcance de "sus pacientes" en el historial del médico | BDD-ATH-020-04 | PENDIENTE |
 | H-12 | MEDIO | Reporte de pacientes atendidos: fecha de atención, semana y doble centro | BDD-REP-022-03 | PENDIENTE |
-| H-13 | MEDIO | NFR-002 (3 s) y NFR-006 (60 min) son valores propuestos | BDD-TRV-002-01, BDD-ACC-024-07 | PENDIENTE |
+| H-13 | MEDIO | RNF-02 (3 s) y RNF-06 (60 min) son valores propuestos | BDD-TRV-002-01, BDD-ACC-024-07 | PENDIENTE |
 | H-14 | MEDIO | Paciente con cita No asistió: ¿puede reservar otra el mismo día? | BDD-CIT-011-05 (fila No asistió) | PENDIENTE |
 | H-15 | MEDIO | Cambio de centro, especialidad o desactivación con citas Confirmadas futuras | BDD-CAT-006-05, BDD-CAT-008-03, BDD-CAT-008-06 | PENDIENTE |
 | H-16 | MEDIO | "Días" del horario: semanales recurrentes o fechas concretas | BDD-CAT-009-* | PENDIENTE |
@@ -37,7 +37,7 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 
 ### H-01 — ALTO — Categorías "programadas" y "pendientes" del reporte de citas
 
-- **Hecho documentado:** FR-021 pide la cantidad de citas "programadas, atendidas, canceladas, no asistidas y pendientes". Los estados del sistema son Confirmada, Atendida, Cancelada, No asistió y Reprogramada (SRS sección 3). "Programadas" y "pendientes" no son estados, y Reprogramada no figura en el reporte (HU-021 sección 12).
+- **Hecho documentado:** RF-21 pide la cantidad de citas "programadas, atendidas, canceladas, no asistidas y pendientes". Los estados del sistema son Confirmada, Atendida, Cancelada, No asistió y Reprogramada (SRS sección 3). "Programadas" y "pendientes" no son estados, y Reprogramada no figura en el reporte (HU-021 sección 12).
 - **Impacto:** no se puede verificar el total del reporte ni en qué categoría cae una cita Confirmada o Reprogramada. Un reporte puede "cuadrar" con dos implementaciones distintas.
 - **Cobertura actual:** los escenarios solo verifican Atendida, Cancelada y No asistió, que tienen equivalencia directa.
 - **Pregunta:** ¿"programadas" = Confirmadas futuras? ¿"pendientes" = Confirmadas cuya hora ya pasó sin marcar? ¿Cómo se cuenta Reprogramada?
@@ -75,7 +75,7 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 
 ### H-07 — MEDIO — Captcha
 
-- **Hecho:** NFR-014 exige bloqueo temporal tras 5 fallos y compatibilidad con lectores de pantalla; la duración del bloqueo, si es por usuario o por red y cómo termina están pendientes (HU-001, HU-004).
+- **Hecho:** RNF-14 exige bloqueo temporal tras 5 fallos y compatibilidad con lectores de pantalla; la duración del bloqueo, si es por usuario o por red y cómo termina están pendientes (HU-001, HU-004).
 - **Cobertura:** solo se verifica que el bloqueo ocurre al quinto fallo. La accesibilidad requiere una prueba con lector de pantalla, fuera de Cucumber funcional.
 
 ### H-08 — MEDIO — Campos obligatorios
@@ -96,19 +96,19 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 
 ### H-11 — ALTO — "Sus pacientes" en el historial del médico
 
-- **Hecho:** FR-020 permite al médico consultar el historial de "sus pacientes" sin definir el alcance (HU-020 sección 12).
+- **Hecho:** RF-20 permite al médico consultar el historial de "sus pacientes" sin definir el alcance (HU-020 sección 12).
 - **Impacto:** un médico podría ver el historial (no clínico) de pacientes que nunca atendió, o quedarse sin ver el de pacientes con citas futuras.
 - **Cobertura:** BDD-ATH-020-04 usa un paciente atendido por el médico, el caso menos discutible.
 
 ### H-12 — MEDIO — Reporte de pacientes atendidos
 
-- **Hecho:** el alcance del SRS (1.2 punto 9) habla de "pacientes que solicitaron atención" y FR-022 de "pacientes atendidos". No se definen el primer día de la semana, si "fecha de atención" es la de la cita o la del registro, ni cómo se cuenta un paciente atendido en dos centros en el mismo período.
-- **Cobertura:** se sigue FR-022. La semana de prueba (01/03/2027 lunes a 07/03/2027 domingo) es una propuesta.
+- **Hecho:** el alcance del SRS (1.2 punto 9) habla de "pacientes que solicitaron atención" y RF-22 de "pacientes atendidos". No se definen el primer día de la semana, si "fecha de atención" es la de la cita o la del registro, ni cómo se cuenta un paciente atendido en dos centros en el mismo período.
+- **Cobertura:** se sigue RF-22. La semana de prueba (01/03/2027 lunes a 07/03/2027 domingo) es una propuesta.
 
-### H-13 — MEDIO — Valores propuestos en NFR
+### H-13 — MEDIO — Valores propuestos en RNF
 
-- **Hecho:** NFR-002 (3 s) y NFR-006 (60 min) están marcados [PR] "por confirmar" en el SRS.
-- **Cobertura:** BDD-TRV-002-01 y BDD-ACC-024-07 llevan `@pendiente-validacion`. NFR-002 se mide con prueba de carga, no con Cucumber funcional.
+- **Hecho:** RNF-02 (3 s) y RNF-06 (60 min) están marcados [PR] "por confirmar" en el SRS.
+- **Cobertura:** BDD-TRV-002-01 y BDD-ACC-024-07 llevan `@pendiente-validacion`. RNF-02 se mide con prueba de carga, no con Cucumber funcional.
 
 ### H-14 — MEDIO — No asistió y BR-001
 
@@ -146,12 +146,12 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 
 ## Escenarios sin respaldo directo
 
-Ninguno sin fuente. Todos los escenarios tienen al menos un CA, una BR o un NFR de origen. Dos usan además el modelo de datos:
+Ninguno sin fuente. Todos los escenarios tienen al menos un CA, una BR o un RNF de origen. Dos usan además el modelo de datos:
 
 - **BDD-TRV-008-02 (pendiente de validación):** la BD rechaza borrar un centro con médicos. No sale de ningún CA; se apoya en BR-008 y en `ON DELETE RESTRICT` de `database/schema.sql`.
-- **BDD-ACC-001-10:** inspección del hash. El comportamiento sale de NFR-003 y de cuatro CA; de `database/schema.sql` solo toma el nombre de la columna `users.password`.
+- **BDD-ACC-001-10:** inspección del hash. El comportamiento sale de RNF-03 y de cuatro CA; de `database/schema.sql` solo toma el nombre de la columna `users.password`.
 
 ## Requisitos sin cobertura
 
 - **CA-016-06:** bloqueado (H-04).
-- **NFR-004, NFR-009, NFR-010, NFR-011, NFR-012 y NFR-013:** NO APLICA a escenarios BDD; se verifican por inspección, demostración o monitoreo según el SRS 7.1.
+- **RNF-04, RNF-09, RNF-10, RNF-11, RNF-12 y RNF-13:** NO APLICA a escenarios BDD; se verifican por inspección, demostración o monitoreo según el SRS 7.1.

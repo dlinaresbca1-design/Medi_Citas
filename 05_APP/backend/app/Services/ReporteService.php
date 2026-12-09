@@ -9,7 +9,7 @@ use App\Models\Medico;
 use Illuminate\Support\Carbon;
 
 /**
- * Reportes (FR-021, FR-022). Solo cifras y datos no clínicos (BR-013):
+ * Reportes (RF-21, RF-22). Solo cifras y datos no clínicos (BR-013):
  * nunca se consulta la tabla atenciones. Las citas archivadas no se incluyen.
  *
  * Categorías del reporte de citas (H-01, propuesta del análisis BDD):

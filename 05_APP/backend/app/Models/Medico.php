@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Médico (FR-008). Sus datos personales y de contacto son los del usuario
+ * Médico (RF-08). Sus datos personales y de contacto son los del usuario
  * asociado. Un único centro (BR-004) y una especialidad.
  */
 #[Fillable(['user_id', 'especialidad_id', 'centro_medico_id', 'estado'])]

@@ -11,7 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 /**
- * Historial de citas (FR-020, HU-020): citas pasadas del último año, no archivadas.
+ * Historial de citas (RF-20, HU-020): citas pasadas del último año, no archivadas.
  *   - Paciente: el suyo, sin información clínica (BR-010, BR-011).
  *   - Médico: el de "sus pacientes" = pacientes con al menos una cita con él (H-11);
  *     ve la información clínica solo de las citas que él atendió (BR-011).

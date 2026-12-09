@@ -5,7 +5,7 @@ namespace App\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Información clínica (FR-018). Obligatorio: diagnóstico (como en
+ * Información clínica (RF-18). Obligatorio: diagnóstico (como en
  * database.sql, H-09). Receta, indicaciones y exámenes son opcionales;
  * el indicador de próxima visita es sí/no (por defecto no).
  */

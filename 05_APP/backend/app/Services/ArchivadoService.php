@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 
 /**
- * Archivado de registros vencidos (FR-025, HU-025, BR-008).
+ * Archivado de registros vencidos (RF-25, HU-025, BR-008).
  *
  * Mecanismo (S-07): se marca citas.archivado_en. La cita y su información
  * clínica (atenciones, versiones) no se mueven, no se alteran y no se

@@ -1,9 +1,9 @@
 # language: es
 # Fuentes: HU-002 (CA-01..CA-12) y los criterios "Rol no autorizado" / "Acceso restringido"
 # de HU-003, 005..010, 012..023, consolidados aquí para no repetirlos en cada archivo.
-# SRS: FR-002, BR-005, BR-006, BR-007, BR-010, BR-011, BR-012, BR-013
+# SRS: RF-02, BR-005, BR-006, BR-007, BR-010, BR-011, BR-012, BR-013
 
-@modulo-accesos-usuarios @HU-002 @FR-002
+@modulo-accesos-usuarios @HU-002 @RF-02
 Característica: Restringir el acceso por rol
   Como responsable de MediCita
   Quiero que cada rol acceda solo a sus funciones y datos
@@ -14,7 +14,7 @@ Característica: Restringir el acceso por rol
 
   Regla: Cada función está disponible solo para los roles autorizados (BR-005, BR-010, BR-012)
 
-    @BDD-ACC-002-01 @BR-010 @permisos @prioridad-alta
+    @BDD-ACC-002-01 @BR-010 @permisos @must
     Esquema del escenario: Un rol no autorizado no puede usar la función
       Dado que el usuario con rol "<rol>" inició sesión
       Cuando intenta abrir la función "<función>"
@@ -108,7 +108,7 @@ Característica: Restringir el acceso por rol
         | Personal administrativo | Reporte de pacientes atendidos   |
         | Médico                  | Exportar reportes                |
 
-    @BDD-ACC-002-02 @CA-002-02 @BR-010 @permisos @prioridad-alta
+    @BDD-ACC-002-02 @CA-002-02 @BR-010 @permisos @must
     Esquema del escenario: El menú muestra solo las opciones del rol
       Dado que el usuario con rol "<rol>" inició sesión
       Cuando se muestra su menú
@@ -123,13 +123,13 @@ Característica: Restringir el acceso por rol
         | Contabilidad            | Reporte de citas           | Buscar citas          |
         | Paciente                | Mis citas                  | Agenda del médico     |
 
-    @BDD-ACC-002-03 @CA-002-03 @BR-010 @permisos @prioridad-alta
+    @BDD-ACC-002-03 @CA-002-03 @BR-010 @permisos @must
     Escenario: El acceso directo por dirección también se deniega
       Dado que el usuario con rol "Paciente" inició sesión
       Cuando abre directamente la dirección de la función "Gestión de médicos"
       Entonces el sistema deniega el acceso igual que si hubiera usado el menú
 
-    @BDD-ACC-002-04 @CA-002-12 @HU-015 @CA-015-10 @HU-019 @CA-019-10 @permisos @prioridad-alta
+    @BDD-ACC-002-04 @CA-002-12 @HU-015 @CA-015-10 @HU-019 @CA-019-10 @permisos @must
     Esquema del escenario: Sin sesión se redirige al inicio de sesión
       Dado que una persona no ha iniciado sesión
       Cuando intenta abrir la función protegida "<función>"
@@ -144,7 +144,7 @@ Característica: Restringir el acceso por rol
 
   Regla: La información clínica solo la ve el médico que atendió la cita (BR-006, BR-011)
 
-    @BDD-ACC-002-05 @BR-011 @permisos @prioridad-alta
+    @BDD-ACC-002-05 @BR-011 @permisos @must
     Esquema del escenario: Otros roles no ven la información clínica
       Dado que la cita de "Ana Rojas" fue atendida por el médico "Luis Paz" con el diagnóstico "Faringitis"
       Y el usuario <usuario> inició sesión
@@ -169,14 +169,14 @@ Característica: Restringir el acceso por rol
         | usuario                                   |
         | de la paciente "Ana Rojas"                |
 
-    @BDD-ACC-002-06 @CA-002-06 @BR-011 @permisos @prioridad-alta
+    @BDD-ACC-002-06 @CA-002-06 @BR-011 @permisos @must
     Escenario: El Administrador no ve la información clínica aunque acceda al resto del sistema
       Dado que el usuario con rol "Administrador" inició sesión
       Cuando abre el detalle de una cita Atendida
       Entonces ve los datos no clínicos de la cita
       Pero no ve su información clínica
 
-    @BDD-ACC-002-07 @CA-002-07 @CA-002-09 @HU-015 @CA-015-04 @BR-010 @BR-011 @permisos @prioridad-alta
+    @BDD-ACC-002-07 @CA-002-07 @CA-002-09 @HU-015 @CA-015-04 @BR-010 @BR-011 @permisos @must
     Escenario: El paciente solo ve sus propias citas y sin información clínica
       Dado que existen citas de los pacientes "Ana Rojas" y "Pedro Luna"
       Y una cita de "Ana Rojas" fue Atendida con información clínica
@@ -185,7 +185,7 @@ Característica: Restringir el acceso por rol
       Y ve fecha, centro, médico, especialidad y estado
       Pero no ve la información clínica
 
-    @BDD-ACC-002-08 @CA-002-11 @BR-013 @permisos @prioridad-alta
+    @BDD-ACC-002-08 @CA-002-11 @BR-013 @permisos @must
     Escenario: Los reportes de Contabilidad no contienen información clínica
       Dado que existen citas Atendidas con información clínica
       Y el usuario con rol "Contabilidad" inició sesión

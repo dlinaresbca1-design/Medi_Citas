@@ -9,7 +9,7 @@ use Closure;
 use Illuminate\Foundation\Http\FormRequest;
 
 /**
- * Datos de un usuario interno (FR-003, HU-003). Sirve para crear y editar:
+ * Datos de un usuario interno (RF-03, HU-003). Sirve para crear y editar:
  * al editar, la contraseña es opcional (vacía = no se cambia).
  */
 class GuardarUsuarioRequest extends FormRequest

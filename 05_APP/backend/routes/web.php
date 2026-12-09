@@ -28,7 +28,7 @@ Route::get('/', function () {
  * el frontend pide /api/csrf-cookie y envía la cookie XSRF-TOKEN en la
  * cabecera X-XSRF-TOKEN en cada POST/PUT/PATCH.
  *
- * Permisos por rol (FR-002): middleware "rol:<Rol>[,<Rol>...]".
+ * Permisos por rol (RF-02): middleware "rol:<Rol>[,<Rol>...]".
  */
 Route::prefix('api')->group(function () {
     // --- Público --------------------------------------------------------

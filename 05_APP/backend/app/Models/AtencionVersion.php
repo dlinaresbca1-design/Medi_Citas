@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
-/** Registro anterior de una atención, guardado antes de cada corrección (FR-018, NFR-007). Solo inserción. */
+/** Registro anterior de una atención, guardado antes de cada corrección (RF-18, RNF-07). Solo inserción. */
 #[Fillable(['atencion_id', 'version', 'diagnostico', 'receta', 'indicaciones', 'examenes_solicitados', 'requiere_proxima_visita', 'user_id', 'created_at'])]
 class AtencionVersion extends Model
 {

@@ -12,7 +12,7 @@ use Illuminate\Validation\ValidationException;
 
 /**
  * Registro, búsqueda y edición asistidos de pacientes por el Personal
- * administrativo (FR-005, HU-005). Solo datos personales y de contacto
+ * administrativo (RF-05, HU-005). Solo datos personales y de contacto
  * (BR-006). No hay eliminación ni desactivación (BR-008, H-20).
  */
 class PacienteController extends Controller

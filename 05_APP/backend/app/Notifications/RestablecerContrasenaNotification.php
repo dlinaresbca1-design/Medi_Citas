@@ -6,7 +6,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 /**
- * Correo con el enlace para restablecer la contraseña (FR-024, HU-024).
+ * Correo con el enlace para restablecer la contraseña (RF-24, HU-024).
  * Se envía sin cola para poder informar si el servicio de correo falla
  * (CA-14). El enlace abre la pantalla del frontend.
  */

@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Paciente (FR-004, FR-005). Puede tener cuenta (user_id) o no.
+ * Paciente (RF-04, RF-05). Puede tener cuenta (user_id) o no.
  * Solo guarda datos personales y de contacto: la información clínica vive
  * en otra tabla y nunca se expone aquí (BR-006, BR-011).
  */

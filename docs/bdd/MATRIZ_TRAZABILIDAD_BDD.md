@@ -2,39 +2,39 @@
 
 Generada el 02/12/2026 a partir de las etiquetas de los archivos `.feature` (script `validar_bdd.py`). La cobertura es **documental**: indica que existe al menos un escenario diseñado, no que se haya ejecutado. Ningún escenario está automatizado ni ejecutado (estado NO EJECUTADO).
 
-Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/historias_usuario_final`), modelo ER y `database/schema.sql` (`ER BD`). La relación HU ↔ FR es 1:1 con el mismo número (HU-011 ↔ FR-011), según el título y el contenido de cada HU.
+Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/historias_usuario_final`), modelo ER y `database/schema.sql` (`ER BD`). La relación HU ↔ RF es 1:1 con el mismo número (HU-011 ↔ RF-11), según el título y el contenido de cada HU.
 
 ## 1. Requisitos funcionales e historias de usuario
 
-| FR | HU | Título | Prioridad SRS | CA en la HU | CA con escenario | Estado | Escenarios | CA pendientes de validación | Observaciones |
+| RF | HU | Título | Prioridad SRS | CA en la HU | CA con escenario | Estado | Escenarios | CA pendientes de validación | Observaciones |
 |---|---|---|---|---|---|---|---|---|---|
-| FR-001 | HU-001 | Iniciar y cerrar sesión | Alta | 10 | 10 | CUBIERTO | BDD-ACC-001-01, BDD-ACC-001-02, BDD-ACC-001-03, BDD-ACC-001-04, BDD-ACC-001-05, BDD-ACC-001-06, BDD-ACC-001-07, BDD-ACC-001-08, BDD-ACC-001-09, BDD-ACC-001-10 | CA-001-05 |  |
-| FR-002 | HU-002 | Restringir acceso por rol | Alta | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-02, BDD-ACC-002-03, BDD-ACC-002-04, BDD-ACC-002-05, BDD-ACC-002-06, BDD-ACC-002-07, BDD-ACC-002-08 | — |  |
-| FR-003 | HU-003 | Gestionar usuarios | Alta | 10 | 10 | CUBIERTO | BDD-ACC-001-10, BDD-ACC-002-01, BDD-ACC-003-01, BDD-ACC-003-02, BDD-ACC-003-03, BDD-ACC-003-04, BDD-ACC-003-05, BDD-ACC-003-06, BDD-ACC-003-07, BDD-TRV-008-01 | CA-003-02 |  |
-| FR-004 | HU-004 | Autorregistro y actualización de datos del paciente | Alta | 11 | 11 | CUBIERTO | BDD-ACC-001-10, BDD-PAC-004-01, BDD-PAC-004-02, BDD-PAC-004-03, BDD-PAC-004-04, BDD-PAC-004-05, BDD-PAC-004-06, BDD-PAC-004-07, BDD-PAC-004-08 | CA-004-02, CA-004-06, CA-004-08 |  |
-| FR-005 | HU-005 | Registrar y editar pacientes | Alta | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-PAC-005-01, BDD-PAC-005-02, BDD-PAC-005-03, BDD-PAC-005-04, BDD-PAC-005-05, BDD-PAC-005-06, BDD-PAC-005-07, BDD-PAC-005-08, BDD-TRV-008-01 | CA-005-02, CA-005-10 |  |
-| FR-006 | HU-006 | Gestionar centros médicos | Alta | 8 | 8 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-006-01, BDD-CAT-006-02, BDD-CAT-006-03, BDD-CAT-006-04, BDD-CAT-006-05, BDD-CAT-006-06, BDD-TRV-008-01 | CA-006-02 |  |
-| FR-007 | HU-007 | Gestionar especialidades | Alta | 8 | 8 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-006-02, BDD-CAT-006-03, BDD-CAT-006-04, BDD-CAT-006-05, BDD-CAT-006-06, BDD-CAT-007-01, BDD-TRV-008-01 | CA-007-02 |  |
-| FR-008 | HU-008 | Gestionar médicos | Alta | 9 | 9 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-008-01, BDD-CAT-008-02, BDD-CAT-008-03, BDD-CAT-008-04, BDD-CAT-008-05, BDD-CAT-008-06, BDD-CAT-008-07, BDD-TRV-008-01 | — |  |
-| FR-009 | HU-009 | Gestionar horarios de atención | Alta | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-009-01, BDD-CAT-009-02, BDD-CAT-009-03, BDD-CAT-009-04, BDD-CAT-009-05, BDD-CAT-009-06, BDD-CAT-009-07 | — |  |
-| FR-010 | HU-010 | Consultar disponibilidad | Alta | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-010-01, BDD-CAT-010-02, BDD-CAT-010-03, BDD-CAT-010-04, BDD-CAT-010-05, BDD-CAT-010-06, BDD-CAT-010-07, BDD-TRV-002-01 | CA-010-10 |  |
-| FR-011 | HU-011 | Reservar cita | Alta | 12 | 12 | CUBIERTO | BDD-CIT-011-01, BDD-CIT-011-02, BDD-CIT-011-03, BDD-CIT-011-04, BDD-CIT-011-05, BDD-CIT-011-06, BDD-CIT-011-07, BDD-CIT-011-08, BDD-CIT-011-09, BDD-CIT-011-10 | — |  |
-| FR-012 | HU-012 | Reservar cita asistida | Alta | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-011-03, BDD-CIT-011-05, BDD-CIT-011-06, BDD-CIT-011-07, BDD-CIT-011-08, BDD-CIT-011-10, BDD-CIT-012-01, BDD-CIT-012-02, BDD-PAC-005-08 | — |  |
-| FR-013 | HU-013 | Cancelar cita | Alta | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-011-05, BDD-CIT-013-01, BDD-CIT-013-02, BDD-CIT-013-03, BDD-CIT-013-04, BDD-CIT-013-05 | — |  |
-| FR-014 | HU-014 | Reprogramar cita | Alta | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-014-01, BDD-CIT-014-02, BDD-CIT-014-03, BDD-CIT-014-04, BDD-CIT-014-05, BDD-CIT-014-06, BDD-CIT-014-07, BDD-CIT-014-08, BDD-CIT-014-09 | — |  |
-| FR-015 | HU-015 | Consultar mis citas | Alta | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ACC-002-07, BDD-ATH-025-03, BDD-CIT-015-01, BDD-CIT-015-02, BDD-CIT-015-03, BDD-TRV-002-01 | CA-015-11 |  |
-| FR-016 | HU-016 | Buscar y consultar citas | Media | 13 | 12 | PARCIAL | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-025-03, BDD-CIT-015-03, BDD-CIT-016-01, BDD-CIT-016-02, BDD-CIT-016-03, BDD-TRV-002-01 | CA-016-13 | CA-016-06 BLOQUEADO: su resultado dice «según se defina» (H-04) |
-| FR-017 | HU-017 | Consultar agenda del médico | Alta | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-017-12 |  |
-| FR-018 | HU-018 | Registrar atención médica | Alta | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-03, BDD-ATH-018-01, BDD-ATH-018-02, BDD-ATH-018-03, BDD-ATH-018-04, BDD-ATH-018-05 | CA-018-05 |  |
-| FR-019 | HU-019 | Marcar inasistencia | Media | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ATH-017-03, BDD-ATH-018-03, BDD-ATH-019-01, BDD-ATH-019-02, BDD-ATH-019-03, BDD-CIT-011-05 | CA-019-07 |  |
-| FR-020 | HU-020 | Consultar historial de citas | Media | 13 | 13 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-020-01, BDD-ATH-020-02, BDD-ATH-020-03, BDD-ATH-020-04, BDD-ATH-020-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-020-06, CA-020-07, CA-020-13 |  |
-| FR-021 | HU-021 | Reporte de citas | Media | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-025-03, BDD-REP-021-01, BDD-REP-021-02, BDD-REP-021-03, BDD-REP-021-04, BDD-REP-021-05, BDD-TRV-002-01 | CA-021-14 |  |
-| FR-022 | HU-022 | Reporte de pacientes atendidos | Media | 13 | 13 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-025-03, BDD-REP-021-05, BDD-REP-022-01, BDD-REP-022-02, BDD-REP-022-03, BDD-REP-022-04, BDD-REP-022-05, BDD-TRV-002-01 | CA-022-02, CA-022-03, CA-022-04, CA-022-13 |  |
-| FR-023 | HU-023 | Exportar reportes | Media | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-REP-021-05, BDD-REP-023-01, BDD-REP-023-02, BDD-REP-023-03, BDD-REP-023-04, BDD-REP-023-05, BDD-TRV-002-01 | CA-023-12 |  |
-| FR-024 | HU-024 | Restablecer contraseña por correo | Media | 14 | 14 | CUBIERTO | BDD-ACC-001-10, BDD-ACC-024-01, BDD-ACC-024-02, BDD-ACC-024-03, BDD-ACC-024-04, BDD-ACC-024-05, BDD-ACC-024-06, BDD-ACC-024-07, BDD-ACC-024-08, BDD-ACC-024-09 | CA-024-04, CA-024-05, CA-024-10, CA-024-13 |  |
-| FR-025 | HU-025 | Archivar registros vencidos | Media | 12 | 12 | CUBIERTO | BDD-ATH-025-01, BDD-ATH-025-02, BDD-ATH-025-03, BDD-ATH-025-04, BDD-ATH-025-05, BDD-ATH-025-06, BDD-ATH-025-07 | — |  |
+| RF-01 | HU-001 | Iniciar y cerrar sesión | Must | 10 | 10 | CUBIERTO | BDD-ACC-001-01, BDD-ACC-001-02, BDD-ACC-001-03, BDD-ACC-001-04, BDD-ACC-001-05, BDD-ACC-001-06, BDD-ACC-001-07, BDD-ACC-001-08, BDD-ACC-001-09, BDD-ACC-001-10 | CA-001-05 |  |
+| RF-02 | HU-002 | Restringir acceso por rol | Must | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-02, BDD-ACC-002-03, BDD-ACC-002-04, BDD-ACC-002-05, BDD-ACC-002-06, BDD-ACC-002-07, BDD-ACC-002-08 | — |  |
+| RF-03 | HU-003 | Gestionar usuarios | Must | 10 | 10 | CUBIERTO | BDD-ACC-001-10, BDD-ACC-002-01, BDD-ACC-003-01, BDD-ACC-003-02, BDD-ACC-003-03, BDD-ACC-003-04, BDD-ACC-003-05, BDD-ACC-003-06, BDD-ACC-003-07, BDD-TRV-008-01 | CA-003-02 |  |
+| RF-04 | HU-004 | Autorregistro y actualización de datos del paciente | Must | 11 | 11 | CUBIERTO | BDD-ACC-001-10, BDD-PAC-004-01, BDD-PAC-004-02, BDD-PAC-004-03, BDD-PAC-004-04, BDD-PAC-004-05, BDD-PAC-004-06, BDD-PAC-004-07, BDD-PAC-004-08 | CA-004-02, CA-004-06, CA-004-08 |  |
+| RF-05 | HU-005 | Registrar y editar pacientes | Must | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-PAC-005-01, BDD-PAC-005-02, BDD-PAC-005-03, BDD-PAC-005-04, BDD-PAC-005-05, BDD-PAC-005-06, BDD-PAC-005-07, BDD-PAC-005-08, BDD-TRV-008-01 | CA-005-02, CA-005-10 |  |
+| RF-06 | HU-006 | Gestionar centros médicos | Must | 8 | 8 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-006-01, BDD-CAT-006-02, BDD-CAT-006-03, BDD-CAT-006-04, BDD-CAT-006-05, BDD-CAT-006-06, BDD-TRV-008-01 | CA-006-02 |  |
+| RF-07 | HU-007 | Gestionar especialidades | Must | 8 | 8 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-006-02, BDD-CAT-006-03, BDD-CAT-006-04, BDD-CAT-006-05, BDD-CAT-006-06, BDD-CAT-007-01, BDD-TRV-008-01 | CA-007-02 |  |
+| RF-08 | HU-008 | Gestionar médicos | Must | 9 | 9 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-008-01, BDD-CAT-008-02, BDD-CAT-008-03, BDD-CAT-008-04, BDD-CAT-008-05, BDD-CAT-008-06, BDD-CAT-008-07, BDD-TRV-008-01 | — |  |
+| RF-09 | HU-009 | Gestionar horarios de atención | Must | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-009-01, BDD-CAT-009-02, BDD-CAT-009-03, BDD-CAT-009-04, BDD-CAT-009-05, BDD-CAT-009-06, BDD-CAT-009-07 | — |  |
+| RF-10 | HU-010 | Consultar disponibilidad | Must | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-CAT-010-01, BDD-CAT-010-02, BDD-CAT-010-03, BDD-CAT-010-04, BDD-CAT-010-05, BDD-CAT-010-06, BDD-CAT-010-07, BDD-TRV-002-01 | CA-010-10 |  |
+| RF-11 | HU-011 | Reservar cita | Must | 12 | 12 | CUBIERTO | BDD-CIT-011-01, BDD-CIT-011-02, BDD-CIT-011-03, BDD-CIT-011-04, BDD-CIT-011-05, BDD-CIT-011-06, BDD-CIT-011-07, BDD-CIT-011-08, BDD-CIT-011-09, BDD-CIT-011-10 | — |  |
+| RF-12 | HU-012 | Reservar cita asistida | Must | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-011-03, BDD-CIT-011-05, BDD-CIT-011-06, BDD-CIT-011-07, BDD-CIT-011-08, BDD-CIT-011-10, BDD-CIT-012-01, BDD-CIT-012-02, BDD-PAC-005-08 | — |  |
+| RF-13 | HU-013 | Cancelar cita | Must | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-011-05, BDD-CIT-013-01, BDD-CIT-013-02, BDD-CIT-013-03, BDD-CIT-013-04, BDD-CIT-013-05 | — |  |
+| RF-14 | HU-014 | Reprogramar cita | Must | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-014-01, BDD-CIT-014-02, BDD-CIT-014-03, BDD-CIT-014-04, BDD-CIT-014-05, BDD-CIT-014-06, BDD-CIT-014-07, BDD-CIT-014-08, BDD-CIT-014-09 | — |  |
+| RF-15 | HU-015 | Consultar mis citas | Must | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ACC-002-07, BDD-ATH-025-03, BDD-CIT-015-01, BDD-CIT-015-02, BDD-CIT-015-03, BDD-TRV-002-01 | CA-015-11 |  |
+| RF-16 | HU-016 | Buscar y consultar citas | Should | 13 | 12 | PARCIAL | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-025-03, BDD-CIT-015-03, BDD-CIT-016-01, BDD-CIT-016-02, BDD-CIT-016-03, BDD-TRV-002-01 | CA-016-13 | CA-016-06 BLOQUEADO: su resultado dice «según se defina» (H-04) |
+| RF-17 | HU-017 | Consultar agenda del médico | Must | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-017-12 |  |
+| RF-18 | HU-018 | Registrar atención médica | Must | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-03, BDD-ATH-018-01, BDD-ATH-018-02, BDD-ATH-018-03, BDD-ATH-018-04, BDD-ATH-018-05 | CA-018-05 |  |
+| RF-19 | HU-019 | Marcar inasistencia | Should | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ATH-017-03, BDD-ATH-018-03, BDD-ATH-019-01, BDD-ATH-019-02, BDD-ATH-019-03, BDD-CIT-011-05 | CA-019-07 |  |
+| RF-20 | HU-020 | Consultar historial de citas | Should | 13 | 13 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-020-01, BDD-ATH-020-02, BDD-ATH-020-03, BDD-ATH-020-04, BDD-ATH-020-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-020-06, CA-020-07, CA-020-13 |  |
+| RF-21 | HU-021 | Reporte de citas | Should | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-025-03, BDD-REP-021-01, BDD-REP-021-02, BDD-REP-021-03, BDD-REP-021-04, BDD-REP-021-05, BDD-TRV-002-01 | CA-021-14 |  |
+| RF-22 | HU-022 | Reporte de pacientes atendidos | Should | 13 | 13 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-025-03, BDD-REP-021-05, BDD-REP-022-01, BDD-REP-022-02, BDD-REP-022-03, BDD-REP-022-04, BDD-REP-022-05, BDD-TRV-002-01 | CA-022-02, CA-022-03, CA-022-04, CA-022-13 |  |
+| RF-23 | HU-023 | Exportar reportes | Should | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-REP-021-05, BDD-REP-023-01, BDD-REP-023-02, BDD-REP-023-03, BDD-REP-023-04, BDD-REP-023-05, BDD-TRV-002-01 | CA-023-12 |  |
+| RF-24 | HU-024 | Restablecer contraseña por correo | Should | 14 | 14 | CUBIERTO | BDD-ACC-001-10, BDD-ACC-024-01, BDD-ACC-024-02, BDD-ACC-024-03, BDD-ACC-024-04, BDD-ACC-024-05, BDD-ACC-024-06, BDD-ACC-024-07, BDD-ACC-024-08, BDD-ACC-024-09 | CA-024-04, CA-024-05, CA-024-10, CA-024-13 |  |
+| RF-25 | HU-025 | Archivar registros vencidos | Should | 12 | 12 | CUBIERTO | BDD-ATH-025-01, BDD-ATH-025-02, BDD-ATH-025-03, BDD-ATH-025-04, BDD-ATH-025-05, BDD-ATH-025-06, BDD-ATH-025-07 | — |  |
 
-**Cobertura documental de requisitos funcionales:** 25 / 25 = 100 % (FR con al menos un escenario válido / FR aplicables).  
+**Cobertura documental de requisitos funcionales:** 25 / 25 = 100 % (RF con al menos un escenario válido / RF aplicables).  
 **Cobertura documental de criterios de aceptación:** 282 / 283 = 99.6 %. De los cubiertos, 28 dependen de un supuesto o de un dato pendiente y figuran como PENDIENTE DE VALIDACIÓN.
 
 ## 2. Reglas de negocio
@@ -57,22 +57,22 @@ Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/
 
 ## 3. Requisitos no funcionales
 
-| NFR | Requisito | Escenarios | Estado | Observaciones |
+| RNF | Requisito | Escenarios | Estado | Observaciones |
 |---|---|---|---|---|
-| NFR-001 | Reserva en máximo 5 minutos | BDD-CIT-011-02 | CUBIERTO | Prueba cronometrada con usuarios (SRS 7.1). |
-| NFR-002 | Respuesta en máximo 3 s | BDD-TRV-002-01 | PENDIENTE DE VALIDACIÓN | Valor [PR] por confirmar; requiere prueba de carga, no Cucumber funcional. |
-| NFR-003 | Contraseñas con hash | BDD-ACC-001-10 | CUBIERTO | Inspección de la base de datos. |
-| NFR-004 | HTTPS | — | NO APLICA | Se verifica por inspección del despliegue (SRS 7.1); no describe un comportamiento de negocio. |
-| NFR-005 | Captcha del paciente | BDD-ACC-001-02, BDD-ACC-001-07 | CUBIERTO |  |
-| NFR-006 | Enlace de un solo uso, 60 min | BDD-ACC-024-07 | PENDIENTE DE VALIDACIÓN | Plazo de 60 min es [PR] por confirmar. |
-| NFR-007 | Quién y cuándo modifica información clínica | BDD-ATH-018-01, BDD-ATH-018-05 | CUBIERTO |  |
-| NFR-008 | Sin duplicados bajo concurrencia | BDD-CIT-011-07, BDD-CIT-014-07 | CUBIERTO | Prueba de concurrencia; la BD lo garantiza con EXCLUDE e índice único parcial. |
-| NFR-009 | Respaldo diario | — | NO APLICA | Inspección de infraestructura. |
-| NFR-010 | Interfaz en español (Bolivia) | — | NO APLICA | Inspección; los escenarios ya usan los textos en español. |
-| NFR-011 | Chrome y Edge, dos últimas versiones | — | NO APLICA | Se cubre ejecutando la suite en ambos navegadores, no con escenarios propios. |
-| NFR-012 | Interfaz adaptable | — | NO APLICA | Demostración en tres tamaños (SRS 7.1). |
-| NFR-013 | Disponibilidad 99 % | — | NO APLICA | Análisis de monitoreo. |
-| NFR-014 | Captcha accesible con bloqueo tras 5 fallos | BDD-ACC-001-08, BDD-PAC-004-04, BDD-PAC-004-05 | PARCIAL | El bloqueo está cubierto; la compatibilidad con lectores de pantalla y la duración del bloqueo no (H-07). |
+| RNF-01 | Reserva en máximo 5 minutos | BDD-CIT-011-02 | CUBIERTO | Prueba cronometrada con usuarios (SRS 7.1). |
+| RNF-02 | Respuesta en máximo 3 s | BDD-TRV-002-01 | PENDIENTE DE VALIDACIÓN | Valor [PR] por confirmar; requiere prueba de carga, no Cucumber funcional. |
+| RNF-03 | Contraseñas con hash | BDD-ACC-001-10 | CUBIERTO | Inspección de la base de datos. |
+| RNF-04 | HTTPS | — | NO APLICA | Se verifica por inspección del despliegue (SRS 7.1); no describe un comportamiento de negocio. |
+| RNF-05 | Captcha del paciente | BDD-ACC-001-02, BDD-ACC-001-07 | CUBIERTO |  |
+| RNF-06 | Enlace de un solo uso, 60 min | BDD-ACC-024-07 | PENDIENTE DE VALIDACIÓN | Plazo de 60 min es [PR] por confirmar. |
+| RNF-07 | Quién y cuándo modifica información clínica | BDD-ATH-018-01, BDD-ATH-018-05 | CUBIERTO |  |
+| RNF-08 | Sin duplicados bajo concurrencia | BDD-CIT-011-07, BDD-CIT-014-07 | CUBIERTO | Prueba de concurrencia; la BD lo garantiza con EXCLUDE e índice único parcial. |
+| RNF-09 | Respaldo diario | — | NO APLICA | Inspección de infraestructura. |
+| RNF-10 | Interfaz en español (Bolivia) | — | NO APLICA | Inspección; los escenarios ya usan los textos en español. |
+| RNF-11 | Chrome y Edge, dos últimas versiones | — | NO APLICA | Se cubre ejecutando la suite en ambos navegadores, no con escenarios propios. |
+| RNF-12 | Interfaz adaptable | — | NO APLICA | Demostración en tres tamaños (SRS 7.1). |
+| RNF-13 | Disponibilidad 99 % | — | NO APLICA | Análisis de monitoreo. |
+| RNF-14 | Captcha accesible con bloqueo tras 5 fallos | BDD-ACC-001-08, BDD-PAC-004-04, BDD-PAC-004-05 | PARCIAL | El bloqueo está cubierto; la compatibilidad con lectores de pantalla y la duración del bloqueo no (H-07). |
 
 ## 4. Criterios de aceptación (detalle)
 
