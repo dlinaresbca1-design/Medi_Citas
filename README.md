@@ -17,7 +17,7 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 | Historias de usuario y tabla INVEST | [`docs/historias-usuario.md`](docs/historias-usuario.md) |
 | Modelo ER: diagrama, fuente y diccionario de datos | [`docs/modelo-er/`](docs/modelo-er/) — [`diagrama-er.png`](docs/modelo-er/diagrama-er.png), [`diagrama-er.mmd`](docs/modelo-er/diagrama-er.mmd), [`diccionario-datos.md`](docs/modelo-er/diccionario-datos.md) |
 | Base de datos | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql), [`database/verificar.sql`](database/verificar.sql) |
-| Escenarios BDD | [`features/*.feature`](features/) (20 archivos, 153 escenarios) |
+| Escenarios BDD | [`features/*.feature`](features/) (21 archivos, 167 escenarios) |
 | Matriz de trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | Bitácora de uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
 | Aplicación (código fuente) | [`05_APP/`](05_APP/) |
@@ -50,6 +50,8 @@ Hoy las citas se piden por llamada, WhatsApp, en persona o en registros manuales
 - El **administrador** gestiona usuarios, centros, especialidades, médicos y horarios.
 - **Contabilidad** consulta y exporta reportes.
 
+Desde la versión 1.3 incluye además cuatro mejoras sugeridas en la revisión: **recordatorio de cita** por correo el día anterior, **lista de espera** cuando no quedan franjas, **agenda del día** del médico y **indicador de inasistencias** (ver [sección 4](#4-módulos)).
+
 El sistema aplica automáticamente las reglas de negocio del SRS. Entre ellas:
 
 | Regla | Descripción |
@@ -77,7 +79,7 @@ Estados de una cita: **Confirmada, Atendida, Cancelada, No asistió, Reprogramad
 | O-05 | Ofrecer reportes e historial de citas para el seguimiento de la atención. |
 | O-06 | Proteger los datos personales y clínicos con control de acceso por rol. |
 
-**Fuera del alcance de la versión 1:** notificaciones y recordatorios, integraciones externas (salvo el correo para restablecer contraseña), consulta del archivo (más de 1 año), apps móviles nativas, facturación y pagos.
+**Fuera del alcance de la versión 1:** notificaciones por SMS o WhatsApp, integraciones externas (salvo el correo para restablecer la contraseña, el recordatorio de cita y el aviso de la lista de espera), consulta del archivo (más de 1 año), apps móviles nativas, facturación y pagos.
 
 ## 3. Roles de usuario
 
@@ -100,9 +102,10 @@ El backend verifica el rol en cada petición (middleware `rol`). El frontend ade
 | **Catálogos** | HU-006 a HU-009 | Gestión de centros médicos, especialidades, médicos y horarios de atención. | Administrador |
 | **Disponibilidad** | HU-010 | Consulta de franjas libres por centro, especialidad y médico. | Paciente, Personal adm. |
 | **Citas** | HU-011 a HU-016 | Reserva directa y asistida, cancelación, reprogramación, mis citas y búsqueda de citas. | Paciente, Personal adm., Administrador |
-| **Atención médica** | HU-017 a HU-019 | Agenda del médico, registro y corrección de la atención (con versiones), marcar inasistencia. | Médico |
+| **Atención médica** | HU-017 a HU-019 | Agenda del médico con resumen del día y siguiente paciente destacado (v1.3), registro y corrección de la atención (con versiones), marcar inasistencia. | Médico |
 | **Historial y archivo** | HU-020, HU-025 | Historial de citas del último año; archivado automático diario de los registros con más de 1 año. | Paciente, Médico, Administrador |
 | **Reportes** | HU-021 a HU-023 | Reporte de citas por estado, médico y especialidad; reporte de pacientes atendidos por día, semana y mes; exportación a PDF y Excel (XLSX). | Administrador, Contabilidad |
+| **Mejoras v1.3** | HU-026 a HU-028 | **Recordatorio de cita:** correo el día anterior (comando `citas:recordar`, 18:00). **Lista de espera:** el paciente se anota si no hay franjas y recibe un correo cuando alguien cancela o reprograma. **Indicador de inasistencias:** tasa de «No asistió» por especialidad y médico. | Paciente, sistema / Administrador, Contabilidad |
 
 ## 5. Estructura del repositorio
 
@@ -122,7 +125,7 @@ Medi_Citas/
 │   ├── agentes/                    Los 4 agentes (prompts) usados con la IA
 │   └── bdd/                        Casos de prueba, hallazgos, matriz por CA y validador
 ├── database/
-│   ├── schema.sql                  Estructura: 11 tablas, restricciones e índices
+│   ├── schema.sql                  Estructura: 12 tablas, restricciones e índices
 │   ├── seed.sql                    Datos de prueba realistas
 │   └── verificar.sql               Comprueba las reglas que garantiza la BD
 ├── features/
@@ -144,7 +147,7 @@ Requisitos: PostgreSQL 16+ con el cliente `psql` y un usuario con permiso para c
 # 1. Crear una base vacía
 createdb -U postgres -E UTF8 db_MediCitas
 
-# 2. Estructura: 11 tablas, claves, restricciones, índices y comentarios
+# 2. Estructura: 12 tablas, claves, restricciones, índices y comentarios
 psql -U postgres -d db_MediCitas -v ON_ERROR_STOP=1 -f database/schema.sql
 
 # 3. Datos de prueba
@@ -167,10 +170,11 @@ En Windows, si `psql` no está en el PATH, usa la ruta completa (por ejemplo, `"
 | Médicos / horarios | 6 / 16 (uno inactivo) |
 | Citas | 22: 8 confirmadas, 8 atendidas, 2 canceladas, 2 no asistió, 2 reprogramadas (2 archivadas) |
 | Atenciones / versiones | 8 / 2 |
+| Lista de espera (v1.3) | 4 inscripciones, una por estado; 7 citas con el recordatorio ya enviado |
 
 Usuarios de prueba (contraseña de todos: `Clave#2027`): `admin` (Administrador), `mgarcia` y `ehuanca` (Personal administrativo), `lpaz`, `arojas`, `jquispe`, `smamani`, `rvargas` y `cflores` (Médicos), `crios` (Contabilidad), `jperez`, `lcondori`, `mtorrez`, `vgutierrez` y `dalanoca` (Pacientes). Son datos solo para desarrollo y pruebas.
 
-**`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar seis reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
+**`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar siete reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
 
 El diseño del modelo (diccionario de datos, normalización a 3FN y justificación de los índices) está en [`docs/modelo-er/diccionario-datos.md`](docs/modelo-er/diccionario-datos.md).
 
@@ -191,11 +195,11 @@ Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-
 
 | Comando | Resultado |
 |---|---|
-| `npm run bdd:validar` | 20 archivos, 153 escenarios, 55 esquemas, 216 filas de ejemplos; 0 errores; 282 de 283 criterios de aceptación cubiertos |
-| `npm run bdd:dry` | 314 escenarios y 1861 pasos analizados, 0 errores de sintaxis |
-| `npm run bdd` | 314 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
+| `npm run bdd:validar` | 21 archivos, 167 escenarios, 57 esquemas, 222 filas de ejemplos; 0 errores; 297 de 298 criterios de aceptación cubiertos |
+| `npm run bdd:dry` | 332 escenarios y 1959 pasos analizados, 0 errores de sintaxis |
+| `npm run bdd` | 332 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
 
-Cucumber cuenta 314 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
+Cucumber cuenta 332 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
 
 ## 8. Arquitectura de la aplicación
 
@@ -211,7 +215,7 @@ flowchart LR
 
     subgraph Servidor
       A["API Laravel 13 (PHP 8.3)<br/>/api/*<br/>Controladores · Middleware rol/activo<br/>Form Requests · Servicios"]
-      S["Programador de tareas<br/>citas:archivar (02:00)"]
+      S["Programador de tareas<br/>citas:archivar (02:00)<br/>citas:recordar (18:00)"]
     end
 
     F -->|"JSON + cookie de sesión<br/>X-XSRF-TOKEN"| A
@@ -226,7 +230,8 @@ flowchart LR
 - **Mismo origen:** en desarrollo, el servidor de Quasar (puerto 9005) hace de proxy de `/api` hacia Laravel (puerto 8000). Así las cookies funcionan sin configurar CORS. En producción conviene servir el frontend compilado y la API bajo el mismo dominio.
 - **Autorización en dos capas:** `config/funciones.js` define el menú y las rutas de cada rol en el frontend. El middleware `rol:<Rol>` de Laravel vuelve a verificar el rol en cada petición.
 - **Seguridad:** captcha aritmético accesible (bloqueo tras 5 fallos), límite de peticiones (`throttle`) en login, registro y restablecimiento, contraseñas con bcrypt, y usuarios inactivos bloqueados (middleware `activo`).
-- **Tarea programada:** el comando `citas:archivar` corre a diario a las 02:00 (America/La_Paz) y archiva las citas con más de 1 año.
+- **Tareas programadas:** `citas:archivar` corre a diario a las 02:00 (America/La_Paz) y archiva las citas con más de 1 año; `citas:recordar` corre a las 18:00 y envía el recordatorio de las citas de mañana (RF-26).
+- **Lista de espera (RF-27):** al cancelar o reprogramar una cita, `CitaService` llama a `ListaEsperaService`, que avisa por correo a los inscritos de ese médico y esa fecha.
 
 **Capas del backend (`05_APP/backend/app`)**
 
@@ -235,13 +240,14 @@ flowchart LR
 | `Http/Controllers` | `Auth/` (login, captcha, registro, contraseña), `UserController`, `RolController`, `CentroMedicoController`, `EspecialidadController`, `MedicoController`, `HorarioAtencionController`, `DisponibilidadController`, `CitaController`, `AgendaController`, `HistorialController`, `PacienteController`, `MisDatosController`, `ReporteController` |
 | `Http/Middleware` | `EnsureRol`, `EnsureUsuarioActivo` |
 | `Http/Requests` | Validación de formularios (reglas de paciente, registro, etc.) |
-| `Models` | `User`, `Rol`, `Paciente`, `CentroMedico`, `Especialidad`, `Medico`, `HorarioAtencion`, `Cita`, `Atencion`, `AtencionVersion` |
-| `Services` | `Captcha`, `Exportacion/PdfSimple`, `Exportacion/XlsxSimple` |
-| `Console/Commands` | `ArchivarCitasVencidas` (`citas:archivar`) |
+| `Models` | `User`, `Rol`, `Paciente`, `CentroMedico`, `Especialidad`, `Medico`, `HorarioAtencion`, `Cita`, `Atencion`, `AtencionVersion`, `ListaEspera` |
+| `Services` | `CitaService`, `DisponibilidadService`, `ListaEsperaService`, `ReporteService`, `Captcha`, `Exportacion/PdfSimple`, `Exportacion/XlsxSimple` |
+| `Notifications` | `RestablecerContrasenaNotification`, `RecordatorioCitaNotification`, `FranjaLiberadaNotification` |
+| `Console/Commands` | `ArchivarCitasVencidas` (`citas:archivar`), `EnviarRecordatoriosCitas` (`citas:recordar`) |
 
 **Modelo de datos**
 
-El modelo de 11 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
+El modelo de 12 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
 
 ## 9. Tecnologías
 
@@ -381,9 +387,9 @@ La zona horaria está fijada en `config/app.php` como `America/La_Paz` (UTC-4).
 
 > El archivo `.env` contiene credenciales y **no se sube al repositorio** (está en `.gitignore`). Sube solo `.env.example`.
 
-### Tarea programada (archivado diario)
+### Tareas programadas (archivado y recordatorios)
 
-El archivado de citas de más de 1 año necesita que el programador de Laravel corra cada minuto:
+El archivado de citas de más de 1 año (02:00) y el recordatorio de las citas de mañana (18:00) necesitan que el programador de Laravel corra cada minuto:
 
 - **Linux (cron):**
   ```
@@ -392,7 +398,7 @@ El archivado de citas de más de 1 año necesita que el programador de Laravel c
 - **Windows:** crea una tarea en el *Programador de tareas* que ejecute `php artisan schedule:run` cada minuto en la carpeta `05_APP/backend`.
 - **Desarrollo:** `php artisan schedule:work`.
 
-También se puede lanzar a mano con `php artisan citas:archivar`.
+También se pueden lanzar a mano: `php artisan citas:archivar` y `php artisan citas:recordar` (o `php artisan citas:recordar --fecha=AAAA-MM-DD` para otra fecha).
 
 ### Frontend
 
@@ -413,7 +419,7 @@ cd 05_APP/backend
 composer test        # o: php artisan test
 ```
 
-Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion` y `Reportes`.
+Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 190 pruebas pasan en SQLite y en PostgreSQL 16 (09/12/2026).
 
 ### Frontend
 
@@ -434,11 +440,12 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 | Modelo ER, diccionario de datos y 3FN | ✅ Completado |
 | Base de datos: `schema.sql`, `seed.sql` y `verificar.sql` | ✅ Probados en PostgreSQL 16.15 |
 | Especificación BDD (Gherkin) y trazabilidad | ✅ Completada; ejecutable con Cucumber |
+| Mejoras v1.3: recordatorio, lista de espera, agenda del día e indicador de inasistencias | ✅ Implementadas y probadas |
 | Bitácora de IA | ✅ Completada (faltan los modelos de las etapas 1 a 5) |
 | Backend: API de los 8 módulos | ✅ Implementado |
 | Frontend: pantallas de los 8 módulos | ✅ Implementado |
 | Pruebas automatizadas del backend | 🟡 Pruebas Feature por módulo; falta ampliar la cobertura |
-| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 314 escenarios quedan *undefined*) |
+| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 332 escenarios quedan *undefined*) |
 | Despliegue en producción (hosting, HTTPS, correo SMTP) | ⏳ Pendiente |
 
 **Avance por módulo**
@@ -453,12 +460,13 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 | Atención médica | ✅ | ✅ |
 | Historial y archivo | ✅ | ✅ |
 | Reportes y exportación | ✅ | ✅ |
+| Mejoras v1.3 | ✅ | ✅ |
 
 **Pendientes conocidos**
 
 - Hay hallazgos abiertos en `docs/bdd/HALLAZGOS_BDD.md`. Por ejemplo, qué pasa con una cita *Confirmada* cuya fecha ya pasó, y los estados que debe incluir el reporte de citas.
 - Falta la validación legal sobre la protección de datos de salud en Bolivia (SRS CON-07).
-- El correo viene configurado en modo `log`. Hay que configurar SMTP para que el restablecimiento de contraseña envíe correos reales.
+- El correo viene configurado en modo `log`. Hay que configurar SMTP para que el restablecimiento de contraseña, el recordatorio de cita y el aviso de la lista de espera envíen correos reales.
 - El frontend aún incluye páginas de demostración de la plantilla original (`Dashboard`, `Pricing`, `Map`, etc.) que conviene eliminar.
 - Hay que cambiar los datos del administrador inicial (`AdministradorSeeder`) antes de producción.
 

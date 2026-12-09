@@ -18,6 +18,7 @@ Esta bitácora registra qué herramientas de IA se usaron en cada entregable, co
 | 4. BDD | Claude (chat) | ⚠️ COMPLETAR | Escenarios Gherkin, casos de prueba, hallazgos y matriz BDD | `docs/agentes/04-agente-bdd.md` (versión 2.0) |
 | 5. Aplicación (backend y frontend) | ⚠️ COMPLETAR (por ejemplo, Claude Code) | ⚠️ COMPLETAR | API Laravel y frontend Quasar | `05_APP/`; el frontend tiene configurado el servidor MCP de Quasar (`05_APP/frontend/.mcp.json`) |
 | 6. Correcciones tras la revisión del segundo parcial | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Reorganizar el repositorio, MoSCoW, INVEST, diccionario de datos, `seed.sql`, Cucumber, trazabilidad, esta bitácora y el README | Commits del 07/12 al 09/12/2026 |
+| 7. Mejoras v1.3 (ideas de la revisión) | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Recordatorio de cita, lista de espera, agenda del día e indicador de inasistencias: código, pruebas, PRD, HU, escenarios, base de datos y documentación | Commits del 09/12/2026 («App: mejoras v1.1…» en adelante) |
 
 **Herramientas de apoyo usadas para verificar lo que generó la IA:** PostgreSQL 16 (ejecutar `schema.sql`, `seed.sql` y `verificar.sql`), `@cucumber/cucumber` 13.3.0 (analizar los `.feature`), `validar_bdd.py` (estructura y trazabilidad) y `@mermaid-js/mermaid-cli` (renderizar el diagrama ER).
 
@@ -46,6 +47,9 @@ Cada etapa se trabajó con un agente: un documento de instrucciones que define e
 | E-06 | Modelo ER / BD | El agente entregó el diagrama solo como PNG/SVG, sin archivo fuente editable, y copió el SRS y las HU en varias carpetas (`01_PRD`, `02_Historias_Usuario`, `ER BD`, «Claude outputs»), lo que generó duplicados. | Revisión del docente del segundo parcial (puntos 4 y 10). | Se creó `docs/modelo-er/diagrama-er.mmd` y el PNG/SVG se regeneró desde él; se dejó una sola copia de cada artefacto. |
 | E-07 | Correcciones (sesión con Claude Opus 5.5) | Al hacer un commit desde Linux sobre la carpeta de Windows, la IA incluyó más de 100 archivos que solo cambiaban los finales de línea (CRLF/LF), lo que ensuciaba el historial. | El integrante pidió revisar el commit; `git diff --ignore-cr-at-eol` mostró que el único cambio real era el README. | Se deshizo el commit y se rehízo con `core.autocrlf=true`, solo con el README. |
 | E-08 | Correcciones (sesión con Claude Opus 5.5) | En el primer README, la IA supuso el nombre de la universidad («Universidad UBI») sin tener ese dato. | La propia IA lo señaló al entregar y pidió confirmarlo. | Se revisó en el README final. |
+| E-09 | Mejoras v1.3 (sesión con Claude Opus 5.5) | La IA dejó en una prueba nueva una función auxiliar sin sentido (sumaba un conteo vacío) antes de revisarla. | Revisión del propio código antes de ejecutar las pruebas. | Se eliminó la función; las 16 pruebas nuevas usan solo las aserciones de Laravel. |
+
+**Hallazgo al implementar las mejoras:** al correr toda la suite de PHPUnit, 2 de las 190 pruebas existentes (cancelar y reprogramar) fallaban también sin los cambios nuevos, porque reutilizaban un modelo en memoria que ya no coincidía con la base de datos. Se corrigieron con `refresh()` antes de actualizarlo. Después de eso, las 190 pruebas pasan en SQLite y en PostgreSQL 16.
 
 ## 4. Decisiones en contra de la IA
 
