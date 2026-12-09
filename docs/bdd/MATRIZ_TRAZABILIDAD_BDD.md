@@ -2,7 +2,7 @@
 
 Generada el 02/12/2026 a partir de las etiquetas de los archivos `.feature` (script `validar_bdd.py`). La cobertura es **documental**: indica que existe al menos un escenario diseñado, no que se haya ejecutado. Ningún escenario está automatizado ni ejecutado (estado NO EJECUTADO).
 
-Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/historias_usuario_final`), modelo ER y `database/schema.sql` (`ER BD`). La relación HU ↔ RF es 1:1 con el mismo número (HU-011 ↔ RF-11), según el título y el contenido de cada HU.
+Fuentes: SRS/PRD MediCita v1.3, HU-001 a HU-028 (`docs/historias-usuario.md`; RF-26 a RF-28 y HU-026 a HU-028 agregados el 09/12/2026) (`02_Historias_Usuario/historias_usuario_final`), modelo ER y `database/schema.sql` (`ER BD`). La relación HU ↔ RF es 1:1 con el mismo número (HU-011 ↔ RF-11), según el título y el contenido de cada HU.
 
 ## 1. Requisitos funcionales e historias de usuario
 
@@ -24,7 +24,7 @@ Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/
 | RF-14 | HU-014 | Reprogramar cita | Must | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-CIT-014-01, BDD-CIT-014-02, BDD-CIT-014-03, BDD-CIT-014-04, BDD-CIT-014-05, BDD-CIT-014-06, BDD-CIT-014-07, BDD-CIT-014-08, BDD-CIT-014-09 | — |  |
 | RF-15 | HU-015 | Consultar mis citas | Must | 11 | 11 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ACC-002-07, BDD-ATH-025-03, BDD-CIT-015-01, BDD-CIT-015-02, BDD-CIT-015-03, BDD-TRV-002-01 | CA-015-11 |  |
 | RF-16 | HU-016 | Buscar y consultar citas | Should | 13 | 12 | PARCIAL | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-025-03, BDD-CIT-015-03, BDD-CIT-016-01, BDD-CIT-016-02, BDD-CIT-016-03, BDD-TRV-002-01 | CA-016-13 | CA-016-06 BLOQUEADO: su resultado dice «según se defina» (H-04) |
-| RF-17 | HU-017 | Consultar agenda del médico | Must | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-017-12 |  |
+| RF-17 | HU-017 | Consultar agenda del médico | Must | 14 | 14 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05, BDD-ATH-025-03, BDD-TRV-002-01, BDD-MEJ-017-01, BDD-MEJ-017-02 | CA-017-12 |  CA-13 y CA-14: agenda del día (v1.3) |
 | RF-18 | HU-018 | Registrar atención médica | Must | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-05, BDD-ATH-017-03, BDD-ATH-018-01, BDD-ATH-018-02, BDD-ATH-018-03, BDD-ATH-018-04, BDD-ATH-018-05 | CA-018-05 |  |
 | RF-19 | HU-019 | Marcar inasistencia | Should | 10 | 10 | CUBIERTO | BDD-ACC-002-01, BDD-ACC-002-04, BDD-ATH-017-03, BDD-ATH-018-03, BDD-ATH-019-01, BDD-ATH-019-02, BDD-ATH-019-03, BDD-CIT-011-05 | CA-019-07 |  |
 | RF-20 | HU-020 | Consultar historial de citas | Should | 13 | 13 | CUBIERTO | BDD-ACC-002-01, BDD-ATH-020-01, BDD-ATH-020-02, BDD-ATH-020-03, BDD-ATH-020-04, BDD-ATH-020-05, BDD-ATH-025-03, BDD-TRV-002-01 | CA-020-06, CA-020-07, CA-020-13 |  |
@@ -33,6 +33,9 @@ Fuentes: SRS/PRD MediCita v1.0 VALIDADO, HU-001 a HU-025 (`02_Historias_Usuario/
 | RF-23 | HU-023 | Exportar reportes | Should | 12 | 12 | CUBIERTO | BDD-ACC-002-01, BDD-REP-021-05, BDD-REP-023-01, BDD-REP-023-02, BDD-REP-023-03, BDD-REP-023-04, BDD-REP-023-05, BDD-TRV-002-01 | CA-023-12 |  |
 | RF-24 | HU-024 | Restablecer contraseña por correo | Should | 14 | 14 | CUBIERTO | BDD-ACC-001-10, BDD-ACC-024-01, BDD-ACC-024-02, BDD-ACC-024-03, BDD-ACC-024-04, BDD-ACC-024-05, BDD-ACC-024-06, BDD-ACC-024-07, BDD-ACC-024-08, BDD-ACC-024-09 | CA-024-04, CA-024-05, CA-024-10, CA-024-13 |  |
 | RF-25 | HU-025 | Archivar registros vencidos | Should | 12 | 12 | CUBIERTO | BDD-ATH-025-01, BDD-ATH-025-02, BDD-ATH-025-03, BDD-ATH-025-04, BDD-ATH-025-05, BDD-ATH-025-06, BDD-ATH-025-07 | — |  |
+| RF-26 | HU-026 | Recordatorio de cita | Could | 4 | 4 | CUBIERTO | BDD-MEJ-026-01, BDD-MEJ-026-02, BDD-MEJ-026-03 | — | Mejora v1.3 |
+| RF-27 | HU-027 | Lista de espera | Could | 6 | 6 | CUBIERTO | BDD-MEJ-027-01, BDD-MEJ-027-02, BDD-MEJ-027-03, BDD-MEJ-027-04, BDD-MEJ-027-05, BDD-MEJ-027-06 | — | Mejora v1.3 |
+| RF-28 | HU-028 | Indicador de inasistencias | Could | 3 | 3 | CUBIERTO | BDD-MEJ-028-01, BDD-MEJ-028-02, BDD-MEJ-028-03 | — | Mejora v1.3 |
 
 **Cobertura documental de requisitos funcionales:** 25 / 25 = 100 % (RF con al menos un escenario válido / RF aplicables).  
 **Cobertura documental de criterios de aceptación:** 282 / 283 = 99.6 %. De los cubiertos, 28 dependen de un supuesto o de un dato pendiente y figuran como PENDIENTE DE VALIDACIÓN.

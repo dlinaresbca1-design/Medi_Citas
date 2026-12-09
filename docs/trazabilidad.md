@@ -28,7 +28,7 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 | **RF-14** Reprogramar cita (Must) | HU-014 | `control_acceso_roles.feature`: BDD-ACC-002-01<br>`reprogramar_cita.feature`: BDD-CIT-014-01, BDD-CIT-014-02, BDD-CIT-014-03, BDD-CIT-014-04, BDD-CIT-014-05, BDD-CIT-014-06, BDD-CIT-014-07, BDD-CIT-014-08, BDD-CIT-014-09 | citas (cita_original_id), horarios_atencion, pacientes |
 | **RF-15** Consultar mis citas (Must) | HU-015 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-04, BDD-ACC-002-07<br>`archivar_registros.feature`: BDD-ATH-025-03<br>`consultar_citas.feature`: BDD-CIT-015-01, BDD-CIT-015-02, BDD-CIT-015-03<br>`rendimiento.feature`: BDD-TRV-002-01 | citas, pacientes, medicos, especialidades, centros_medicos |
 | **RF-16** Buscar y consultar citas (Should) | HU-016 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-05<br>`archivar_registros.feature`: BDD-ATH-025-03<br>`consultar_citas.feature`: BDD-CIT-015-03, BDD-CIT-016-01, BDD-CIT-016-02, BDD-CIT-016-03<br>`rendimiento.feature`: BDD-TRV-002-01 | citas, pacientes, medicos, especialidades, centros_medicos |
-| **RF-17** Consultar agenda del médico (Must) | HU-017 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-05<br>`agenda_atencion_medica.feature`: BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05<br>`archivar_registros.feature`: BDD-ATH-025-03<br>`rendimiento.feature`: BDD-TRV-002-01 | citas, medicos, pacientes, horarios_atencion |
+| **RF-17** Consultar agenda del médico (Must) | HU-017 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-05<br>`agenda_atencion_medica.feature`: BDD-ATH-017-01, BDD-ATH-017-02, BDD-ATH-017-03, BDD-ATH-017-04, BDD-ATH-017-05<br>`archivar_registros.feature`: BDD-ATH-025-03<br>`rendimiento.feature`: BDD-TRV-002-01<br>`mejoras.feature`: BDD-MEJ-017-01, BDD-MEJ-017-02 (agenda del día, v1.3) | citas, medicos, pacientes, horarios_atencion |
 | **RF-18** Registrar atención médica (Must) | HU-018 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-05<br>`agenda_atencion_medica.feature`: BDD-ATH-017-03, BDD-ATH-018-01, BDD-ATH-018-02, BDD-ATH-018-03, BDD-ATH-018-04, BDD-ATH-018-05 | atenciones, atencion_versiones, citas, medicos |
 | **RF-19** Marcar inasistencia (Should) | HU-019 | `control_acceso_roles.feature`: BDD-ACC-002-01, BDD-ACC-002-04<br>`agenda_atencion_medica.feature`: BDD-ATH-017-03, BDD-ATH-018-03, BDD-ATH-019-01, BDD-ATH-019-02, BDD-ATH-019-03<br>`reservar_cita.feature`: BDD-CIT-011-05 | citas, medicos |
 | **RF-20** Consultar historial de citas (Should) | HU-020 | `control_acceso_roles.feature`: BDD-ACC-002-01<br>`historial_citas.feature`: BDD-ATH-020-01, BDD-ATH-020-02, BDD-ATH-020-03, BDD-ATH-020-04, BDD-ATH-020-05<br>`archivar_registros.feature`: BDD-ATH-025-03<br>`rendimiento.feature`: BDD-TRV-002-01 | citas, atenciones, pacientes, medicos |
@@ -37,6 +37,9 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 | **RF-23** Exportar reportes (Should) | HU-023 | `control_acceso_roles.feature`: BDD-ACC-002-01<br>`reportes.feature`: BDD-REP-021-05, BDD-REP-023-01, BDD-REP-023-02, BDD-REP-023-03, BDD-REP-023-04, BDD-REP-023-05<br>`rendimiento.feature`: BDD-TRV-002-01 | citas, pacientes, medicos, especialidades, centros_medicos (datos de RF-21 y RF-22) |
 | **RF-24** Restablecer contraseña por correo (Should) | HU-024 | `autenticacion.feature`: BDD-ACC-001-10<br>`restablecer_contrasena.feature`: BDD-ACC-024-01, BDD-ACC-024-02, BDD-ACC-024-03, BDD-ACC-024-04, BDD-ACC-024-05, BDD-ACC-024-06, BDD-ACC-024-07, BDD-ACC-024-08, BDD-ACC-024-09 | users, password_reset_tokens |
 | **RF-25** Archivar registros vencidos (Should) | HU-025 | `archivar_registros.feature`: BDD-ATH-025-01, BDD-ATH-025-02, BDD-ATH-025-03, BDD-ATH-025-04, BDD-ATH-025-05, BDD-ATH-025-06, BDD-ATH-025-07 | citas (archivado_en), atenciones |
+| **RF-26** Recordatorio de cita (Could, v1.3) | HU-026 | `mejoras.feature`: BDD-MEJ-026-01, BDD-MEJ-026-02, BDD-MEJ-026-03 | citas (recordatorio_enviado_en), pacientes, users, medicos, especialidades, centros_medicos |
+| **RF-27** Lista de espera (Could, v1.3) | HU-027 | `mejoras.feature`: BDD-MEJ-027-01, BDD-MEJ-027-02, BDD-MEJ-027-03, BDD-MEJ-027-04, BDD-MEJ-027-05, BDD-MEJ-027-06 | lista_espera, pacientes, medicos, horarios_atencion, citas, users |
+| **RF-28** Indicador de inasistencias (Could, v1.3) | HU-028 | `mejoras.feature`: BDD-MEJ-028-01, BDD-MEJ-028-02, BDD-MEJ-028-03 | citas, medicos, especialidades, centros_medicos |
 
 ## 2. Requisitos no funcionales
 
@@ -61,7 +64,7 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 
 | Elemento | Cobertura |
 |---|---|
-| Requisitos funcionales con historia y escenarios | 25 de 25 |
+| Requisitos funcionales con historia y escenarios | 28 de 28 (RF-26 a RF-28: mejoras v1.3) |
 | Requisitos no funcionales con escenario | 8 de 14 (el resto se verifica por inspección, demostración o monitoreo, según la sección 4 del PRD) |
-| Criterios de aceptación con escenario | 282 de 283 (CA-016-06 bloqueado por el hallazgo H-04) |
-| Tablas del modelo usadas por al menos un requisito | 11 de 11 |
+| Criterios de aceptación con escenario | 297 de 298 (CA-016-06 bloqueado por el hallazgo H-04) |
+| Tablas del modelo usadas por al menos un requisito | 12 de 12 |
