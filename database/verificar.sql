@@ -4,7 +4,7 @@
 --    psql -U postgres -d db_MediCitas -f database/verificar.sql
 --  Cada prueba intenta violar una regla. Todo corre dentro de una
 --  transacción que termina en ROLLBACK, así que no modifica los datos.
---  Debe mostrar solo líneas "OK".
+--  Debe mostrar solo líneas "OK" (siete).
 -- =====================================================================
 
 \echo '== Conteo de registros'
@@ -17,7 +17,8 @@ UNION ALL SELECT 'medicos', count(*) FROM medicos
 UNION ALL SELECT 'horarios_atencion', count(*) FROM horarios_atencion
 UNION ALL SELECT 'citas', count(*) FROM citas
 UNION ALL SELECT 'atenciones', count(*) FROM atenciones
-UNION ALL SELECT 'atencion_versiones', count(*) FROM atencion_versiones;
+UNION ALL SELECT 'atencion_versiones', count(*) FROM atencion_versiones
+UNION ALL SELECT 'lista_espera', count(*) FROM lista_espera;
 
 \echo '== Citas por estado'
 SELECT estado, count(*) AS citas, count(archivado_en) AS archivadas
@@ -93,6 +94,16 @@ BEGIN
         RAISE NOTICE 'FALLA  RF-14: una cita se reprogramó dos veces';
     EXCEPTION WHEN unique_violation THEN
         RAISE NOTICE 'OK     RF-14: una reprogramación por cita';
+    END;
+
+    -- RF-27: una sola inscripción vigente por paciente, médico y fecha
+    BEGIN
+        INSERT INTO lista_espera (paciente_id, medico_id, fecha, estado, user_id)
+        SELECT paciente_id, medico_id, fecha, 'activa', user_id
+        FROM lista_espera WHERE estado IN ('activa', 'avisada') LIMIT 1;
+        RAISE NOTICE 'FALLA  RF-27: se aceptó una inscripción duplicada en la lista de espera';
+    EXCEPTION WHEN unique_violation THEN
+        RAISE NOTICE 'OK     RF-27: una inscripción vigente por paciente, médico y fecha';
     END;
 END $$;
 ROLLBACK;
