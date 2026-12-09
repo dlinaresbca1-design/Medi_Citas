@@ -27,6 +27,7 @@ Los tipos, longitudes, nulabilidad y valores por defecto de este documento se ex
 | 9 | [`citas`](#39-citas) | Reserva de una franja por un paciente, con su estado y su vínculo de reprogramación. | RF-11 a RF-19, RF-25, BR-001, BR-002 |
 | 10 | [`atenciones`](#310-atenciones) | Información clínica vigente de una cita atendida. | RF-18, BR-007, BR-011, RNF-07 |
 | 11 | [`atencion_versiones`](#311-atencion_versiones) | Versiones anteriores de la información clínica: cada corrección conserva el registro previo. | RF-18, RNF-07 |
+| 12 | [`lista_espera`](#312-lista_espera) | Lista de espera de un médico y una fecha sin franjas libres (v1.3). Se avisa por correo al liberarse una franja. | RF-27, BR-008 |
 
 ## 3. Tablas
 
@@ -177,6 +178,7 @@ Reserva de una franja por un paciente, con su estado y su vínculo de reprograma
 | `cita_original_id` | BIGINT | — | Sí | — | CHECK, FK → citas.id, UNIQUE | Cita que fue reprogramada y dio origen a esta (RF-14). |
 | `user_id` | BIGINT | — | No | — | FK → users.id | Usuario que registró la cita: el paciente (RF-11) o el Personal administrativo (RF-12). |
 | `archivado_en` | TIMESTAMP(0) | — | Sí | — | — | Fecha de archivado (RF-25). NULL = consultable; se conserva 10 años. |
+| `recordatorio_enviado_en` | TIMESTAMP(0) | — | Sí | — | — | Momento en que se envió el recordatorio del día anterior (RF-26, v1.3). NULL = no enviado; evita correos repetidos. |
 | `created_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de creación del registro (Laravel). |
 | `updated_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de la última modificación (Laravel). |
 
@@ -227,9 +229,30 @@ Versiones anteriores de la información clínica: cada corrección conserva el r
 - `atencion_versiones_version_check`: `CHECK ((version > 0))`
 - `atencion_versiones_atencion_version_unique`: `UNIQUE (atencion_id, version)`
 
+### 3.12 `lista_espera`
+
+Lista de espera de un médico y una fecha sin franjas libres (v1.3). Se avisa por correo al liberarse una franja. *Requisitos:* RF-27, BR-008.
+
+| Campo | Tipo | Longitud | Nulo | Por defecto | Restricciones | Descripción |
+|---|---|---|---|---|---|---|
+| `id` | BIGINT | — | No | IDENTITY | PK | Identificador de la inscripción. |
+| `paciente_id` | BIGINT | — | No | — | FK → pacientes.id, UNIQUE parcial | Paciente que espera la franja. |
+| `medico_id` | BIGINT | — | No | — | FK → medicos.id, UNIQUE parcial | Médico con el que quiere la cita. |
+| `fecha` | DATE | — | No | — | UNIQUE parcial | Fecha para la que espera una franja. |
+| `estado` | VARCHAR | 20 | No | 'activa' | CHECK, UNIQUE parcial | activa (en espera), avisada (se liberó una franja), reservada (ya reservó) o retirada. Vigente = activa o avisada. |
+| `avisado_en` | TIMESTAMP(0) | — | Sí | — | — | Momento en que se le avisó por correo que se liberó una franja. |
+| `user_id` | BIGINT | — | No | — | FK → users.id | Usuario que registró la inscripción (el propio paciente). |
+| `created_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de creación del registro (Laravel). |
+| `updated_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de la última modificación (Laravel). |
+
+**Restricciones de tabla:**
+
+- `lista_espera_estado_check`: `CHECK (((estado)::text = ANY ((ARRAY['activa'::character varying, 'avisada'::character varying, 'reservada'::character varying, 'retirada'::character varying])::text[])))`
+- `lista_espera_vigente_unique`: índice único sobre `(paciente_id, medico_id, fecha) WHERE ((estado)::text = ANY ((ARRAY['activa'::character varying, 'avisada'::character varying])::text[]))`
+
 ## 4. Normalización (3FN)
 
-El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las 11 tablas:
+El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las 12 tablas:
 
 **Primera forma normal (1FN).**
 - Todos los atributos son atómicos: nombres y apellidos van en columnas separadas, y la cita guarda fecha, hora de inicio y hora de fin por separado.
@@ -252,6 +275,7 @@ El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las
 | `citas.especialidad_id` y `citas.centro_medico_id` | Coinciden hoy con los del médico, pero registran la especialidad y el centro **en el momento de la reserva**. Si después el médico cambia de centro, la cita pasada no cambia (HU-013 §10). No dependen de `medico_id` a lo largo del tiempo, sino de la cita, y los reportes RF-21 y RF-22 los usan. |
 | `citas.hora_fin` | Se podría calcular con `hora_inicio` + la duración de franja del horario, pero esa duración puede cambiar. Guardar la hora de fin conserva la franja realmente reservada y la necesita la restricción `EXCLUDE` contra solapes. |
 | Nombres, correo y teléfono en `pacientes` y en `users` | Un paciente puede no tener cuenta (HU-005), así que sus datos personales no pueden vivir solo en `users`. Si tiene cuenta, la aplicación mantiene sincronizados los dos registros. Es una redundancia controlada y documentada. |
+| `lista_espera` guarda `medico_id` y no el centro ni la especialidad | Se obtienen del médico; guardarlos repetiría datos sin necesidad. A diferencia de `citas`, una inscripción no es un dato histórico para reportes. |
 | `atencion_versiones` repite las columnas de `atenciones` | No es redundancia: cada fila es un hecho distinto (el contenido en una versión anterior), exigido por RF-18 y RNF-07. |
 
 ## 5. Índices y restricciones de integridad
@@ -270,8 +294,13 @@ PostgreSQL crea automáticamente un índice para cada PK y cada UNIQUE. Además 
 | `citas_no_archivadas_fecha_index` | `citas` | `btree (fecha) WHERE (archivado_en IS NULL)` | Índice parcial (`WHERE archivado_en IS NULL`): las consultas normales solo leen el último año (RF-25, A-05) y el índice queda pequeño. |
 | `citas_paciente_fecha_confirmada_unique` | `citas` | `btree (paciente_id, fecha) WHERE ((estado)::text = 'confirmada'::text)` | **BR-001 / CON-09:** un paciente no puede tener dos citas confirmadas el mismo día. Es un índice único **parcial** (`WHERE estado = 'confirmada'`), así que las citas canceladas, reprogramadas o atendidas no cuentan. |
 | `citas_paciente_fecha_index` | `citas` | `btree (paciente_id, fecha)` | Mis citas e historial del paciente (RF-15, RF-20). |
+| `citas_recordatorio_pendiente_index` | `citas` | `btree (fecha) WHERE (((estado)::text = 'confirmada'::text) AND (recordatorio_enviado_en IS NULL))` | Índice parcial (`WHERE estado = 'confirmada' AND recordatorio_enviado_en IS NULL`): el envío diario de recordatorios (RF-26) lee solo las citas pendientes de mañana. |
 | `citas_user_id_index` | `citas` | `btree (user_id)` | Distinguir reservas propias y asistidas (RF-12) y FK sin índice propio. |
 | `horarios_atencion_medico_dia_index` | `horarios_atencion` | `btree (medico_id, dia_semana)` | Calcular las franjas de un médico en un día (RF-09, RF-10). |
+| `lista_espera_medico_fecha_estado_index` | `lista_espera` | `btree (medico_id, fecha, estado)` | Buscar a los inscritos activos de un médico y una fecha cuando se libera una franja (RF-27). |
+| `lista_espera_paciente_fecha_index` | `lista_espera` | `btree (paciente_id, fecha)` | Página «Lista de espera» del paciente (RF-27). |
+| `lista_espera_user_id_index` | `lista_espera` | `btree (user_id)` | FK sin índice propio. |
+| `lista_espera_vigente_unique` | `lista_espera` | `btree (paciente_id, medico_id, fecha) WHERE ((estado)::text = ANY ((ARRAY['activa'::character varying, 'avisada'::character varying])::text[]))` | **RF-27:** una sola inscripción vigente (activa o avisada) por paciente, médico y fecha. Índice único **parcial**: una inscripción reservada o retirada no impide volver a anotarse. |
 | `medicos_centro_especialidad_index` | `medicos` | `btree (centro_medico_id, especialidad_id)` | Consultar disponibilidad por centro y especialidad (RF-10). |
 | `medicos_especialidad_id_index` | `medicos` | `btree (especialidad_id)` | Médicos de una especialidad (RF-10) y FK sin índice propio. |
 | `pacientes_apellidos_nombres_index` | `pacientes` | `btree (apellidos, nombres)` | Búsqueda de pacientes por nombre en el registro asistido (RF-05). |
@@ -294,3 +323,5 @@ PostgreSQL crea automáticamente un índice para cada PK y cada UNIQUE. Además 
 | BR-011, BR-013 Información clínica visible solo para el médico que atendió | Controladores de agenda e historial; los reportes no leen `atenciones` |
 | Que `medicos.user_id` tenga rol Médico | Validación del formulario (depende de otra tabla) |
 | RF-25 Archivado diario | Comando `citas:archivar` del programador de Laravel |
+| RF-26 Recordatorio del día anterior | Comando `citas:recordar`, programado a las 18:00 |
+| RF-27 Anotarse solo sin franjas libres y avisar al liberarse una franja | `ListaEsperaService` (al cancelar o reprogramar) |

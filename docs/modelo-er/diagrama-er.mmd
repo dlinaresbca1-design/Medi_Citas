@@ -1,5 +1,5 @@
 %% MediCita — Modelo entidad-relación (fuente del diagrama)
-%% Generado a partir de database/schema.sql (PostgreSQL 16+). 11 tablas.
+%% Generado a partir de database/schema.sql (PostgreSQL 16+). 12 tablas (v1.3: lista_espera).
 %% Renderizar: npx -p @mermaid-js/mermaid-cli mmdc -i diagrama-er.mmd -o diagrama-er.png -w 2400 -b white
 %% PK = clave primaria · FK = clave foránea · UK = única
 
@@ -22,6 +22,9 @@ erDiagram
     atenciones ||--o{ atencion_versiones : "versiones previas"
     users ||--o{ atencion_versiones : "registra"
     users |o..o| password_reset_tokens : "por email (sin FK)"
+    pacientes ||--o{ lista_espera : "se anota (RF-27)"
+    medicos ||--o{ lista_espera : "lista de espera de"
+    users ||--o{ lista_espera : "registra"
 
     roles {
         bigint id PK
@@ -121,6 +124,7 @@ erDiagram
         bigint cita_original_id FK,UK "reprogramación"
         bigint user_id FK "quién registró"
         timestamp archivado_en "NULL = consultable"
+        timestamp recordatorio_enviado_en "RF-26: NULL = no enviado"
         timestamp created_at
         timestamp updated_at
     }
@@ -149,4 +153,16 @@ erDiagram
         boolean requiere_proxima_visita
         bigint user_id FK
         timestamp created_at
+    }
+
+    lista_espera {
+        bigint id PK
+        bigint paciente_id FK "UK parcial (paciente, medico, fecha) si vigente"
+        bigint medico_id FK
+        date fecha
+        varchar(20) estado "activa, avisada, reservada, retirada"
+        timestamp avisado_en
+        bigint user_id FK "quién la registró"
+        timestamp created_at
+        timestamp updated_at
     }

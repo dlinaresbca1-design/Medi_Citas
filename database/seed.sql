@@ -19,6 +19,8 @@
 --    asistidas y 2 citas archivadas (más de 1 año).
 --  * 8 atenciones médicas (una por cita atendida) y 2 versiones previas
 --    (correcciones, RF-18).
+--  * v1.3: 7 recordatorios ya enviados (RF-26) y 4 inscripciones en la
+--    lista de espera, una por estado (RF-27).
 --
 --  Fechas relativas
 --  ---------------------------------------------------------------------
@@ -218,7 +220,27 @@ INSERT INTO atencion_versiones (id, atencion_id, version, diagnostico, receta, i
 
 
 -- ---------------------------------------------------------------------
--- 9. Ajustar las secuencias de identidad después de los id explícitos
+-- 9. Mejoras v1.3
+--    RF-26: las citas pasadas cuyo paciente tiene correo ya recibieron el
+--    recordatorio a las 18:00 del día anterior.
+--    RF-27: lista de espera, una inscripción por estado.
+-- ---------------------------------------------------------------------
+UPDATE citas SET recordatorio_enviado_en = (fecha - 1) + TIME '18:00'
+WHERE id IN (3, 4, 6, 7, 8, 11, 12);
+
+INSERT INTO lista_espera (id, paciente_id, medico_id, fecha, estado, avisado_en, user_id, created_at, updated_at) VALUES
+ -- Lucía espera una franja con Ana Rojas (Cardiología) el miércoles de la próxima semana
+ (1, 2, 2, pg_temp.dia(1, 3), 'activa',    NULL,                       12, now() - INTERVAL '2 days', now() - INTERVAL '2 days'),
+ -- Diego fue avisado cuando se canceló la cita 19 de Jorge Quispe (jueves próximo)
+ (2, 5, 3, pg_temp.dia(1, 4), 'avisada',   now() - INTERVAL '1 day',   15, now() - INTERVAL '4 days', now() - INTERVAL '1 day'),
+ -- Juan consiguió la cita 21 con Ana Rojas: su inscripción quedó cerrada
+ (3, 1, 2, pg_temp.dia(2, 5), 'reservada', now() - INTERVAL '2 days',  11, now() - INTERVAL '6 days', now() - INTERVAL '1 day'),
+ -- Marco se retiró de la lista de Luis Paz
+ (4, 3, 1, pg_temp.dia(1, 1), 'retirada',  NULL,                       13, now() - INTERVAL '5 days', now() - INTERVAL '3 days');
+
+
+-- ---------------------------------------------------------------------
+-- 10. Ajustar las secuencias de identidad después de los id explícitos
 -- ---------------------------------------------------------------------
 DO $$
 BEGIN
@@ -232,6 +254,7 @@ BEGIN
     PERFORM setval(pg_get_serial_sequence('citas', 'id'),              (SELECT max(id) FROM citas));
     PERFORM setval(pg_get_serial_sequence('atenciones', 'id'),         (SELECT max(id) FROM atenciones));
     PERFORM setval(pg_get_serial_sequence('atencion_versiones', 'id'), (SELECT max(id) FROM atencion_versiones));
+    PERFORM setval(pg_get_serial_sequence('lista_espera', 'id'), (SELECT max(id) FROM lista_espera));
 END $$;
 
 COMMIT;
