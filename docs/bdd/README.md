@@ -6,15 +6,15 @@ Especificación de comportamiento de MediCita en Gherkin (español), ejecutable 
 
 ## Fuentes
 
-- `docs/PRD.md`: 25 RF, 13 BR, 14 RNF.
-- `docs/historias-usuario.md`: HU-001 a HU-025, 283 criterios de aceptación.
+- `docs/PRD.md`: 28 RF (RF-26 a RF-28 son las mejoras v1.3), 13 BR, 14 RNF.
+- `docs/historias-usuario.md`: HU-001 a HU-028, 298 criterios de aceptación.
 - `docs/modelo-er/` y `database/schema.sql`: nombres de tablas, estados y restricciones.
 
 ## Ubicación de los archivos
 
 ```text
 features/                          escenarios (.feature), en la raíz del repositorio
-├── *.feature                      20 archivos, 153 escenarios (55 esquemas, 216 filas de Ejemplos)
+├── *.feature                      21 archivos, 167 escenarios (57 esquemas, 222 filas de Ejemplos)
 └── step_definitions/              definiciones de pasos (pendientes)
 cucumber.js                        configuración de Cucumber
 package.json                       dependencia @cucumber/cucumber y scripts npm
@@ -37,6 +37,7 @@ docs/bdd/
 | Atención e historial | `agenda_atencion_medica`, `historial_citas`, `archivar_registros` | HU-017 a 020, 025 |
 | Reportes | `reportes` | HU-021 a 023 |
 | Transversal | `conservacion_registros`, `rendimiento` | BR-008, RNF-02 |
+| Mejoras v1.3 | `mejoras` | HU-017 (agenda del día), HU-026, 027, 028 |
 
 ## Convenciones
 
@@ -76,23 +77,24 @@ Para ejecutar solo una parte: `npx cucumber-js --tags "@HU-011"`.
 
 | Comando | Resultado |
 |---|---|
-| `npm run bdd:validar` | 20 archivos, 153 escenarios, 55 esquemas, 216 filas; **0 errores**; 282/283 CA cubiertos (CA-016-06 bloqueado por H-04) |
-| `npm run bdd:dry` | **314 escenarios (314 undefined), 1861 pasos (1861 undefined)**; 0 errores de sintaxis; código 0 |
-| `npm run bdd` | 314 escenarios *undefined*, 1861 pasos *undefined*; código 1 (faltan definiciones de pasos) |
-| `npx cucumber-js --tags "@HU-011"` | 25 escenarios, 213 pasos (*undefined*) |
+| `npm run bdd:validar` | 21 archivos, 167 escenarios, 57 esquemas, 222 filas; **0 errores**; 297/298 CA cubiertos (CA-016-06 bloqueado por H-04) |
+| `npm run bdd:dry` | **332 escenarios (332 undefined), 1959 pasos (1959 undefined)**; 0 errores de sintaxis; código 0 |
+| `npm run bdd` | 332 escenarios *undefined*; código 1 (faltan definiciones de pasos) |
 
-Cucumber cuenta 314 escenarios porque expande cada fila de `Ejemplos`: 98 escenarios simples + 216 filas de los 55 esquemas.
+Cucumber cuenta 332 escenarios porque expande cada fila de `Ejemplos`: 110 escenarios simples + 222 filas de los 57 esquemas.
+
+Los escenarios de `mejoras.feature` tienen además pruebas automatizadas equivalentes en PHPUnit (`05_APP/backend/tests/Feature/Mejoras/`), que pasan.
 
 ## Estado de los artefactos
 
 | Artefacto | Estado |
 |---|---|
-| 20 archivos `.feature`, 153 escenarios | GENERADO |
+| 21 archivos `.feature`, 167 escenarios | GENERADO |
 | Estructura, IDs, marcadores y referencias a CA | VALIDADO (`validar_bdd.py`, 0 errores) |
 | Sintaxis con el parser oficial de Cucumber | VALIDADO (dry-run, 0 errores) |
 | Ejecución con Cucumber | EJECUTADO: todos los pasos *undefined* |
 | Definiciones de pasos | PENDIENTE |
-| Cobertura documental | 25/25 RF · 282/283 CA |
+| Cobertura documental | 28/28 RF · 297/298 CA |
 
 ## Siguiente paso: definiciones de pasos
 

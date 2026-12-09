@@ -58,3 +58,8 @@ No se modificó ninguna fuente.
 - Se agregaron `package.json` (con `@cucumber/cucumber` 13.3.0) y `cucumber.js`.
 - Ejecución: 314 escenarios y 1861 pasos analizados por el parser oficial, 0 errores de sintaxis, todos los pasos *undefined*.
 - `validar_bdd.py` lee las HU desde `docs/historias-usuario.md`: 0 errores.
+
+## 09/12/2026 — Mejoras v1.3
+
+- Nuevo `features/mejoras.feature`: 14 escenarios (2 esquemas, 6 filas) para RF-26 (recordatorio), RF-27 (lista de espera), RF-28 (indicador de inasistencias) y la agenda del día de RF-17 (CA-017-13 y CA-017-14).
+- Totales: 21 archivos, 167 escenarios, 297/298 CA cubiertos; Cucumber analiza 332 escenarios sin errores de sintaxis.
