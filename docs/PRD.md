@@ -1,10 +1,10 @@
 # SRS/PRD — MediCita: Sistema de Gestión de Citas Médicas
 
-**Versión:** v1.2 — **ESTADO: VALIDADO** **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
+**Versión:** v1.3 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
 
 **Leyenda de fuentes:** **\[P\]** proporcionada · **\[I\]** inferida · **\[PR\]** propuesta del agente, aceptada por el estudiante en la revisión · **\[PEND\]** pendiente de definición.
 
-**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial**.
+**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)**.
 
 ---
 
@@ -53,7 +53,7 @@ El levantamiento no declaraba objetivos explícitos; se derivaron de la sección
 
 ### El sistema NO cubre (versión 1)
 
-- Notificaciones y recordatorios de citas (respuesta 4); el correo se usa solo para restablecer contraseña. **\[P\]**
+- Notificaciones por SMS, WhatsApp o dentro de la aplicación (respuesta 4). **\[P\]** Desde la v1.3 el correo se usa para restablecer la contraseña, para el recordatorio de cita del día anterior (RF-26) y para el aviso de la lista de espera (RF-27).
 - Integraciones con sistemas o APIs externos (salvo el servicio de correo) e importación de datos. **\[P\]**
 - Consulta desde el sistema de registros archivados (más de 1 año). **\[I\]**
 - Aplicaciones móviles nativas. **\[I\]**
@@ -348,6 +348,27 @@ Administrador ──┘
 
 **Totales:** 25 requisitos funcionales (RF-01 a RF-25) y 13 reglas de negocio (BR-001 a BR-013).
 
+## 3.8 Mejoras v1.3 (revisión del segundo parcial)
+
+La revisión del segundo parcial sugirió cuatro mejoras opcionales. Se incorporaron como requisitos **Could**: no eran necesarias para aceptar la v1, pero se implementaron porque atacan problemas del levantamiento (P-03 y P-05) con poco costo. **\[PR\]**
+
+**RF-26 — Recordatorio de cita.** Actor: sistema · Prioridad: Could · Verif.: P · Traz.: F-09 → O-04 → P-03
+
+- **Proceso:** cada día a las 18:00 se envía un correo a cada paciente con una cita Confirmada para el día siguiente, con la fecha, la hora, el médico, la especialidad y el centro, y la indicación de que puede cancelar o reprogramar hasta 2 horas antes. Cada cita recibe un solo recordatorio. Los pacientes sin correo se omiten. No incluye información clínica. **BR:** BR-003, BR-011.
+- **Aceptación:** DADO una cita Confirmada para mañana de un paciente con correo, CUANDO se ejecuta el envío diario, ENTONCES el paciente recibe un recordatorio y, si el envío se repite, no recibe otro.
+
+**RF-27 — Lista de espera.** Actor: Paciente; sistema · Prioridad: Could · Verif.: P · Traz.: F-08, F-09 → O-03 → P-03
+
+- **Proceso:** si un médico no tiene franjas libres en una fecha futura en la que atiende, el paciente puede anotarse en la lista de espera de ese médico y esa fecha. Cuando una cita Confirmada de ese médico y esa fecha se cancela o se reprograma, se avisa por correo a todos los inscritos, en orden de inscripción. La franja **no se reserva automáticamente**: es de quien la reserve primero, con las reglas de siempre. Al reservar con ese médico ese día, la inscripción se cierra. El paciente puede retirarse de la lista. **BR:** BR-001, BR-002, BR-008, BR-010.
+- **Aceptación:** DADO un paciente en la lista de espera de un médico y una fecha, CUANDO otra cita de ese médico y esa fecha se cancela, ENTONCES el paciente recibe un aviso por correo y puede reservar la franja liberada.
+
+**RF-28 — Indicador de inasistencias.** Actor: Administrador, Contabilidad · Prioridad: Could · Verif.: P · Traz.: F-13 → O-05 → P-05
+
+- **Proceso:** para un rango de fechas y, opcionalmente, un centro, muestra entre las citas cerradas (Atendidas + No asistió) cuántas fueron inasistencias y su porcentaje, por especialidad y por médico, ordenado de mayor a menor tasa. Las citas Confirmadas, Canceladas o Reprogramadas no cuentan. Sin información clínica. **BR:** BR-012, BR-013.
+- **Aceptación:** DADO 3 citas atendidas y 1 no asistida de un médico en el rango, CUANDO se genera el indicador, ENTONCES la tasa de ese médico es 25 %.
+
+**Mejora de RF-17 — Agenda del día.** La agenda del médico muestra además un resumen del día (por atender, atendidas, no asistió, canceladas o reprogramadas), destaca al siguiente paciente por atender y, si el día mostrado es hoy, se actualiza sola cada minuto. Los botones «Atendido» (abre el registro de la atención, RF-18) y «No asistió» (RF-19) siguen en cada cita que ya comenzó. Prioridad: Could.
+
 ## 3.7 Priorización MoSCoW
 
 La prioridad Alta del SRS original pasa a **Must** y la Media a **Should**. Los requisitos no funcionales no tenían prioridad: se asignó **Must** a los que protegen datos o sostienen las reglas críticas (seguridad, unicidad de citas, respaldo, idioma y navegadores) y **Should** a los de calidad que no bloquean la entrega. **\[PR\]**
@@ -356,10 +377,10 @@ La prioridad Alta del SRS original pasa a **Must** y la Media a **Should**. Los 
 | --- | --- | --- |
 | **Must** (17 RF, 10 RNF) | RF-01 Iniciar y cerrar sesión<br>RF-02 Restringir acceso por rol<br>RF-03 Gestionar usuarios<br>RF-04 Autorregistro y actualización de datos del paciente<br>RF-05 Registrar y editar pacientes (asistido)<br>RF-06 Gestionar centros médicos<br>RF-07 Gestionar especialidades<br>RF-08 Gestionar médicos<br>RF-09 Gestionar horarios de atención<br>RF-10 Consultar disponibilidad<br>RF-11 Reservar cita<br>RF-12 Reservar cita asistida<br>RF-13 Cancelar cita<br>RF-14 Reprogramar cita<br>RF-15 Consultar mis citas<br>RF-17 Consultar agenda del médico<br>RF-18 Registrar atención médica | RNF-01 Reserva en máximo 5 minutos<br>RNF-03 Contraseñas con hash<br>RNF-04 HTTPS<br>RNF-05 Captcha en el login del paciente<br>RNF-06 Enlace de restablecimiento de un solo uso<br>RNF-08 Sin citas duplicadas bajo concurrencia<br>RNF-09 Respaldo diario<br>RNF-10 Interfaz en español (Bolivia)<br>RNF-11 Chrome y Edge<br>RNF-14 Captcha accesible |
 | **Should** (8 RF, 4 RNF) | RF-16 Buscar y consultar citas<br>RF-19 Marcar inasistencia<br>RF-20 Consultar historial de citas<br>RF-21 Reporte de citas<br>RF-22 Reporte de pacientes atendidos<br>RF-23 Exportar reportes<br>RF-24 Restablecer contraseña por correo<br>RF-25 Archivar registros vencidos | RNF-02 Respuesta en máximo 3 segundos<br>RNF-07 Registro de cambios en información clínica<br>RNF-12 Diseño adaptable<br>RNF-13 Disponibilidad 99 % mensual |
-| **Could** | CO-01 Indicador de inasistencias por especialidad y médico en los reportes<br>CO-02 Vista de agenda del día con acciones rápidas (Atendida / No asistió) | — |
-| **Won't (v1)** | Notificaciones y recordatorios de citas<br>Lista de espera con aviso al liberarse una franja<br>Integraciones con sistemas externos (salvo el correo)<br>Consulta del archivo (registros de más de 1 año)<br>Aplicaciones móviles nativas<br>Entrega de la historia clínica al paciente<br>Facturación y pagos | — |
+| **Could** (3 RF, implementados en v1.3) | RF-26 Recordatorio de cita<br>RF-27 Lista de espera<br>RF-28 Indicador de inasistencias<br>Mejora de RF-17: agenda del día | — |
+| **Won't (v1)** | Notificaciones por SMS, WhatsApp o dentro de la aplicación<br>Reserva automática de la franja liberada para la lista de espera<br>Integraciones con sistemas externos (salvo el correo)<br>Consulta del archivo (registros de más de 1 año)<br>Aplicaciones móviles nativas<br>Entrega de la historia clínica al paciente<br>Facturación y pagos | — |
 
-**Criterio de entrega:** la v1 se acepta cuando todos los requisitos **Must** superan sus pruebas (sección 7.2). Los **Should** se incluyen si el plazo lo permite; los **Could** quedan como mejoras opcionales y los **Won't** se registran para una versión futura.
+**Criterio de entrega:** la v1 se acepta cuando todos los requisitos **Must** superan sus pruebas (sección 7.2). Los **Should** se incluyen si el plazo lo permite; los **Could** son mejoras opcionales (las de la sección 3.8 ya están implementadas) y los **Won't** se registran para una versión futura.
 
 ---
 

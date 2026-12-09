@@ -1,6 +1,6 @@
 # Historias de usuario — MediCita
 
-Este documento reúne las 25 historias de usuario del sistema (HU-001 a HU-025), agrupadas por módulo. Se derivan del [PRD](PRD.md) y cada una indica su requisito de origen (RF-xx / RNF-xx), su prioridad MoSCoW, sus reglas de negocio, sus criterios de aceptación y su escenario Gherkin.
+Este documento reúne las 28 historias de usuario del sistema: HU-001 a HU-025 de la versión 1 y HU-026 a HU-028, las mejoras de la v1.3 (PRD, sección 3.8), agrupadas por módulo. Se derivan del [PRD](PRD.md) y cada una indica su requisito de origen (RF-xx / RNF-xx), su prioridad MoSCoW, sus reglas de negocio, sus criterios de aceptación y su escenario Gherkin.
 
 ## Evaluación INVEST
 
@@ -11,7 +11,7 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 - **V — Valiosa:** el «para» de cada historia nombra el beneficio para el actor o para el centro médico.
 - **E — Estimable:** todas tienen estimación en Story Points con su justificación.
 - **S — Pequeña:** cabe en una iteración (≤ 5 SP). HU-011 (8 SP) es la más grande; si hiciera falta, se puede dividir en «reservar» y «garantizar unicidad bajo concurrencia».
-- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (282 de 283; CA-016-06 está bloqueado por un hallazgo abierto).
+- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (297 de 298; CA-016-06 está bloqueado por un hallazgo abierto).
 
 | HU | Título | Requisito | MoSCoW | I | N | V | E | S | T |
 |---|---|---|---|---|---|---|---|---|---|
@@ -40,6 +40,9 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 | HU-021 | Reporte de citas | RF-21 | Should | ⚠️ datos de HU-011 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 14 CA |
 | HU-022 | Reporte de pacientes atendidos | RF-22 | Should | ⚠️ datos de HU-018 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 13 CA |
 | HU-023 | Exportar reportes | RF-23 | Should | ⚠️ datos de HU-021, HU-022 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 12 CA |
+| HU-026 | Recordatorio de cita | RF-26 | Could | ⚠️ datos de HU-011 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 4 CA |
+| HU-027 | Lista de espera | RF-27 | Could | ⚠️ datos de HU-010, HU-013 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 6 CA |
+| HU-028 | Indicador de inasistencias | RF-28 | Could | ⚠️ datos de HU-018, HU-019 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 3 CA |
 
 ## Índice por módulo
 
@@ -86,6 +89,12 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 - [HU-021 — Reporte de citas](#hu-021--reporte-de-citas)
 - [HU-022 — Reporte de pacientes atendidos](#hu-022--reporte-de-pacientes-atendidos)
 - [HU-023 — Exportar reportes](#hu-023--exportar-reportes)
+
+**Módulo Mejoras v1.3**
+
+- [HU-026 — Recordatorio de cita](#hu-026--recordatorio-de-cita)
+- [HU-027 — Lista de espera](#hu-027--lista-de-espera)
+- [HU-028 — Indicador de inasistencias](#hu-028--indicador-de-inasistencias)
 
 ---
 
@@ -5060,6 +5069,16 @@ Las citas con más de 1 año salen de las consultas normales y no se muestran.
 **Cuando** el médico consulta su agenda
 **Entonces** el sistema responde en un máximo de 3 segundos (RNF-02).
 
+#### CA-13 — Resumen del día y siguiente paciente (mejora v1.3)
+**Dado que** el médico tiene citas en distintos estados en el día que consulta
+**Cuando** abre su agenda
+**Entonces** ve cuántas citas están por atender, atendidas, no asistidas y canceladas o reprogramadas, y la siguiente cita por atender aparece destacada.
+
+#### CA-14 — Acciones desde la agenda actualizan el resumen (mejora v1.3)
+**Dado que** una cita propia Confirmada ya comenzó
+**Cuando** el médico la marca como No asistió (o registra la atención) desde la agenda
+**Entonces** el resumen y el siguiente paciente se actualizan, y si el día mostrado es hoy la agenda se vuelve a cargar sola cada minuto.
+
 ---
 
 ### 8. Caso exitoso
@@ -7224,3 +7243,325 @@ Feature: Exportar reportes
 | Diseño del PDF (orientación, encabezado, paginación) y estructura del Excel (hojas, cabeceras) | Pendiente de definición (etapa de diseño, SRS 5.1) |
 | Si el Excel debe conservar los números como valores calculables o solo como texto | Pendiente de definición |
 | Control sobre el archivo una vez descargado: queda fuera del sistema (el SRS no lo regula) | Pendiente de definición; relevante por el riesgo R-01 y la validación legal (SRS 6.1) |
+
+---
+
+## HU-026 — Recordatorio de cita
+
+> **Como** paciente,
+> **quiero** recibir un correo el día anterior a mi cita confirmada,
+> **para** no olvidarla y, si no puedo asistir, cancelarla a tiempo y liberar la franja para otro paciente.
+
+**Leyenda de fuentes:** **[P]** dato proporcionado · **[PR]** propuesta aceptada · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
+
+---
+
+### 1. Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-026 |
+| Título | Recordatorio de cita |
+| Módulo | Mejoras v1.3 |
+| Actor principal | Sistema (beneficiario: Paciente) |
+| Prioridad (MoSCoW) | Could **[PR]** (RF-26) |
+| Estimación | 3 Story Points — *Justificación:* un proceso programado, un correo y una marca para no repetir el envío; reutiliza el servicio de correo de HU-024. **[I]** |
+| Dependencias | Ver sección 6 |
+| Estado | Implementada (v1.3) |
+
+**Trazabilidad:** RF-26 · F-09 → O-04 → P-03 · BR-003, BR-011 · Sugerencia de la revisión del segundo parcial.
+
+---
+
+### 3. Precondiciones
+
+- El paciente tiene una cita en estado Confirmada para el día siguiente (HU-011, HU-012).
+- El servicio de correo está configurado (el mismo de HU-024).
+
+---
+
+### 4. Reglas de negocio
+
+#### RN-01 — Solo citas Confirmadas de mañana
+Se recuerdan únicamente las citas Confirmadas, no archivadas, cuya fecha es el día siguiente.
+
+#### RN-02 — Un solo recordatorio por cita
+Cada cita recibe como máximo un recordatorio (`citas.recordatorio_enviado_en`); repetir el envío no duplica correos.
+
+#### RN-03 — Destinatario
+Se usa el correo de la ficha del paciente o, si no tiene, el de su cuenta. Un paciente sin correo se omite.
+
+#### RN-04 — Sin información clínica (BR-011)
+El correo solo contiene datos de la reserva: fecha, hora, médico, especialidad y centro.
+
+#### RN-05 — Hora de envío
+El envío diario es a las 18:00 (America/La_Paz), para que el paciente aún pueda cancelar con más de 2 horas de anticipación (BR-003). **[PR]**
+
+---
+
+### 5. Descripción funcional
+
+1. **Qué hace:** cada día a las 18:00 el comando `citas:recordar` envía un correo a los pacientes con cita Confirmada al día siguiente.
+2. **Datos que introduce:** ninguno; es un proceso automático.
+3. **Resultado exitoso:** el paciente recibe el recordatorio y la cita queda marcada como recordada.
+4. **Resultado ante error:** si el correo falla, la cita no se marca y el envío se reintenta en la próxima ejecución; el fallo se registra en el log.
+
+---
+
+### 6. Dependencias
+
+| Dependencia | Motivo |
+|---|---|
+| HU-011 y HU-012 | Generan las citas Confirmadas. |
+| HU-013 y HU-014 (relacionadas) | El correo invita a cancelar o reprogramar si el paciente no puede asistir. |
+| HU-024 | Usa el mismo servicio de correo. |
+
+---
+
+### 7. Criterios de aceptación
+
+#### CA-01 — Recordatorio de la cita de mañana
+**Dado que** un paciente con correo tiene una cita Confirmada para mañana
+**Cuando** se ejecuta el envío diario
+**Entonces** el paciente recibe un correo con la fecha, la hora, el médico y el centro de su cita.
+
+#### CA-02 — Solo citas Confirmadas de mañana
+**Dado que** existen citas canceladas para mañana y citas confirmadas para otros días
+**Cuando** se ejecuta el envío diario
+**Entonces** esas citas no reciben recordatorio.
+
+#### CA-03 — Sin correos repetidos
+**Dado que** una cita ya recibió su recordatorio
+**Cuando** el envío se ejecuta otra vez
+**Entonces** no se envía un segundo correo.
+
+#### CA-04 — Paciente sin correo
+**Dado que** el paciente de una cita de mañana no tiene correo registrado
+**Cuando** se ejecuta el envío diario
+**Entonces** la cita se omite y el resumen del proceso la cuenta como «sin correo».
+
+---
+
+### 11. Gherkin / BDD
+
+Escenarios `BDD-MEJ-026-01` a `BDD-MEJ-026-03` en `features/mejoras.feature`.
+
+### 12. Información pendiente de definición
+
+- Si se envía también un recordatorio el mismo día de la cita. **[PEND]**
+- Si el paciente puede desactivar los recordatorios. **[PEND]**
+
+---
+
+## HU-027 — Lista de espera
+
+> **Como** paciente,
+> **quiero** anotarme en una lista de espera cuando el médico que necesito no tiene franjas libres en una fecha,
+> **para** que me avisen si alguien cancela y poder reservar esa franja.
+
+**Leyenda de fuentes:** **[P]** dato proporcionado · **[PR]** propuesta aceptada · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
+
+---
+
+### 1. Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-027 |
+| Título | Lista de espera |
+| Módulo | Mejoras v1.3 |
+| Actor principal | Paciente |
+| Prioridad (MoSCoW) | Could **[PR]** (RF-27) |
+| Estimación | 5 Story Points — *Justificación:* una tabla nueva, validaciones de inscripción, aviso al cancelar o reprogramar y una pantalla propia. **[I]** |
+| Dependencias | Ver sección 6 |
+| Estado | Implementada (v1.3) |
+
+**Trazabilidad:** RF-27 · F-08, F-09 → O-03 → P-03 · BR-001, BR-002, BR-008, BR-010 · Sugerencia de la revisión del segundo parcial.
+
+---
+
+### 3. Precondiciones
+
+- El paciente tiene sesión iniciada con rol Paciente (HU-001).
+- El médico está activo y atiende ese día de la semana, pero no le quedan franjas libres en la fecha elegida (HU-010).
+
+---
+
+### 4. Reglas de negocio
+
+#### RN-01 — Solo sin franjas libres
+Solo se puede anotar en una fecha futura en la que el médico atiende y no tiene franjas libres; si hay franjas, se reserva directamente.
+
+#### RN-02 — Una inscripción vigente
+Un paciente tiene como máximo una inscripción vigente (en espera o avisada) por médico y fecha. Tampoco puede anotarse si ya tiene una cita Confirmada ese día (BR-001).
+
+#### RN-03 — Aviso al liberarse una franja
+Cuando una cita Confirmada de ese médico y esa fecha se cancela o se reprograma, se avisa por correo a todos los inscritos en espera, en orden de inscripción, y su inscripción pasa a «avisada».
+
+#### RN-04 — Sin reserva automática
+El aviso no reserva la franja: es de quien la reserve primero, con las reglas BR-001 y BR-002.
+
+#### RN-05 — Cierre y retiro sin eliminar (BR-008)
+Al reservar con ese médico ese día, la inscripción pasa a «reservada». El paciente puede retirarse (estado «retirada»). Las inscripciones no se eliminan.
+
+#### RN-06 — Solo las propias (BR-010)
+El paciente ve y retira solo sus propias inscripciones.
+
+---
+
+### 5. Descripción funcional
+
+1. **Qué hace:** en «Reservar cita», si el médico no tiene franjas en la fecha elegida, ofrece «Anotarme en la lista de espera». La página «Lista de espera» muestra las inscripciones del paciente con su estado.
+2. **Datos que introduce:** el médico y la fecha (ya elegidos en la búsqueda de franjas).
+3. **Resultado exitoso:** la inscripción queda «en espera»; si se libera una franja, el paciente recibe un correo y la inscripción aparece como «avisada» con el botón «Reservar ahora».
+4. **Resultado ante error:** se informa el motivo (hay franjas libres, el médico no atiende ese día, ya está anotado, ya tiene cita ese día) y no se crea la inscripción.
+
+---
+
+### 6. Dependencias
+
+| Dependencia | Motivo |
+|---|---|
+| HU-010 | Determina si quedan franjas libres. |
+| HU-011 | El paciente reserva la franja liberada. |
+| HU-013 y HU-014 | Cancelar o reprogramar libera la franja y dispara el aviso. |
+
+---
+
+### 7. Criterios de aceptación
+
+#### CA-01 — Anotarse sin franjas libres
+**Dado que** el médico no tiene franjas libres en una fecha futura en la que atiende
+**Cuando** el paciente se anota en la lista de espera
+**Entonces** la inscripción queda en espera y aparece en su página «Lista de espera».
+
+#### CA-02 — Inscripciones no permitidas
+**Dado que** el médico tiene franjas libres, no atiende ese día, la fecha ya pasó o el paciente ya está anotado
+**Cuando** el paciente intenta anotarse
+**Entonces** el sistema lo rechaza con el motivo y no crea la inscripción.
+
+#### CA-03 — Aviso al cancelar
+**Dado que** dos pacientes están en la lista de espera de un médico y una fecha
+**Cuando** se cancela una cita Confirmada de ese médico y esa fecha
+**Entonces** ambos reciben un correo y sus inscripciones pasan a «avisada».
+
+#### CA-04 — Sin reserva automática
+**Dado que** un paciente fue avisado de una franja libre
+**Cuando** reserva esa franja
+**Entonces** la cita se crea con las reglas de siempre y su inscripción pasa a «reservada».
+
+#### CA-05 — Aviso al reprogramar
+**Dado que** un paciente está en la lista de espera de un médico y una fecha
+**Cuando** una cita de ese médico y esa fecha se reprograma a otro día
+**Entonces** el paciente recibe el aviso de la franja liberada.
+
+#### CA-06 — Retirarse de la lista
+**Dado que** un paciente tiene una inscripción vigente
+**Cuando** se retira de la lista
+**Entonces** la inscripción pasa a «retirada», ya no recibe avisos, y ningún otro paciente puede retirarla por él.
+
+---
+
+### 11. Gherkin / BDD
+
+Escenarios `BDD-MEJ-027-01` a `BDD-MEJ-027-06` en `features/mejoras.feature`.
+
+### 12. Información pendiente de definición
+
+- Si el Personal administrativo puede anotar a un paciente en la lista de espera. **[PEND]**
+- Si se avisa a todos los inscritos o solo al primero, con un plazo para reservar. Se eligió avisar a todos. **[PR]**
+
+---
+
+## HU-028 — Indicador de inasistencias
+
+> **Como** Administrador o usuario de Contabilidad,
+> **quiero** ver qué porcentaje de las citas terminaron en inasistencia, por especialidad y por médico,
+> **para** que el centro tome decisiones (por ejemplo, reforzar recordatorios donde más se falta).
+
+**Leyenda de fuentes:** **[P]** dato proporcionado · **[PR]** propuesta aceptada · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
+
+---
+
+### 1. Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-028 |
+| Título | Indicador de inasistencias |
+| Módulo | Mejoras v1.3 (Reportes) |
+| Actor principal | Administrador, Contabilidad |
+| Prioridad (MoSCoW) | Could **[PR]** (RF-28) |
+| Estimación | 3 Story Points — *Justificación:* una consulta agregada sobre datos existentes y una pantalla con dos tablas. **[I]** |
+| Dependencias | Ver sección 6 |
+| Estado | Implementada (v1.3) |
+
+**Trazabilidad:** RF-28 · F-13 → O-05 → P-05 · BR-012, BR-013 · Sugerencia de la revisión del segundo parcial.
+
+---
+
+### 3. Precondiciones
+
+- El usuario tiene sesión iniciada con rol Administrador o Contabilidad (BR-012).
+
+---
+
+### 4. Reglas de negocio
+
+#### RN-01 — Solo citas cerradas
+La tasa se calcula sobre las citas Atendidas y No asistió del rango. Las Confirmadas, Canceladas y Reprogramadas no cuentan, porque no se sabe si el paciente faltó.
+
+#### RN-02 — Fórmula
+Tasa = citas No asistió ÷ citas cerradas × 100, con un decimal. Sin citas cerradas, la tasa no se calcula.
+
+#### RN-03 — Orden
+Las especialidades y los médicos se muestran de mayor a menor tasa.
+
+#### RN-04 — Sin información clínica (BR-013)
+El indicador solo usa estados y cantidades.
+
+---
+
+### 5. Descripción funcional
+
+1. **Qué hace:** para un rango de fechas y, opcionalmente, un centro, muestra la tasa total y dos tablas: por especialidad y por médico (atendidas, no asistió y tasa, con una barra).
+2. **Datos que introduce:** fecha inicial, fecha final y centro (opcional).
+3. **Resultado ante error:** se indica si falta una fecha o si el rango no es válido.
+
+---
+
+### 6. Dependencias
+
+| Dependencia | Motivo |
+|---|---|
+| HU-018 y HU-019 | Generan los estados Atendida y No asistió. |
+| HU-021 (relacionada) | Usa los mismos filtros de rango y centro. |
+
+---
+
+### 7. Criterios de aceptación
+
+#### CA-01 — Tasa por especialidad y por médico
+**Dado que** en el rango un médico de Pediatría tiene 3 citas atendidas y 1 no asistida, y uno de Cardiología 1 y 1
+**Cuando** se genera el indicador
+**Entonces** Cardiología muestra 50 %, Pediatría 25 % y el total 33,3 %, ordenados de mayor a menor.
+
+#### CA-02 — Filtro por centro
+**Dado que** hay citas cerradas en dos centros
+**Cuando** se filtra por un centro
+**Entonces** solo se cuentan las citas de ese centro.
+
+#### CA-03 — Acceso restringido
+**Dado que** el usuario es Paciente, Personal administrativo o Médico
+**Cuando** intenta ver el indicador
+**Entonces** el sistema deniega el acceso (BR-012).
+
+---
+
+### 11. Gherkin / BDD
+
+Escenarios `BDD-MEJ-028-01` a `BDD-MEJ-028-03` en `features/mejoras.feature`.
+
+### 12. Información pendiente de definición
+
+- Si el indicador debe exportarse a PDF o Excel como los reportes de HU-023. **[PEND]**
