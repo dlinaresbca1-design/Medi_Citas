@@ -1,29 +1,46 @@
 # MediCita — Sistema de Gestión de Citas Médicas
 
-Aplicación web para gestionar las citas médicas entre pacientes, médicos y personal administrativo de dos centros médicos.
+Aplicación web para gestionar las citas médicas entre pacientes, médicos y personal administrativo de dos centros médicos (Centro Sur y Centro Norte). Permite reservar, cancelar y reprogramar citas sin conflictos de horario, consultar la agenda de cada médico, registrar la atención clínica y obtener reportes.
 
-Proyecto académico — UBI, Taller 3, Etapa 1 (Semestre 2-2026).
+| | |
+|---|---|
+| **Integrante** | Dennis Linares (`dlinaresbca1`) |
+| **Asignatura** | Taller 3 — UBI La Paz, semestre 2-2026 |
+| **Base de datos** | PostgreSQL 16 o superior (probado en 16.15) |
+| **Aplicación** | Laravel 13 (PHP 8.3) + Vue 3 / Quasar 2 |
 
----
+## Entregables
+
+| Entregable | Archivo |
+|---|---|
+| PRD (SRS) con prioridad MoSCoW | [`docs/PRD.md`](docs/PRD.md) |
+| Historias de usuario y tabla INVEST | [`docs/historias-usuario.md`](docs/historias-usuario.md) |
+| Modelo ER: diagrama, fuente y diccionario de datos | [`docs/modelo-er/`](docs/modelo-er/) — [`diagrama-er.png`](docs/modelo-er/diagrama-er.png), [`diagrama-er.mmd`](docs/modelo-er/diagrama-er.mmd), [`diccionario-datos.md`](docs/modelo-er/diccionario-datos.md) |
+| Base de datos | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql), [`database/verificar.sql`](database/verificar.sql) |
+| Escenarios BDD | [`features/*.feature`](features/) (20 archivos, 153 escenarios) |
+| Matriz de trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
+| Bitácora de uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
+| Aplicación (código fuente) | [`05_APP/`](05_APP/) |
 
 ## Índice
 
-1. [Función del sistema](#1-función-del-sistema)
+1. [Descripción del sistema](#1-descripción-del-sistema)
 2. [Objetivo](#2-objetivo)
 3. [Roles de usuario](#3-roles-de-usuario)
 4. [Módulos](#4-módulos)
-5. [Arquitectura](#5-arquitectura)
-6. [Tecnologías](#6-tecnologías)
-7. [Estructura del repositorio](#7-estructura-del-repositorio)
-8. [Instalación](#8-instalación)
-9. [Configuración](#9-configuración)
-10. [Pruebas](#10-pruebas)
-11. [Estado del sistema](#11-estado-del-sistema)
-12. [Documentación del proyecto](#12-documentación-del-proyecto)
+5. [Estructura del repositorio](#5-estructura-del-repositorio)
+6. [Base de datos: cómo ejecutar los scripts](#6-base-de-datos-cómo-ejecutar-los-scripts)
+7. [Escenarios BDD: cómo ejecutarlos](#7-escenarios-bdd-cómo-ejecutarlos)
+8. [Arquitectura de la aplicación](#8-arquitectura-de-la-aplicación)
+9. [Tecnologías](#9-tecnologías)
+10. [Instalación de la aplicación](#10-instalación-de-la-aplicación)
+11. [Configuración](#11-configuración)
+12. [Pruebas de la aplicación](#12-pruebas-de-la-aplicación)
+13. [Estado del sistema](#13-estado-del-sistema)
 
 ---
 
-## 1. Función del sistema
+## 1. Descripción del sistema
 
 Hoy las citas se piden por llamada, WhatsApp, en persona o en registros manuales. Por eso hay información perdida o duplicada, choques de horario y sobrecarga del personal. MediCita centraliza todo ese proceso en una sola aplicación web:
 
@@ -87,7 +104,100 @@ El backend verifica el rol en cada petición (middleware `rol`). El frontend ade
 | **Historial y archivo** | HU-020, HU-025 | Historial de citas del último año; archivado automático diario de los registros con más de 1 año. | Paciente, Médico, Administrador |
 | **Reportes** | HU-021 a HU-023 | Reporte de citas por estado, médico y especialidad; reporte de pacientes atendidos por día, semana y mes; exportación a PDF y Excel (XLSX). | Administrador, Contabilidad |
 
-## 5. Arquitectura
+## 5. Estructura del repositorio
+
+```text
+Medi_Citas/
+├── README.md
+├── docs/
+│   ├── PRD.md                      SRS/PRD v1.2 (MoSCoW, RF-xx / RNF-xx)
+│   ├── historias-usuario.md        HU-001 a HU-025, tabla INVEST
+│   ├── trazabilidad.md             Requisito → HU → escenarios → entidades
+│   ├── bitacora-ia.md              Herramientas, agentes, errores y decisiones
+│   ├── levantamiento-inicial.md    Información inicial del proyecto
+│   ├── modelo-er/
+│   │   ├── diagrama-er.png         Diagrama (también .svg)
+│   │   ├── diagrama-er.mmd         Fuente Mermaid del diagrama
+│   │   └── diccionario-datos.md    Diccionario, 3FN e índices
+│   ├── agentes/                    Los 4 agentes (prompts) usados con la IA
+│   └── bdd/                        Casos de prueba, hallazgos, matriz por CA y validador
+├── database/
+│   ├── schema.sql                  Estructura: 11 tablas, restricciones e índices
+│   ├── seed.sql                    Datos de prueba realistas
+│   └── verificar.sql               Comprueba las reglas que garantiza la BD
+├── features/
+│   ├── *.feature                   Escenarios Gherkin en español
+│   └── step_definitions/           Definiciones de pasos (pendientes)
+├── package.json, cucumber.js       Configuración de Cucumber
+└── 05_APP/
+    ├── backend/                    API Laravel 13
+    └── frontend/                   SPA Vue 3 + Quasar
+```
+
+## 6. Base de datos: cómo ejecutar los scripts
+
+**Motor:** PostgreSQL **16 o superior**. Los scripts se probaron en PostgreSQL 16.15; usan `btree_gist`, restricciones `EXCLUDE` e índices únicos parciales, que no existen en MySQL.
+
+Requisitos: PostgreSQL 16+ con el cliente `psql` y un usuario con permiso para crear bases y extensiones (por ejemplo, `postgres`). Desde la raíz del repositorio:
+
+```bash
+# 1. Crear una base vacía
+createdb -U postgres -E UTF8 db_MediCitas
+
+# 2. Estructura: 11 tablas, claves, restricciones, índices y comentarios
+psql -U postgres -d db_MediCitas -v ON_ERROR_STOP=1 -f database/schema.sql
+
+# 3. Datos de prueba
+psql -U postgres -d db_MediCitas -v ON_ERROR_STOP=1 -f database/seed.sql
+
+# 4. (Opcional) Comprobar las reglas que garantiza la base de datos
+psql -U postgres -d db_MediCitas -f database/verificar.sql
+```
+
+En Windows, si `psql` no está en el PATH, usa la ruta completa (por ejemplo, `"C:\Program Files\PostgreSQL\16\bin\psql.exe"`) o ejecuta los archivos desde pgAdmin (*Query Tool* → abrir archivo → ejecutar) en el mismo orden.
+
+**`seed.sql`** carga datos realistas con fechas relativas al día en que se ejecuta, así que las citas futuras siempre son futuras:
+
+| Datos | Cantidad |
+|---|---|
+| Roles | 5 |
+| Usuarios | 16: 1 Administrador, 2 Personal administrativo, 6 Médicos, 1 Contabilidad, 6 Pacientes (uno desactivado) |
+| Pacientes | 8 (2 sin cuenta, registrados en ventanilla) |
+| Centros / especialidades | 2 / 6 (una inactiva) |
+| Médicos / horarios | 6 / 16 (uno inactivo) |
+| Citas | 22: 8 confirmadas, 8 atendidas, 2 canceladas, 2 no asistió, 2 reprogramadas (2 archivadas) |
+| Atenciones / versiones | 8 / 2 |
+
+Usuarios de prueba (contraseña de todos: `Clave#2027`): `admin` (Administrador), `mgarcia` y `ehuanca` (Personal administrativo), `lpaz`, `arojas`, `jquispe`, `smamani`, `rvargas` y `cflores` (Médicos), `crios` (Contabilidad), `jperez`, `lcondori`, `mtorrez`, `vgutierrez` y `dalanoca` (Pacientes). Son datos solo para desarrollo y pruebas.
+
+**`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar seis reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
+
+El diseño del modelo (diccionario de datos, normalización a 3FN y justificación de los índices) está en [`docs/modelo-er/diccionario-datos.md`](docs/modelo-er/diccionario-datos.md).
+
+## 7. Escenarios BDD: cómo ejecutarlos
+
+Requisitos: Node.js 20 o superior (para Cucumber) y Python 3 (para el validador). Desde la raíz del repositorio:
+
+```bash
+npm install            # instala @cucumber/cucumber (una sola vez)
+npm run bdd:validar    # estructura y trazabilidad de los .feature
+npm run bdd:dry        # sintaxis con el parser oficial de Cucumber, sin ejecutar pasos
+npm run bdd            # ejecución completa (genera reports/cucumber-report.html)
+```
+
+Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-011"` o `npx cucumber-js --tags "@must and not @pendiente-validacion"`.
+
+**Resultado actual (Cucumber 13.3.0):**
+
+| Comando | Resultado |
+|---|---|
+| `npm run bdd:validar` | 20 archivos, 153 escenarios, 55 esquemas, 216 filas de ejemplos; 0 errores; 282 de 283 criterios de aceptación cubiertos |
+| `npm run bdd:dry` | 314 escenarios y 1861 pasos analizados, 0 errores de sintaxis |
+| `npm run bdd` | 314 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
+
+Cucumber cuenta 314 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
+
+## 8. Arquitectura de la aplicación
 
 Aplicación web de tres capas: una SPA (Single Page Application) que consume una API REST del backend, y una base de datos relacional.
 
@@ -131,9 +241,9 @@ flowchart LR
 
 **Modelo de datos**
 
-Las tablas se crean con las migraciones de `05_APP/backend/database/migrations`: usuarios y roles, pacientes, catálogos (centros, especialidades, médicos, horarios), citas, y atenciones con su historial de versiones. El script SQL de referencia y el diagrama entidad-relación están en `03_ER BD/`.
+El modelo de 11 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
 
-## 6. Tecnologías
+## 9. Tecnologías
 
 ### Backend
 
@@ -164,35 +274,12 @@ La interfaz partió de la plantilla *Quasar Admin* y se adaptó a MediCita.
 
 ### Herramientas de calidad y documentación
 
-- **Gherkin / Cucumber** — especificación BDD en español (`04_BDD/docs/pruebas/bdd`).
-- **Python 3** — validador estructural de los `.feature` (`herramientas/validar_bdd.py`).
-- **Git** — control de versiones.
+- **Gherkin / Cucumber 13** — escenarios BDD en español (`features/`), ejecutables con `@cucumber/cucumber`.
+- **Python 3** — validador de estructura y trazabilidad de los `.feature` (`docs/bdd/herramientas/validar_bdd.py`).
+- **Mermaid** — fuente del diagrama ER (`docs/modelo-er/diagrama-er.mmd`).
+- **Git** — control de versiones, con un commit por entregable.
 
-## 7. Estructura del repositorio
-
-```text
-Medi_Citas/
-├── 01_PRD/                  Levantamiento inicial y SRS/PRD v1.0 validado
-├── 02_Historias_Usuario/    Historias de usuario HU-001 … HU-025
-├── 03_ER BD/                Modelo entidad-relación y script database.sql
-├── 04_BDD/                  Especificación BDD (Gherkin), casos de prueba y trazabilidad
-├── 05_APP/                  Código fuente de la aplicación
-│   ├── backend/             API Laravel 13
-│   │   ├── app/             Controladores, modelos, middleware, servicios, comandos
-│   │   ├── database/        Migraciones y seeders
-│   │   ├── routes/web.php   Rutas /api/*
-│   │   ├── routes/console.php  Tareas programadas
-│   │   └── tests/           Pruebas Feature y Unit (PHPUnit)
-│   └── frontend/            SPA Vue 3 + Quasar
-│       ├── src/config/funciones.js  Funciones del sistema y roles (menú y rutas)
-│       ├── src/pages/       Páginas por módulo (usuarios, catalogos, pacientes, citas, atencion, reportes)
-│       ├── src/services/api.js  Cliente HTTP de la API
-│       ├── src/stores/auth.js   Estado de sesión
-│       └── quasar.config.js Configuración, puerto 9005 y proxy /api
-└── Entregables/             Presentación y PDF de la Etapa 2
-```
-
-## 8. Instalación
+## 10. Instalación de la aplicación
 
 ### Requisitos previos
 
@@ -215,6 +302,8 @@ cd medicitas
 CREATE DATABASE "db_MediCitas" ENCODING 'UTF8';
 ```
 
+La aplicación crea sus tablas con las migraciones de Laravel (paso 3). Para revisar solo el modelo de datos, sin la aplicación, usa los scripts de la sección 6.
+
 ### 3. Backend (Laravel)
 
 ```bash
@@ -222,7 +311,7 @@ cd 05_APP/backend
 composer install
 cp .env.example .env           # En Windows: copy .env.example .env
 php artisan key:generate
-# Edita .env con los datos de tu base de datos (ver sección 9)
+# Edita .env con los datos de tu base de datos (ver sección 11)
 php artisan migrate --seed     # Crea las tablas, los roles y el administrador inicial
 php artisan serve              # http://127.0.0.1:8000
 ```
@@ -266,7 +355,7 @@ php artisan migrate --force --seed
 
 Publica `05_APP/frontend/dist/spa` y la API (`05_APP/backend/public`) bajo el **mismo dominio** con Apache. Dirige `/api/*` a Laravel y el resto a la SPA, que debe responder con `index.html` en rutas desconocidas. Usa HTTPS.
 
-## 9. Configuración
+## 11. Configuración
 
 ### Variables principales de `05_APP/backend/.env`
 
@@ -313,7 +402,9 @@ También se puede lanzar a mano con `php artisan citas:archivar`.
 | `API_URL` (variable de entorno) | Destino del proxy `/api` (por defecto `http://127.0.0.1:8000`) |
 | `src/config/funciones.js` | Funciones del sistema, sección del menú y roles permitidos |
 
-## 10. Pruebas
+## 12. Pruebas de la aplicación
+
+Los escenarios BDD se ejecutan con Cucumber (sección 7). La aplicación tiene además sus propias pruebas:
 
 ### Backend (PHPUnit)
 
@@ -324,15 +415,6 @@ composer test        # o: php artisan test
 
 Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion` y `Reportes`.
 
-### Especificación BDD
-
-`04_BDD/docs/pruebas/bdd` contiene los escenarios Gherkin en español, organizados por módulo, con casos de prueba y una matriz de trazabilidad FR → HU → escenario. Para validar su estructura:
-
-```bash
-cd 04_BDD/docs/pruebas/bdd
-python3 herramientas/validar_bdd.py . ../../../../02_Historias_Usuario/historias_usuario_final
-```
-
 ### Frontend
 
 ```bash
@@ -340,21 +422,23 @@ cd 05_APP/frontend
 npm run check        # Revisa componentes, tokens de diseño y fuentes
 ```
 
-## 11. Estado del sistema
+## 13. Estado del sistema
 
-**Versión:** 1.0 — **En desarrollo (Etapa 1 del Taller 3)**
+**Versión:** 1.0 — **En desarrollo** (análisis y diseño completos; aplicación implementada; pendientes las definiciones de pasos BDD y el despliegue)
 
 | Fase | Estado |
 | --- | --- |
 | Levantamiento de información | ✅ Completado |
-| SRS/PRD | ✅ Validado (v1.0; v1.1 cambia el motor a PostgreSQL) |
-| Historias de usuario (HU-001 a HU-025) | ✅ Completadas |
-| Modelo entidad-relación y script SQL | ✅ Completado |
-| Especificación BDD (Gherkin) y trazabilidad | ✅ Completada |
+| PRD | ✅ Validado (v1.2: MoSCoW e IDs RF-xx / RNF-xx) |
+| Historias de usuario (HU-001 a HU-025) | ✅ Completadas, con evaluación INVEST |
+| Modelo ER, diccionario de datos y 3FN | ✅ Completado |
+| Base de datos: `schema.sql`, `seed.sql` y `verificar.sql` | ✅ Probados en PostgreSQL 16.15 |
+| Especificación BDD (Gherkin) y trazabilidad | ✅ Completada; ejecutable con Cucumber |
+| Bitácora de IA | ✅ Completada (faltan los modelos de las etapas 1 a 5) |
 | Backend: API de los 8 módulos | ✅ Implementado |
 | Frontend: pantallas de los 8 módulos | ✅ Implementado |
 | Pruebas automatizadas del backend | 🟡 Pruebas Feature por módulo; falta ampliar la cobertura |
-| Automatización de los escenarios BDD con Cucumber | ⏳ Pendiente |
+| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 314 escenarios quedan *undefined*) |
 | Despliegue en producción (hosting, HTTPS, correo SMTP) | ⏳ Pendiente |
 
 **Avance por módulo**
@@ -372,23 +456,12 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 
 **Pendientes conocidos**
 
-- Hay hallazgos abiertos en `04_BDD/docs/pruebas/bdd/HALLAZGOS_BDD.md`. Por ejemplo, qué pasa con una cita *Confirmada* cuya fecha ya pasó, y los estados que debe incluir el reporte de citas.
+- Hay hallazgos abiertos en `docs/bdd/HALLAZGOS_BDD.md`. Por ejemplo, qué pasa con una cita *Confirmada* cuya fecha ya pasó, y los estados que debe incluir el reporte de citas.
 - Falta la validación legal sobre la protección de datos de salud en Bolivia (SRS CON-07).
 - El correo viene configurado en modo `log`. Hay que configurar SMTP para que el restablecimiento de contraseña envíe correos reales.
 - El frontend aún incluye páginas de demostración de la plantilla original (`Dashboard`, `Pricing`, `Map`, etc.) que conviene eliminar.
 - Hay que cambiar los datos del administrador inicial (`AdministradorSeeder`) antes de producción.
 
-## 12. Documentación del proyecto
-
-| Documento | Ubicación |
-| --- | --- |
-| Levantamiento inicial | `01_PRD/Levantamiento_Inicial_Informacion.md` |
-| SRS/PRD v1.0 validado | `01_PRD/SRS_PRD MediCita v1.0 — VALIDADO.md` |
-| Historias de usuario | `02_Historias_Usuario/historias_usuario_final/` |
-| Modelo ER y script SQL | `03_ER BD/` |
-| Especificación BDD, casos de prueba y trazabilidad | `04_BDD/docs/pruebas/bdd/` |
-| Presentación de la Etapa 2 | `Entregables/` |
-
 ---
 
-**Autor:** D. Linares — Universidad UBI, Taller 3 (2026)
+**Integrante:** Dennis Linares — Taller 3, UBI La Paz (2026)
