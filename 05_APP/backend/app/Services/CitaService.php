@@ -37,7 +37,7 @@ class CitaService
         private ListaEsperaService $listaEspera,
     ) {}
 
-    public function reservar(Paciente $paciente, int $medicoId, string $fecha, string $hora, string $motivo, User $registra): Cita
+    public function reservar(Paciente $paciente, int $medicoId, string $fecha, string $hora, ?string $motivo, User $registra): Cita
     {
         $cita = $this->conTraduccionDeConflictos(fn () => DB::transaction(function () use ($paciente, $medicoId, $fecha, $hora, $motivo, $registra) {
             $medico = $this->bloquearMedico($medicoId);
@@ -191,7 +191,7 @@ class CitaService
         }
     }
 
-    private function crear(Paciente $paciente, Medico $medico, Carbon $dia, array $franja, string $motivo, User $registra, ?int $originalId = null): Cita
+    private function crear(Paciente $paciente, Medico $medico, Carbon $dia, array $franja, ?string $motivo, User $registra, ?int $originalId = null): Cita
     {
         return Cita::create([
             'paciente_id' => $paciente->id,
@@ -271,7 +271,10 @@ class CitaService
     private function trasConfirmar(callable $efecto): void
     {
         try {
-            $efecto();
+            // En su propia transacción (o punto de guardado, si ya hay una
+            // abierta): en PostgreSQL un error invalida la transacción
+            // externa completa si no se aísla.
+            DB::transaction(fn () => $efecto());
         } catch (\Throwable $e) {
             report($e);
         }

@@ -35,7 +35,7 @@
             {{ c.paciente }}
             <q-badge v-if="c.id === siguienteId" class="q-ml-sm md-agenda__badge" label="Siguiente" />
           </q-item-label>
-          <q-item-label caption>Documento {{ c.documento_identidad }} · Motivo: {{ c.motivo }}</q-item-label>
+          <q-item-label caption>Documento {{ c.documento_identidad }}<template v-if="c.motivo"> · Motivo: {{ c.motivo }}</template></q-item-label>
         </q-item-section>
         <q-item-section side class="row no-wrap items-center q-gutter-sm">
           <estado-cita :estado="c.estado" :texto="c.estado_texto" />

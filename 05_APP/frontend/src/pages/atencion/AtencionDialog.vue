@@ -8,7 +8,7 @@
       <q-card-section>
         <h2 class="md-title-large q-my-none">{{ correccion ? 'Atención registrada' : 'Registrar atención' }}</h2>
         <p v-if="cita" class="md-body-medium md-aten__sub q-mb-none q-mt-xs">
-          {{ cita.paciente }} · {{ cita.hora_inicio }} · Motivo: {{ cita.motivo }}
+          {{ cita.paciente }} · {{ cita.hora_inicio }}<template v-if="cita.motivo"> · Motivo: {{ cita.motivo }}</template>
         </p>
       </q-card-section>
 

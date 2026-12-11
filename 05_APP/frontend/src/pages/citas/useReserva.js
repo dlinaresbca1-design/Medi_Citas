@@ -27,7 +27,8 @@ export function useReserva () {
           medico_id: seleccion.value.medico_id,
           fecha: seleccion.value.fecha,
           hora_inicio: seleccion.value.hora_inicio,
-          motivo: motivo.value.trim()
+          // El motivo es opcional: la reserva del paciente no lo pide.
+          motivo: motivo.value.trim() || null
         }
       })
       confirmada.value = resp.data
