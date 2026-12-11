@@ -26,7 +26,7 @@
             </div>
             <div class="md-body-medium">{{ c.medico }} · {{ c.especialidad }}</div>
             <div class="md-body-small md-mis__sub">{{ c.centro_medico }}</div>
-            <div class="md-body-small md-mis__sub q-mt-xs">Motivo: {{ c.motivo }}</div>
+            <div v-if="c.motivo" class="md-body-small md-mis__sub q-mt-xs">Motivo: {{ c.motivo }}</div>
           </q-card-section>
           <q-card-actions v-if="c.estado === 'confirmada'" align="right">
             <template v-if="c.admite_cambios">

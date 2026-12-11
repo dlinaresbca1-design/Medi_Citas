@@ -126,13 +126,26 @@ class ReservarCitaTest extends TestCase
         $this->assertDatabaseCount('citas', 0);
     }
 
+    /** BDD-CIT-011-13: el paciente reserva sin indicar el motivo de la consulta (HU-011 RN-07). */
+    public function test_el_paciente_reserva_sin_motivo(): void
+    {
+        $this->actingAs($this->anaUser)->postJson('/api/citas', [
+            'medico_id' => $this->luis->id, 'fecha' => '2027-03-22', 'hora_inicio' => '09:00',
+        ])->assertCreated()->assertJsonPath('data.motivo', null);
+
+        $this->actingAs($this->pedroUser)->postJson('/api/citas', [
+            'medico_id' => $this->luis->id, 'fecha' => '2027-03-22', 'hora_inicio' => '09:30', 'motivo' => '   ',
+        ])->assertCreated()->assertJsonPath('data.motivo', null);
+
+        $this->assertSame(2, Cita::whereNull('motivo')->count());
+    }
+
     /** BDD-CIT-011-10 */
     public function test_datos_obligatorios(): void
     {
         $base = ['medico_id' => $this->luis->id, 'fecha' => '2027-03-22', 'hora_inicio' => '09:00', 'motivo' => 'Control'];
 
         $this->actingAs($this->anaUser)->postJson('/api/citas', [...$base, 'hora_inicio' => ''])->assertJsonValidationErrors(['hora_inicio']);
-        $this->actingAs($this->anaUser)->postJson('/api/citas', [...$base, 'motivo' => ''])->assertJsonValidationErrors(['motivo']);
         $this->actingAs($this->personal)->postJson('/api/citas', $base)->assertJsonValidationErrors(['paciente_id']);
         $this->actingAs($this->personal)->postJson('/api/citas', [...$base, 'paciente_id' => $this->pedro->id, 'hora_inicio' => ''])
             ->assertJsonValidationErrors(['hora_inicio']);

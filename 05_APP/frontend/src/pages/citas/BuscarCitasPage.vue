@@ -64,7 +64,7 @@ const columnas = [
   { name: 'medico', label: 'Médico', align: 'left', field: 'medico' },
   { name: 'especialidad', label: 'Especialidad', align: 'left', field: 'especialidad' },
   { name: 'centro', label: 'Centro', align: 'left', field: 'centro_medico' },
-  { name: 'motivo', label: 'Motivo', align: 'left', field: 'motivo', style: 'max-width: 220px; white-space: normal' },
+  { name: 'motivo', label: 'Motivo', align: 'left', field: 'motivo', format: v => v || '—', style: 'max-width: 220px; white-space: normal' },
   { name: 'estado', label: 'Estado', align: 'left', field: 'estado' },
   { name: 'acciones', label: '', align: 'right', field: 'id' }
 ]

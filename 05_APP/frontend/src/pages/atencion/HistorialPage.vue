@@ -37,7 +37,7 @@
               <estado-cita :estado="c.estado" :texto="c.estado_texto" />
             </div>
           </template>
-          <div class="md-body-medium">{{ c.centro_medico }} · Motivo: {{ c.motivo }}</div>
+          <div class="md-body-medium">{{ c.centro_medico }}<template v-if="c.motivo"> · Motivo: {{ c.motivo }}</template></div>
           <q-card v-if="c.atencion" flat class="md-hist__clinica q-mt-sm">
             <q-card-section class="q-py-sm">
               <div class="md-label-large q-mb-xs">Información clínica (registrada por usted)</div>

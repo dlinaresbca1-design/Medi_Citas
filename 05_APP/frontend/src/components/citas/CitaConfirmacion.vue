@@ -16,7 +16,7 @@
       <q-item><q-item-section side>Centro</q-item-section><q-item-section>{{ cita.centro_medico }}</q-item-section></q-item>
       <q-item><q-item-section side>Médico</q-item-section><q-item-section>{{ cita.medico }}</q-item-section></q-item>
       <q-item><q-item-section side>Especialidad</q-item-section><q-item-section>{{ cita.especialidad }}</q-item-section></q-item>
-      <q-item><q-item-section side>Motivo</q-item-section><q-item-section>{{ cita.motivo }}</q-item-section></q-item>
+      <q-item v-if="cita.motivo"><q-item-section side>Motivo</q-item-section><q-item-section>{{ cita.motivo }}</q-item-section></q-item>
     </q-list>
     <q-card-actions v-if="$slots.default" align="right" class="q-pa-md"><slot /></q-card-actions>
   </q-card>

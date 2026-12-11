@@ -34,7 +34,7 @@ class CitaController extends Controller
                 'medico_id' => ['required', 'integer'],
                 'fecha' => ['required', 'date_format:Y-m-d'],
                 'hora_inicio' => ['required', 'date_format:H:i'],
-                'motivo' => ['required', 'string', 'max:500'],
+                'motivo' => ['nullable', 'string', 'max:500'], // opcional: el paciente no lo indica
             ],
             [
                 'paciente_id.required' => 'Seleccione el paciente.',
@@ -44,7 +44,6 @@ class CitaController extends Controller
                 'fecha.date_format' => 'La fecha no es válida.',
                 'hora_inicio.required' => 'Elija una franja horaria.',
                 'hora_inicio.date_format' => 'La franja no es válida.',
-                'motivo.required' => 'Indique el motivo de la consulta.',
                 'motivo.max' => 'El motivo no debe superar 500 caracteres.',
             ]
         );
@@ -54,7 +53,7 @@ class CitaController extends Controller
             : $this->miFicha($request);
 
         $cita = $this->servicio->reservar(
-            $paciente, (int) $datos['medico_id'], $datos['fecha'], $datos['hora_inicio'], trim($datos['motivo']), $request->user()
+            $paciente, (int) $datos['medico_id'], $datos['fecha'], $datos['hora_inicio'], trim((string) ($datos['motivo'] ?? '')) ?: null, $request->user()
         );
 
         return response()->json([

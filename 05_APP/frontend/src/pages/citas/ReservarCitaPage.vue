@@ -1,6 +1,6 @@
 <template>
   <q-page class="q-pa-lg">
-    <!-- HU-011 Reservar cita (Paciente). La franja se bloquea al confirmar. -->
+    <!-- HU-011 Reservar cita (Paciente). La franja se bloquea al confirmar. El paciente no indica motivo. -->
     <h1 class="md-headline-small q-mt-none q-mb-md">Reservar cita</h1>
 
     <cita-confirmacion v-if="confirmada" :cita="confirmada">
@@ -13,8 +13,6 @@
 
       <q-form ref="formulario" class="q-mt-lg md-reserva__form" novalidate @submit.prevent="confirmar">
         <q-banner v-if="error" rounded dense class="md-reserva__error q-mb-md" role="alert">{{ error }}</q-banner>
-        <q-input v-model="motivo" outlined autogrow label="Motivo de la consulta *" maxlength="500" counter
-          :rules="[v => !!(v && v.trim()) || 'Indique el motivo de la consulta.']" lazy-rules />
         <div class="row items-center q-gutter-md q-mt-sm">
           <div class="col md-body-medium" aria-live="polite">
             <template v-if="seleccion">
@@ -41,10 +39,10 @@ export default defineComponent({
   components: { SelectorFranja, CitaConfirmacion },
 
   setup () {
-    const { formulario, seleccion, motivo, guardando, error, confirmada, reservar, reiniciar } = useReserva()
+    const { formulario, seleccion, guardando, error, confirmada, reservar, reiniciar } = useReserva()
 
     return {
-      formulario, seleccion, motivo, guardando, error, confirmada, reiniciar,
+      formulario, seleccion, guardando, error, confirmada, reiniciar,
       confirmar: () => reservar({})
     }
   }
