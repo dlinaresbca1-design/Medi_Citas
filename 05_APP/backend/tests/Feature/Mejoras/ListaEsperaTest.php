@@ -7,6 +7,7 @@ use App\Models\ListaEspera;
 use App\Notifications\FranjaLiberadaNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Facades\Schema;
 use Tests\Feature\Citas\EscenarioCitas;
 use Tests\TestCase;
 
@@ -118,5 +119,19 @@ class ListaEsperaTest extends TestCase
         // Retirada: ya no recibe avisos.
         $this->actingAs($this->personal)->postJson("/api/citas/{$this->ocupadas['10:00']->id}/cancelar")->assertOk();
         Notification::assertNothingSent();
+    }
+
+    /** Si la lista de espera falla (por ejemplo, falta la migración), la reserva y la cancelación igual responden bien. */
+    public function test_un_fallo_de_la_lista_de_espera_no_convierte_en_error_una_operacion_ya_guardada(): void
+    {
+        Schema::drop('lista_espera');
+
+        $this->actingAs($this->anaUser)->postJson('/api/citas', [
+            'medico_id' => $this->luis->id, 'fecha' => '2027-03-23', 'hora_inicio' => '09:00', 'motivo' => 'Control',
+        ])->assertCreated();
+        $this->assertSame(1, $this->confirmadasDe($this->ana, '2027-03-23'));
+
+        $this->actingAs($this->personal)->postJson("/api/citas/{$this->ocupadas['10:00']->id}/cancelar")->assertOk();
+        $this->assertSame(Cita::CANCELADA, $this->ocupadas['10:00']->fresh()->estado);
     }
 }
