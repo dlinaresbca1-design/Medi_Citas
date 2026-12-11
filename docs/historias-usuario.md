@@ -11,7 +11,7 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 - **V — Valiosa:** el «para» de cada historia nombra el beneficio para el actor o para el centro médico.
 - **E — Estimable:** todas tienen estimación en Story Points con su justificación.
 - **S — Pequeña:** cabe en una iteración (≤ 5 SP). HU-011 (8 SP) es la más grande; si hiciera falta, se puede dividir en «reservar» y «garantizar unicidad bajo concurrencia».
-- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (297 de 298; CA-016-06 está bloqueado por un hallazgo abierto).
+- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (298 de 299; CA-016-06 está bloqueado por un hallazgo abierto).
 
 | HU | Título | Requisito | MoSCoW | I | N | V | E | S | T |
 |---|---|---|---|---|---|---|---|---|---|
@@ -26,7 +26,7 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 | HU-008 | Gestionar médicos | RF-08 | Must | ⚠️ datos de HU-006, HU-007 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 9 CA |
 | HU-009 | Gestionar horarios de atención | RF-09 | Must | ⚠️ datos de HU-008 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 10 CA |
 | HU-010 | Consultar disponibilidad | RF-10 | Must | ⚠️ datos de HU-009 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 10 CA |
-| HU-011 | Reservar cita | RF-11 | Must | ⚠️ datos de HU-010 | ✅ | ✅ | ✅ 8 SP | ⚠️ 8 SP | ✅ 12 CA |
+| HU-011 | Reservar cita | RF-11 | Must | ⚠️ datos de HU-010 | ✅ | ✅ | ✅ 8 SP | ⚠️ 8 SP | ✅ 13 CA |
 | HU-012 | Reservar cita asistida | RF-12 | Must | ⚠️ datos de HU-005, HU-010 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 11 CA |
 | HU-013 | Cancelar cita | RF-13 | Must | ⚠️ datos de HU-011/012 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 11 CA |
 | HU-014 | Reprogramar cita | RF-14 | Must | ⚠️ datos de HU-011/012 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 14 CA |
@@ -3177,7 +3177,7 @@ Feature: Consultar disponibilidad
 | Necesidad | Reservar una cita | [P] |
 | Valor | Obtener cita en máximo 5 minutos (O-03), sin conflictos ni duplicados (O-02); reducir la carga del personal (P-04) | [P] |
 | Módulo | Citas (F-08) | [P] |
-| Datos de entrada | Centro, especialidad, médico, fecha, franja y motivo de la consulta | [P] |
+| Datos de entrada | Centro, especialidad, médico, fecha y franja. El paciente no indica el motivo de la consulta | [P] (cambio del 11/12/2026) |
 | Estado inicial de la cita | Confirmada (la franja queda bloqueada) | [P] |
 | Salida | Confirmación en pantalla con centro, médico, especialidad, fecha y hora | [P] |
 | Tiempo máximo | 5 minutos desde que el paciente autenticado inicia la reserva hasta ver la confirmación | [P] / [PR] (A-04) |
@@ -3187,7 +3187,7 @@ Feature: Consultar disponibilidad
 | Si dos pacientes reservan la misma franja, solo uno la obtiene | Sí | [P] |
 | Si la franja fue tomada por otro, se pide elegir otra | Sí | [P] (CU-01) |
 | Una cita Cancelada o Reprogramada no cuenta como activa para BR-001 | RF-13 y RF-14 | [P] / [I] |
-| Obligatoriedad y longitud del motivo de la consulta | No definidas | [PEND] |
+| Motivo de la consulta | El paciente no lo indica; el campo queda vacío (el Personal administrativo puede registrarlo en la reserva asistida, HU-012) | [P] (cambio del 11/12/2026) |
 | Notificación de la confirmación por correo o mensaje | Fuera de alcance en v1; solo confirmación en pantalla | [P] |
 | Anticipación mínima y máxima para reservar | No definida | [PEND] |
 | Comportamiento si la sesión expira durante el proceso | No definido | [PEND] |
@@ -3222,18 +3222,20 @@ Ante reservas simultáneas no se generan citas duplicadas; la unicidad la garant
 #### RN-06 — Cita a nombre del propio paciente
 El paciente solo reserva citas para su propia cuenta (BR-010).
 
+#### RN-07 — Sin motivo de la consulta
+El paciente no escribe el motivo de la consulta al reservar: el formulario no lo pide y la cita se registra sin motivo. **[P]** (cambio del 11/12/2026)
+
 ---
 
 ### 5. Descripción funcional
 
 1. **Qué hace:** permite al paciente elegir una franja libre y confirmar la reserva de una cita.
-2. **Datos que introduce:** centro, especialidad, médico, fecha, franja (elegida en la consulta de disponibilidad, HU-010) y motivo de la consulta.
+2. **Datos que introduce:** centro, especialidad, médico, fecha, franja (elegida en la consulta de disponibilidad, HU-010) ; no indica el motivo de la consulta (RN-07).
 3. **Validaciones al confirmar:**
    - El paciente no tiene otra cita Confirmada ese mismo día (BR-001).
    - La franja sigue libre, sin otra cita activa para ese médico, fecha y hora (BR-002).
    - La franja es futura y está dentro del horario del médico (BR-009).
    - Centro, especialidad y médico siguen activos **[I]**.
-   - Motivo de la consulta completo **[I]** (obligatoriedad pendiente).
 4. **Resultado exitoso:** se registra la cita en estado Confirmada, la franja queda bloqueada y se muestra en pantalla la confirmación con centro, médico, especialidad, fecha y hora.
 5. **Resultado ante error:** se informa el motivo del rechazo (ya tiene cita ese día, franja ya tomada, etc.); si la franja fue tomada, se invita a elegir otra.
 6. **Información que se actualiza:** se crea la cita y se bloquea la franja. Nada más.
@@ -3259,7 +3261,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 
 #### CA-01 — Reserva exitosa
 **Dado que** un paciente autenticado no tiene cita Confirmada ese día
-**Cuando** elige una franja libre, indica el motivo y confirma
+**Cuando** elige una franja libre y confirma
 **Entonces** la cita queda registrada en estado Confirmada y se muestra la confirmación con centro, médico, especialidad, fecha y hora.
 
 #### CA-02 — Tiempo de reserva
@@ -3299,7 +3301,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 
 #### CA-09 — Campos obligatorios
 **Dado que** el paciente está completando la reserva
-**Cuando** confirma sin haber elegido una franja o sin completar un campo obligatorio
+**Cuando** confirma sin haber elegido una franja
 **Entonces** el sistema indica lo que falta y no registra la cita.
 
 #### CA-10 — Médico, centro o especialidad desactivados
@@ -3317,6 +3319,11 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 **Cuando** reserva una cita
 **Entonces** la cita queda a su nombre y no puede reservarse a nombre de otro paciente.
 
+#### CA-13 — Reserva sin motivo de la consulta
+**Dado que** el paciente eligió una franja libre
+**Cuando** confirma la reserva
+**Entonces** el formulario no le pide el motivo de la consulta y la cita queda Confirmada sin motivo (RN-07).
+
 ---
 
 ### 8. Caso exitoso
@@ -3325,7 +3332,7 @@ El paciente solo reserva citas para su propia cuenta (BR-010).
 
 | Paso | Detalle |
 |---|---|
-| Entrada | María Rojas, autenticada, elige "Centro Sur", "Pediatría", "Dr. López", el lunes 08/12/2026 a las 09:30 (franja libre en HU-010) e indica el motivo "Control del niño sano". |
+| Entrada | María Rojas, autenticada, elige "Centro Sur", "Pediatría", "Dr. López", el lunes 08/12/2026 a las 09:30 (franja libre en HU-010). |
 | Validación | El sistema verifica que María no tiene otra cita Confirmada el lunes, que la franja sigue libre, que es futura y está dentro del horario de atención. |
 | Procesamiento | Registra la cita en estado Confirmada y bloquea la franja de las 09:30. |
 | Resultado | Se muestra en pantalla la confirmación con centro, médico, especialidad, fecha y hora, en pocos minutos desde que María inició la reserva. La franja deja de aparecer libre para otros pacientes. |
@@ -3368,7 +3375,7 @@ Feature: Reservar cita
 
   Scenario: Reserva exitosa
     Given un paciente autenticado sin cita Confirmada ese día
-    When elige una franja libre, indica el motivo y confirma
+    When elige una franja libre y confirma
     Then la cita queda registrada en estado Confirmada
     And se muestra la confirmación con centro, médico, especialidad, fecha y hora
 
@@ -3433,7 +3440,6 @@ Feature: Reservar cita
 
 | Tema | Estado |
 |---|---|
-| Obligatoriedad, longitud y formato del motivo de la consulta | Pendiente de definición |
 | Anticipación mínima y máxima para reservar (franjas muy próximas o muy lejanas) | Pendiente de definición |
 | Comportamiento si la sesión expira durante el proceso de reserva | Pendiente de definición |
 | Si se ofrece un comprobante o detalle imprimible de la cita | Pendiente de definición |

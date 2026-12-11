@@ -173,7 +173,7 @@ Reserva de una franja por un paciente, con su estado y su vínculo de reprograma
 | `fecha` | DATE | — | No | — | EXCLUDE, UNIQUE parcial | Fecha de la cita. |
 | `hora_inicio` | TIME(0) | — | No | — | CHECK, EXCLUDE | Hora de inicio de la franja. |
 | `hora_fin` | TIME(0) | — | No | — | CHECK, EXCLUDE | Hora de fin de la franja. |
-| `motivo` | TEXT | — | No | — | — | Motivo de la consulta (obligatorio, HU-011 CA-09). |
+| `motivo` | TEXT | — | Sí | — | — | Motivo de la consulta. Opcional: el paciente no lo indica al reservar (HU-011 RN-07); el Personal administrativo puede registrarlo. |
 | `estado` | VARCHAR | 20 | No | 'confirmada' | CHECK, EXCLUDE, UNIQUE parcial | Estado de la cita: confirmada, atendida, cancelada, no_asistio o reprogramada. Solo «confirmada» es activa. |
 | `cita_original_id` | BIGINT | — | Sí | — | CHECK, FK → citas.id, UNIQUE | Cita que fue reprogramada y dio origen a esta (RF-14). |
 | `user_id` | BIGINT | — | No | — | FK → users.id | Usuario que registró la cita: el paciente (RF-11) o el Personal administrativo (RF-12). |

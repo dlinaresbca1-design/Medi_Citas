@@ -17,7 +17,7 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 | Historias de usuario y tabla INVEST | [`docs/historias-usuario.md`](docs/historias-usuario.md) |
 | Modelo ER: diagrama, fuente y diccionario de datos | [`docs/modelo-er/`](docs/modelo-er/) — [`diagrama-er.png`](docs/modelo-er/diagrama-er.png), [`diagrama-er.mmd`](docs/modelo-er/diagrama-er.mmd), [`diccionario-datos.md`](docs/modelo-er/diccionario-datos.md) |
 | Base de datos | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql), [`database/verificar.sql`](database/verificar.sql) |
-| Escenarios BDD | [`features/*.feature`](features/) (21 archivos, 167 escenarios) |
+| Escenarios BDD | [`features/*.feature`](features/) (21 archivos, 168 escenarios) |
 | Matriz de trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | Bitácora de uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
 | Aplicación (código fuente) | [`05_APP/`](05_APP/) |
@@ -195,7 +195,7 @@ Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-
 
 | Comando | Resultado |
 |---|---|
-| `npm run bdd:validar` | 21 archivos, 167 escenarios, 57 esquemas, 222 filas de ejemplos; 0 errores; 297 de 298 criterios de aceptación cubiertos |
+| `npm run bdd:validar` | 21 archivos, 168 escenarios, 57 esquemas, 221 filas de ejemplos; 0 errores; 298 de 299 criterios de aceptación cubiertos |
 | `npm run bdd:dry` | 332 escenarios y 1959 pasos analizados, 0 errores de sintaxis |
 | `npm run bdd` | 332 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
 
@@ -419,7 +419,7 @@ cd 05_APP/backend
 composer test        # o: php artisan test
 ```
 
-Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 190 pruebas pasan en SQLite y en PostgreSQL 16 (09/12/2026).
+Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 192 pruebas pasan en SQLite y en PostgreSQL 16 (11/12/2026).
 
 ### Frontend
 
