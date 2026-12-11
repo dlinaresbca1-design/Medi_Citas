@@ -54,7 +54,7 @@ class CitaService
             return $this->crear($paciente, $medico, $dia, $franja, $motivo, $registra);
         }));
 
-        $this->listaEspera->marcarReservada($cita); // RF-27
+        $this->trasConfirmar(fn () => $this->listaEspera->marcarReservada($cita)); // RF-27
 
         return $cita;
     }
@@ -72,8 +72,8 @@ class CitaService
         });
 
         // RF-27: la franja quedó libre; se avisa a la lista de espera después
-        // de confirmar la cancelación (un fallo del correo no la deshace).
-        $this->listaEspera->avisarFranjaLiberada($cita);
+        // de confirmar la cancelación (un fallo no la deshace).
+        $this->trasConfirmar(fn () => $this->listaEspera->avisarFranjaLiberada($cita));
 
         return $cita;
     }
@@ -105,8 +105,10 @@ class CitaService
         }));
 
         // RF-27: la franja original quedó libre.
-        $this->listaEspera->avisarFranjaLiberada(Cita::findOrFail($nueva->cita_original_id));
-        $this->listaEspera->marcarReservada($nueva);
+        $this->trasConfirmar(function () use ($nueva) {
+            $this->listaEspera->avisarFranjaLiberada(Cita::findOrFail($nueva->cita_original_id));
+            $this->listaEspera->marcarReservada($nueva);
+        });
 
         return $nueva;
     }
@@ -257,5 +259,21 @@ class CitaService
         }
 
         return $datos;
+    }
+
+    /**
+     * Efectos de la lista de espera (RF-27) que ocurren después de confirmar
+     * la reserva, la cancelación o la reprogramación. Si fallan (por ejemplo,
+     * porque falta la tabla lista_espera o se cayó el correo), la operación
+     * principal ya quedó guardada: se registra el error en el log y no se
+     * responde con un error que haría creer al usuario que no se guardó.
+     */
+    private function trasConfirmar(callable $efecto): void
+    {
+        try {
+            $efecto();
+        } catch (\Throwable $e) {
+            report($e);
+        }
     }
 }
