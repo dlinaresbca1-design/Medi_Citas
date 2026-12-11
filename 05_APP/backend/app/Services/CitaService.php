@@ -35,6 +35,7 @@ class CitaService
     public function __construct(
         private DisponibilidadService $disponibilidad,
         private ListaEsperaService $listaEspera,
+        private FeriadoService $feriados,
     ) {}
 
     public function reservar(Paciente $paciente, int $medicoId, string $fecha, string $hora, ?string $motivo, User $registra): Cita
@@ -145,6 +146,12 @@ class CitaService
 
         if ($dia->lt(now()->startOfDay())) {
             throw ValidationException::withMessages(['fecha' => 'No se pueden reservar citas en fechas pasadas.']);
+        }
+
+        // BR-014 / RF-29: en un feriado los centros no atienden (para todos los roles).
+        $feriado = $this->feriados->feriadoDe($dia);
+        if ($feriado !== null) {
+            throw ValidationException::withMessages(['fecha' => FeriadoService::mensaje($dia->toDateString(), $feriado)]);
         }
 
         return $dia;

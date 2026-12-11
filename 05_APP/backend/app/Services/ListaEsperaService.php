@@ -27,7 +27,7 @@ use Illuminate\Validation\ValidationException;
  */
 class ListaEsperaService
 {
-    public function __construct(private DisponibilidadService $disponibilidad) {}
+    public function __construct(private DisponibilidadService $disponibilidad, private FeriadoService $feriados) {}
 
     public function inscribir(Paciente $paciente, int $medicoId, string $fecha, User $registra): ListaEspera
     {
@@ -39,6 +39,11 @@ class ListaEsperaService
         $dia = Carbon::createFromFormat('Y-m-d', $fecha)->startOfDay();
         if ($dia->lt(now()->startOfDay())) {
             throw ValidationException::withMessages(['fecha' => 'No puede anotarse para una fecha pasada.']);
+        }
+
+        $feriado = $this->feriados->feriadoDe($dia); // BR-014: ese día no se atiende
+        if ($feriado !== null) {
+            throw ValidationException::withMessages(['fecha' => FeriadoService::mensaje($dia->toDateString(), $feriado)]);
         }
 
         $atiende = HorarioAtencion::activos()->where('medico_id', $medico->id)->where('dia_semana', $dia->dayOfWeekIso)->exists();

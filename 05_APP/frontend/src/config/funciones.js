@@ -41,6 +41,8 @@ export const FUNCIONES = [
   { id: 'centros', label: 'Gestión de centros médicos', short: 'Centros', icon: 'domain', path: '/centros', seccion: 'Administración', roles: [ADMINISTRADOR], pagina: () => import('@/pages/catalogos/CentrosPage.vue') },
   { id: 'especialidades', label: 'Gestión de especialidades', short: 'Especialidades', icon: 'category', path: '/especialidades', seccion: 'Administración', roles: [ADMINISTRADOR], pagina: () => import('@/pages/catalogos/EspecialidadesPage.vue') },
   { id: 'medicos', label: 'Gestión de médicos', short: 'Médicos', icon: 'medical_services', path: '/medicos', seccion: 'Administración', roles: [ADMINISTRADOR], pagina: () => import('@/pages/catalogos/MedicosPage.vue') },
+  // RF-29: feriados de Bolivia (HU-029)
+  { id: 'feriados', label: 'Feriados de Bolivia', short: 'Feriados', icon: 'event_busy', path: '/feriados', seccion: 'Administración', roles: [ADMINISTRADOR], pagina: () => import('@/pages/catalogos/FeriadosPage.vue') },
   { id: 'horarios', label: 'Gestión de horarios', short: 'Horarios', icon: 'schedule', path: '/horarios', seccion: 'Administración', roles: [ADMINISTRADOR], pagina: () => import('@/pages/catalogos/HorariosPage.vue') },
 
   // Pacientes (HU-004, HU-005)
