@@ -13,20 +13,23 @@ use Illuminate\Support\Carbon;
  *   - solo dentro de sus horarios activos de ese día de la semana (BR-009);
  *   - sin las ocupadas por citas confirmadas (BR-002); las canceladas,
  *     reprogramadas, atendidas o no asistidas no ocupan la franja;
- *   - en la fecha actual, solo las que empiezan después de ahora.
+ *   - en la fecha actual, solo las que empiezan después de ahora;
+ *   - ninguna en un feriado de Bolivia: el centro está cerrado (BR-014, RF-29).
  * La hora es la de la aplicación (America/La_Paz, config/app.php).
  *
  * El módulo Citas usará franjaLibre() para validar una reserva.
  */
 class DisponibilidadService
 {
+    public function __construct(private FeriadoService $feriados) {}
+
     /** @return array<int, array{hora_inicio: string, hora_fin: string, horario_atencion_id: int}> */
     public function franjasLibres(Medico $medico, CarbonInterface $fecha): array
     {
         $fecha = Carbon::parse($fecha->toDateString());
         $ahora = now();
 
-        if ($fecha->lt($ahora->copy()->startOfDay())) {
+        if ($fecha->lt($ahora->copy()->startOfDay()) || $this->feriados->esFeriado($fecha)) {
             return [];
         }
 

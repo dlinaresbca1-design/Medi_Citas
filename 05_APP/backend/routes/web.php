@@ -8,6 +8,7 @@ use App\Http\Controllers\CentroMedicoController;
 use App\Http\Controllers\CitaController;
 use App\Http\Controllers\DisponibilidadController;
 use App\Http\Controllers\EspecialidadController;
+use App\Http\Controllers\FeriadoController;
 use App\Http\Controllers\HistorialController;
 use App\Http\Controllers\HorarioAtencionController;
 use App\Http\Controllers\ListaEsperaController;
@@ -80,6 +81,11 @@ Route::prefix('api')->group(function () {
             Route::post('/horarios', [HorarioAtencionController::class, 'store']);
             Route::put('/horarios/{horario}', [HorarioAtencionController::class, 'update'])->whereNumber('horario');
             Route::patch('/horarios/{horario}/estado', [HorarioAtencionController::class, 'cambiarEstado'])->whereNumber('horario');
+
+            // HU-029 Feriados de Bolivia (RF-29): calendario y cambios decretados.
+            Route::get('/feriados', [FeriadoController::class, 'index']);
+            Route::post('/feriados', [FeriadoController::class, 'store']);
+            Route::patch('/feriados/{feriado}/estado', [FeriadoController::class, 'cambiarEstado'])->whereNumber('feriado');
         });
 
         // HU-011 a HU-016 Citas.
@@ -127,6 +133,7 @@ Route::prefix('api')->group(function () {
             Route::get('/especialidades', [DisponibilidadController::class, 'especialidades']);
             Route::get('/medicos', [DisponibilidadController::class, 'medicos']);
             Route::get('/franjas', [DisponibilidadController::class, 'franjas']);
+            Route::get('/feriados', [DisponibilidadController::class, 'feriados']); // RF-29: para el calendario
         });
 
         // HU-027 Lista de espera (RF-27): solo el paciente, sobre sus inscripciones.

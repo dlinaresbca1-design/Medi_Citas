@@ -17,7 +17,15 @@
           option-label="nombre_completo" emit-value map-options :disable="!especialidadId" @update:model-value="consultar" />
       </template>
       <q-date v-model="fecha" mask="YYYY-MM-DD" :options="fechaPermitida" minimal flat bordered class="full-width"
-        aria-label="Fecha de la cita" @update:model-value="consultar" />
+        aria-label="Fecha de la cita" @update:model-value="consultar" @navigation="alNavegar" />
+      <!-- RF-29 / BR-014: los feriados de Bolivia aparecen deshabilitados. -->
+      <div class="md-body-small md-sel__ayuda q-mt-xs" aria-live="polite">
+        <template v-if="feriadosDelMes.length">
+          Feriados (sin atención):
+          <span v-for="(f, i) in feriadosDelMes" :key="f.fecha">{{ i ? ' · ' : '' }}<strong>{{ f.dia }}</strong> {{ f.nombre }}</span>
+        </template>
+        <template v-else>Los feriados de Bolivia aparecen deshabilitados.</template>
+      </div>
     </div>
 
     <div class="col-12 col-md-7">
@@ -97,7 +105,27 @@ export default defineComponent({
     const error = ref('')
 
     const medicoIdEfectivo = computed(() => props.medicoFijo || medicoId.value)
-    const fechaPermitida = d => d.replaceAll('/', '-') >= hoy
+    // Feriados de Bolivia (RF-29): fecha -> nombre. En un feriado no se atiende (BR-014).
+    const feriados = ref({})
+    const mesVisible = ref(fecha.value.slice(0, 7))
+    const fechaPermitida = d => {
+      const iso = d.replaceAll('/', '-')
+      return iso >= hoy && !feriados.value[iso]
+    }
+    const feriadosDelMes = computed(() => Object.entries(feriados.value)
+      .filter(([f]) => f.startsWith(mesVisible.value))
+      .map(([f, nombre]) => ({ fecha: f, dia: Number(f.slice(8)), nombre })))
+    const alNavegar = ({ year, month }) => { mesVisible.value = `${year}-${String(month).padStart(2, '0')}` }
+
+    async function cargarFeriados () {
+      const hasta = qdate.formatDate(qdate.addToDate(Date.now(), { days: 730 }), 'YYYY-MM-DD')
+      try {
+        const resp = await api('/disponibilidad/feriados', { query: { desde: hoy, hasta } })
+        feriados.value = Object.fromEntries(resp.data.map(f => [f.fecha, f.nombre]))
+      } catch {
+        feriados.value = {} // el backend igual rechaza la reserva en un feriado
+      }
+    }
     const fechaLarga = computed(() => new Date(`${fecha.value}T12:00:00`)
       .toLocaleDateString('es-BO', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))
 
@@ -190,6 +218,7 @@ export default defineComponent({
     })
 
     onMounted(async () => {
+      cargarFeriados()
       if (props.medicoFijo) {
         consultar()
         return
@@ -203,7 +232,7 @@ export default defineComponent({
 
     return {
       centros, especialidades, medicos, centroId, especialidadId, medicoId, medicoIdEfectivo, fecha, resultado, seleccionada,
-      cargandoListas, consultando, error, fechaPermitida, fechaLarga, franjasVisibles,
+      cargandoListas, consultando, error, fechaPermitida, fechaLarga, franjasVisibles, feriadosDelMes, alNavegar,
       anotando, alCambiarCentro, alCambiarEspecialidad, consultar, elegir, anotarEnEspera
     }
   }

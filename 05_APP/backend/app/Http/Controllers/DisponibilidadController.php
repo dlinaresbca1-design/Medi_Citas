@@ -6,6 +6,7 @@ use App\Models\CentroMedico;
 use App\Models\Especialidad;
 use App\Models\Medico;
 use App\Services\DisponibilidadService;
+use App\Services\FeriadoService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -67,7 +68,19 @@ class DisponibilidadController extends Controller
         return response()->json(['data' => $medicos]);
     }
 
-    public function franjas(Request $request, DisponibilidadService $servicio): JsonResponse
+    /** RF-29: feriados entre dos fechas, para marcarlos en el calendario. */
+    public function feriados(Request $request, FeriadoService $feriados): JsonResponse
+    {
+        $datos = $request->validate([
+            'desde' => ['required', 'date_format:Y-m-d'],
+            'hasta' => ['required', 'date_format:Y-m-d', 'after_or_equal:desde'],
+        ]);
+        abort_if(Carbon::parse($datos['desde'])->diffInDays(Carbon::parse($datos['hasta'])) > 800, 422, 'El rango no puede superar dos años.');
+
+        return response()->json(['data' => $feriados->entre($datos['desde'], $datos['hasta'])]);
+    }
+
+    public function franjas(Request $request, DisponibilidadService $servicio, FeriadoService $feriados): JsonResponse
     {
         $datos = $request->validate(
             [
@@ -92,6 +105,7 @@ class DisponibilidadController extends Controller
         }
 
         $franjas = $servicio->franjasLibres($medico, $fecha);
+        $feriado = $feriados->feriadoDe($fecha); // BR-014
 
         return response()->json([
             'fecha' => $fecha->toDateString(),
@@ -102,7 +116,10 @@ class DisponibilidadController extends Controller
                 'centro_medico' => $medico->centroMedico->nombre,
             ],
             'franjas' => $franjas,
-            'mensaje' => $franjas === [] ? 'No hay franjas disponibles para esta fecha.' : null,
+            'feriado' => $feriado,
+            'mensaje' => $feriado !== null
+                ? FeriadoService::mensaje($fecha->toDateString(), $feriado)
+                : ($franjas === [] ? 'No hay franjas disponibles para esta fecha.' : null),
         ]);
     }
 }
