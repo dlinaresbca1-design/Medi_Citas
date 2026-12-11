@@ -1,5 +1,5 @@
 %% MediCita — Modelo entidad-relación (fuente del diagrama)
-%% Generado a partir de database/schema.sql (PostgreSQL 16+). 12 tablas (v1.3: lista_espera).
+%% Generado a partir de database/schema.sql (PostgreSQL 16+). 13 tablas (v1.3: lista_espera; v1.5: feriados).
 %% Renderizar: npx -p @mermaid-js/mermaid-cli mmdc -i diagrama-er.mmd -o diagrama-er.png -w 2400 -b white
 %% PK = clave primaria · FK = clave foránea · UK = única
 
@@ -25,6 +25,7 @@ erDiagram
     pacientes ||--o{ lista_espera : "se anota (RF-27)"
     medicos ||--o{ lista_espera : "lista de espera de"
     users ||--o{ lista_espera : "registra"
+    users |o--o{ feriados : "registra (RF-29)"
 
     roles {
         bigint id PK
@@ -163,6 +164,18 @@ erDiagram
         varchar(20) estado "activa, avisada, reservada, retirada"
         timestamp avisado_en
         bigint user_id FK "quién la registró"
+        timestamp created_at
+        timestamp updated_at
+    }
+
+    feriados {
+        bigint id PK
+        date fecha "UK parcial si vigente"
+        varchar(150) nombre
+        varchar(20) tipo "adicional o anulado"
+        varchar(100) norma "decreto"
+        boolean estado "TRUE = vigente"
+        bigint user_id FK
         timestamp created_at
         timestamp updated_at
     }

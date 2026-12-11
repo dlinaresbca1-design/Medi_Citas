@@ -28,6 +28,7 @@ Los tipos, longitudes, nulabilidad y valores por defecto de este documento se ex
 | 10 | [`atenciones`](#310-atenciones) | Información clínica vigente de una cita atendida. | RF-18, BR-007, BR-011, RNF-07 |
 | 11 | [`atencion_versiones`](#311-atencion_versiones) | Versiones anteriores de la información clínica: cada corrección conserva el registro previo. | RF-18, RNF-07 |
 | 12 | [`lista_espera`](#312-lista_espera) | Lista de espera de un médico y una fecha sin franjas libres (v1.3). Se avisa por correo al liberarse una franja. | RF-27, BR-008 |
+| 13 | [`feriados`](#313-feriados) | Cambios decretados al calendario de feriados de Bolivia (v1.5): feriados adicionales o anulación de un feriado de ley trasladado. Los feriados del DS 2750 los calcula la aplicación. | RF-29, BR-014, BR-008 |
 
 ## 3. Tablas
 
@@ -250,9 +251,30 @@ Lista de espera de un médico y una fecha sin franjas libres (v1.3). Se avisa po
 - `lista_espera_estado_check`: `CHECK (((estado)::text = ANY ((ARRAY['activa'::character varying, 'avisada'::character varying, 'reservada'::character varying, 'retirada'::character varying])::text[])))`
 - `lista_espera_vigente_unique`: índice único sobre `(paciente_id, medico_id, fecha) WHERE ((estado)::text = ANY ((ARRAY['activa'::character varying, 'avisada'::character varying])::text[]))`
 
+### 3.13 `feriados`
+
+Cambios decretados al calendario de feriados de Bolivia (v1.5): feriados adicionales o anulación de un feriado de ley trasladado. Los feriados del DS 2750 los calcula la aplicación. *Requisitos:* RF-29, BR-014, BR-008.
+
+| Campo | Tipo | Longitud | Nulo | Por defecto | Restricciones | Descripción |
+|---|---|---|---|---|---|---|
+| `id` | BIGINT | — | No | IDENTITY | PK | Identificador del cambio. |
+| `fecha` | DATE | — | No | — | UNIQUE parcial | Fecha afectada. |
+| `nombre` | VARCHAR | 150 | No | — | — | Nombre del feriado o motivo del cambio. |
+| `tipo` | VARCHAR | 20 | No | — | CHECK | adicional (la fecha también es feriado) o anulado (un feriado de ley que se trasladó y deja de serlo). |
+| `norma` | VARCHAR | 100 | Sí | — | — | Decreto o comunicado que dispone el cambio (por ejemplo, DS 5521). |
+| `estado` | BOOLEAN | — | No | true | UNIQUE parcial | TRUE = vigente; FALSE = desactivado (no se elimina, BR-008). |
+| `user_id` | BIGINT | — | Sí | — | FK → users.id | Administrador que registró el cambio (NULL en los cargados por la migración). |
+| `created_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de creación del registro (Laravel). |
+| `updated_at` | TIMESTAMP(0) | — | Sí | — | — | Fecha y hora de la última modificación (Laravel). |
+
+**Restricciones de tabla:**
+
+- `feriados_tipo_check`: `CHECK (((tipo)::text = ANY ((ARRAY['adicional'::character varying, 'anulado'::character varying])::text[])))`
+- `feriados_fecha_vigente_unique`: índice único sobre `(fecha) WHERE estado`
+
 ## 4. Normalización (3FN)
 
-El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las 12 tablas:
+El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las 13 tablas:
 
 **Primera forma normal (1FN).**
 - Todos los atributos son atómicos: nombres y apellidos van en columnas separadas, y la cita guarda fecha, hora de inicio y hora de fin por separado.
@@ -275,6 +297,7 @@ El modelo cumple la tercera forma normal. Se revisó cada forma normal sobre las
 | `citas.especialidad_id` y `citas.centro_medico_id` | Coinciden hoy con los del médico, pero registran la especialidad y el centro **en el momento de la reserva**. Si después el médico cambia de centro, la cita pasada no cambia (HU-013 §10). No dependen de `medico_id` a lo largo del tiempo, sino de la cita, y los reportes RF-21 y RF-22 los usan. |
 | `citas.hora_fin` | Se podría calcular con `hora_inicio` + la duración de franja del horario, pero esa duración puede cambiar. Guardar la hora de fin conserva la franja realmente reservada y la necesita la restricción `EXCLUDE` contra solapes. |
 | Nombres, correo y teléfono en `pacientes` y en `users` | Un paciente puede no tener cuenta (HU-005), así que sus datos personales no pueden vivir solo en `users`. Si tiene cuenta, la aplicación mantiene sincronizados los dos registros. Es una redundancia controlada y documentada. |
+| `feriados` no guarda los feriados de ley | Se calculan con reglas fijas (DS 2750 y DS 5483); guardarlos repetiría información derivable y obligaría a cargarlos cada año. La tabla solo guarda lo que no se puede calcular: los cambios decretados. |
 | `lista_espera` guarda `medico_id` y no el centro ni la especialidad | Se obtienen del médico; guardarlos repetiría datos sin necesidad. A diferencia de `citas`, una inscripción no es un dato histórico para reportes. |
 | `atencion_versiones` repite las columnas de `atenciones` | No es redundancia: cada fila es un hecho distinto (el contenido en una versión anterior), exigido por RF-18 y RNF-07. |
 
@@ -296,6 +319,7 @@ PostgreSQL crea automáticamente un índice para cada PK y cada UNIQUE. Además 
 | `citas_paciente_fecha_index` | `citas` | `btree (paciente_id, fecha)` | Mis citas e historial del paciente (RF-15, RF-20). |
 | `citas_recordatorio_pendiente_index` | `citas` | `btree (fecha) WHERE (((estado)::text = 'confirmada'::text) AND (recordatorio_enviado_en IS NULL))` | Índice parcial (`WHERE estado = 'confirmada' AND recordatorio_enviado_en IS NULL`): el envío diario de recordatorios (RF-26) lee solo las citas pendientes de mañana. |
 | `citas_user_id_index` | `citas` | `btree (user_id)` | Distinguir reservas propias y asistidas (RF-12) y FK sin índice propio. |
+| `feriados_fecha_vigente_unique` | `feriados` | `btree (fecha) WHERE estado` | **RF-29:** un solo cambio vigente por fecha en el calendario de feriados. Índice único **parcial** (`WHERE estado`): un cambio desactivado no impide registrar otro. |
 | `horarios_atencion_medico_dia_index` | `horarios_atencion` | `btree (medico_id, dia_semana)` | Calcular las franjas de un médico en un día (RF-09, RF-10). |
 | `lista_espera_medico_fecha_estado_index` | `lista_espera` | `btree (medico_id, fecha, estado)` | Buscar a los inscritos activos de un médico y una fecha cuando se libera una franja (RF-27). |
 | `lista_espera_paciente_fecha_index` | `lista_espera` | `btree (paciente_id, fecha)` | Página «Lista de espera» del paciente (RF-27). |
@@ -325,3 +349,4 @@ PostgreSQL crea automáticamente un índice para cada PK y cada UNIQUE. Además 
 | RF-25 Archivado diario | Comando `citas:archivar` del programador de Laravel |
 | RF-26 Recordatorio del día anterior | Comando `citas:recordar`, programado a las 18:00 |
 | RF-27 Anotarse solo sin franjas libres y avisar al liberarse una franja | `ListaEsperaService` (al cancelar o reprogramar) |
+| RF-29 / BR-014 Feriados de ley (DS 2750, traslado DS 5483, efeméride departamental) y rechazo de reservas en feriados | `FeriadoService` (combina el cálculo con la tabla `feriados`) |

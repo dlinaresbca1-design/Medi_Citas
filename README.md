@@ -17,7 +17,7 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 | Historias de usuario y tabla INVEST | [`docs/historias-usuario.md`](docs/historias-usuario.md) |
 | Modelo ER: diagrama, fuente y diccionario de datos | [`docs/modelo-er/`](docs/modelo-er/) — [`diagrama-er.png`](docs/modelo-er/diagrama-er.png), [`diagrama-er.mmd`](docs/modelo-er/diagrama-er.mmd), [`diccionario-datos.md`](docs/modelo-er/diccionario-datos.md) |
 | Base de datos | [`database/schema.sql`](database/schema.sql), [`database/seed.sql`](database/seed.sql), [`database/verificar.sql`](database/verificar.sql) |
-| Escenarios BDD | [`features/*.feature`](features/) (21 archivos, 168 escenarios) |
+| Escenarios BDD | [`features/*.feature`](features/) (22 archivos, 176 escenarios) |
 | Matriz de trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | Bitácora de uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
 | Aplicación (código fuente) | [`05_APP/`](05_APP/) |
@@ -106,6 +106,7 @@ El backend verifica el rol en cada petición (middleware `rol`). El frontend ade
 | **Historial y archivo** | HU-020, HU-025 | Historial de citas del último año; archivado automático diario de los registros con más de 1 año. | Paciente, Médico, Administrador |
 | **Reportes** | HU-021 a HU-023 | Reporte de citas por estado, médico y especialidad; reporte de pacientes atendidos por día, semana y mes; exportación a PDF y Excel (XLSX). | Administrador, Contabilidad |
 | **Mejoras v1.3** | HU-026 a HU-028 | **Recordatorio de cita:** correo el día anterior (comando `citas:recordar`, 18:00). **Lista de espera:** el paciente se anota si no hay franjas y recibe un correo cuando alguien cancela o reprograma. **Indicador de inasistencias:** tasa de «No asistió» por especialidad y médico. | Paciente, sistema / Administrador, Contabilidad |
+| **Feriados de Bolivia (v1.5)** | HU-029 | Feriados nacionales del DS 2750 calculados para cualquier año (con traslado al lunes, DS 5483) y efeméride departamental (La Paz, 16 de julio). En un feriado **nadie** puede reservar ni reprogramar: el calendario los muestra deshabilitados. El Administrador registra los cambios decretados cada año. | Todos / Administrador |
 
 ## 5. Estructura del repositorio
 
@@ -125,7 +126,7 @@ Medi_Citas/
 │   ├── agentes/                    Los 4 agentes (prompts) usados con la IA
 │   └── bdd/                        Casos de prueba, hallazgos, matriz por CA y validador
 ├── database/
-│   ├── schema.sql                  Estructura: 12 tablas, restricciones e índices
+│   ├── schema.sql                  Estructura: 13 tablas, restricciones e índices
 │   ├── seed.sql                    Datos de prueba realistas
 │   └── verificar.sql               Comprueba las reglas que garantiza la BD
 ├── features/
@@ -147,7 +148,7 @@ Requisitos: PostgreSQL 16+ con el cliente `psql` y un usuario con permiso para c
 # 1. Crear una base vacía
 createdb -U postgres -E UTF8 db_MediCitas
 
-# 2. Estructura: 12 tablas, claves, restricciones, índices y comentarios
+# 2. Estructura: 13 tablas, claves, restricciones, índices y comentarios
 psql -U postgres -d db_MediCitas -v ON_ERROR_STOP=1 -f database/schema.sql
 
 # 3. Datos de prueba
@@ -171,10 +172,11 @@ En Windows, si `psql` no está en el PATH, usa la ruta completa (por ejemplo, `"
 | Citas | 22: 8 confirmadas, 8 atendidas, 2 canceladas, 2 no asistió, 2 reprogramadas (2 archivadas) |
 | Atenciones / versiones | 8 / 2 |
 | Lista de espera (v1.3) | 4 inscripciones, una por estado; 7 citas con el recordatorio ya enviado |
+| Feriados decretados (v1.5) | 5 cambios de 2026 (DS 5521); los feriados de ley los calcula la aplicación |
 
 Usuarios de prueba (contraseña de todos: `Clave#2027`): `admin` (Administrador), `mgarcia` y `ehuanca` (Personal administrativo), `lpaz`, `arojas`, `jquispe`, `smamani`, `rvargas` y `cflores` (Médicos), `crios` (Contabilidad), `jperez`, `lcondori`, `mtorrez`, `vgutierrez` y `dalanoca` (Pacientes). Son datos solo para desarrollo y pruebas.
 
-**`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar siete reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
+**`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar ocho reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
 
 El diseño del modelo (diccionario de datos, normalización a 3FN y justificación de los índices) está en [`docs/modelo-er/diccionario-datos.md`](docs/modelo-er/diccionario-datos.md).
 
@@ -195,11 +197,11 @@ Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-
 
 | Comando | Resultado |
 |---|---|
-| `npm run bdd:validar` | 21 archivos, 168 escenarios, 57 esquemas, 221 filas de ejemplos; 0 errores; 298 de 299 criterios de aceptación cubiertos |
-| `npm run bdd:dry` | 332 escenarios y 1959 pasos analizados, 0 errores de sintaxis |
-| `npm run bdd` | 332 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
+| `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas de ejemplos; 0 errores; 306 de 307 criterios de aceptación cubiertos |
+| `npm run bdd:dry` | 346 escenarios y 2039 pasos analizados, 0 errores de sintaxis |
+| `npm run bdd` | 346 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
 
-Cucumber cuenta 332 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
+Cucumber cuenta 346 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
 
 ## 8. Arquitectura de la aplicación
 
@@ -247,7 +249,7 @@ flowchart LR
 
 **Modelo de datos**
 
-El modelo de 12 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
+El modelo de 13 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
 
 ## 9. Tecnologías
 
@@ -373,6 +375,7 @@ Publica `05_APP/frontend/dist/spa` y la API (`05_APP/backend/public`) bajo el **
 | `APP_URL` | `http://localhost:8000` | URL del backend |
 | `FRONTEND_URL` | `http://localhost:9005` | URL del frontend (para el enlace de restablecer contraseña) |
 | `APP_LOCALE` | `es` | Idioma (el SRS pide español de Bolivia) |
+| `FERIADOS_DEPARTAMENTO` | `La Paz` | Departamento de los centros: agrega su efeméride departamental al calendario de feriados. Vacío = solo feriados nacionales (`config/feriados.php`) |
 | `DB_CONNECTION` | `pgsql` | Motor de base de datos |
 | `DB_HOST` / `DB_PORT` | `127.0.0.1` / `5432` | Servidor PostgreSQL |
 | `DB_DATABASE` | `db_MediCitas` | Nombre de la base de datos |
@@ -419,7 +422,7 @@ cd 05_APP/backend
 composer test        # o: php artisan test
 ```
 
-Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 192 pruebas pasan en SQLite y en PostgreSQL 16 (11/12/2026).
+Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 200 pruebas pasan en SQLite y en PostgreSQL 16 (11/12/2026).
 
 ### Frontend
 
@@ -441,11 +444,12 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 | Base de datos: `schema.sql`, `seed.sql` y `verificar.sql` | ✅ Probados en PostgreSQL 16.15 |
 | Especificación BDD (Gherkin) y trazabilidad | ✅ Completada; ejecutable con Cucumber |
 | Mejoras v1.3: recordatorio, lista de espera, agenda del día e indicador de inasistencias | ✅ Implementadas y probadas |
+| Feriados de Bolivia (v1.5) | ✅ Implementado y probado |
 | Bitácora de IA | ✅ Completada (faltan los modelos de las etapas 1 a 5) |
 | Backend: API de los 8 módulos | ✅ Implementado |
 | Frontend: pantallas de los 8 módulos | ✅ Implementado |
 | Pruebas automatizadas del backend | 🟡 Pruebas Feature por módulo; falta ampliar la cobertura |
-| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 332 escenarios quedan *undefined*) |
+| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 346 escenarios quedan *undefined*) |
 | Despliegue en producción (hosting, HTTPS, correo SMTP) | ⏳ Pendiente |
 
 **Avance por módulo**
@@ -461,6 +465,7 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 | Historial y archivo | ✅ | ✅ |
 | Reportes y exportación | ✅ | ✅ |
 | Mejoras v1.3 | ✅ | ✅ |
+| Feriados de Bolivia | ✅ | ✅ |
 
 **Pendientes conocidos**
 

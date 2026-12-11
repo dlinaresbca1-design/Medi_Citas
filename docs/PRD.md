@@ -1,10 +1,10 @@
 # SRS/PRD — MediCita: Sistema de Gestión de Citas Médicas
 
-**Versión:** v1.4 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8; v1.4: motivo opcional en RF-11) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
+**Versión:** v1.5 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8; v1.4: motivo opcional en RF-11; v1.5: feriados de Bolivia, sección 3.9) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
 
 **Leyenda de fuentes:** **\[P\]** proporcionada · **\[I\]** inferida · **\[PR\]** propuesta del agente, aceptada por el estudiante en la revisión · **\[PEND\]** pendiente de definición.
 
-**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)** · **v1.4 el paciente reserva sin indicar el motivo de la consulta (RF-11); en la reserva asistida es opcional**.
+**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)** · **v1.4 el paciente reserva sin indicar el motivo de la consulta (RF-11); en la reserva asistida es opcional** · **v1.5 feriados de Bolivia: RF-29 y BR-014 (sección 3.9)**.
 
 ---
 
@@ -208,6 +208,7 @@ Administrador ──┘
 | BR-011 | La información clínica solo puede ser vista por el médico que atendió la cita; no la ven el paciente, otros médicos ni otros roles, incluido el Administrador. | \[P\] |
 | BR-012 | Los reportes solo los consultan y exportan el Administrador y Contabilidad. | \[P\] |
 | BR-013 | Los reportes y listados para Contabilidad incluyen solo cifras y listados sin información clínica. | \[P\] |
+| BR-014 | En un feriado de Bolivia (nacional, departamental del centro o decretado) no se reservan ni reprograman citas, para ningún rol: el centro está cerrado. | \[P\] (v1.5) |
 
 ## 3.1 Acceso y usuarios (F-01, F-02)
 
@@ -369,13 +370,20 @@ La revisión del segundo parcial sugirió cuatro mejoras opcionales. Se incorpor
 
 **Mejora de RF-17 — Agenda del día.** La agenda del médico muestra además un resumen del día (por atender, atendidas, no asistió, canceladas o reprogramadas), destaca al siguiente paciente por atender y, si el día mostrado es hoy, se actualiza sola cada minuto. Los botones «Atendido» (abre el registro de la atención, RF-18) y «No asistió» (RF-19) siguen en cada cita que ya comenzó. Prioridad: Could.
 
+## 3.9 Feriados de Bolivia (v1.5)
+
+**RF-29 — Feriados de Bolivia.** Actor: sistema; Administrador (cambios decretados) · Prioridad: Must · Verif.: P · Traz.: F-07, F-08, F-09 → O-02, O-04 → P-02
+
+- **Proceso:** el sistema calcula los feriados nacionales del DS 2750 (1 de enero, 22 de enero, lunes y martes de Carnaval, Viernes Santo, 1 de mayo, Corpus Christi, 21 de junio, 6 de agosto, 2 de noviembre y 25 de diciembre; los móviles, a partir del domingo de Pascua), los traslada al lunes si caen en domingo (DS 5483; salvo Carnaval, Viernes Santo y Corpus Christi) y suma la efeméride del departamento de los centros (La Paz: 16 de julio). El Administrador registra los cambios que decreta el Gobierno cada año (feriados adicionales o traslados); no se eliminan, se desactivan. En un feriado no hay franjas disponibles y se rechazan la reserva, la reserva asistida, la reprogramación y la inscripción en la lista de espera. **BR:** BR-008, BR-012, BR-014.
+- **Aceptación:** DADO que el 26/03/2027 es Viernes Santo, CUANDO un paciente o el Personal administrativo intenta reservar ese día, ENTONCES el sistema lo rechaza indicando el feriado y el calendario muestra la fecha deshabilitada.
+
 ## 3.7 Priorización MoSCoW
 
 La prioridad Alta del SRS original pasa a **Must** y la Media a **Should**. Los requisitos no funcionales no tenían prioridad: se asignó **Must** a los que protegen datos o sostienen las reglas críticas (seguridad, unicidad de citas, respaldo, idioma y navegadores) y **Should** a los de calidad que no bloquean la entrega. **\[PR\]**
 
 | Categoría | Requisitos funcionales | Requisitos no funcionales |
 | --- | --- | --- |
-| **Must** (17 RF, 10 RNF) | RF-01 Iniciar y cerrar sesión<br>RF-02 Restringir acceso por rol<br>RF-03 Gestionar usuarios<br>RF-04 Autorregistro y actualización de datos del paciente<br>RF-05 Registrar y editar pacientes (asistido)<br>RF-06 Gestionar centros médicos<br>RF-07 Gestionar especialidades<br>RF-08 Gestionar médicos<br>RF-09 Gestionar horarios de atención<br>RF-10 Consultar disponibilidad<br>RF-11 Reservar cita<br>RF-12 Reservar cita asistida<br>RF-13 Cancelar cita<br>RF-14 Reprogramar cita<br>RF-15 Consultar mis citas<br>RF-17 Consultar agenda del médico<br>RF-18 Registrar atención médica | RNF-01 Reserva en máximo 5 minutos<br>RNF-03 Contraseñas con hash<br>RNF-04 HTTPS<br>RNF-05 Captcha en el login del paciente<br>RNF-06 Enlace de restablecimiento de un solo uso<br>RNF-08 Sin citas duplicadas bajo concurrencia<br>RNF-09 Respaldo diario<br>RNF-10 Interfaz en español (Bolivia)<br>RNF-11 Chrome y Edge<br>RNF-14 Captcha accesible |
+| **Must** (18 RF, 10 RNF) | RF-01 Iniciar y cerrar sesión<br>RF-02 Restringir acceso por rol<br>RF-03 Gestionar usuarios<br>RF-04 Autorregistro y actualización de datos del paciente<br>RF-05 Registrar y editar pacientes (asistido)<br>RF-06 Gestionar centros médicos<br>RF-07 Gestionar especialidades<br>RF-08 Gestionar médicos<br>RF-09 Gestionar horarios de atención<br>RF-10 Consultar disponibilidad<br>RF-11 Reservar cita<br>RF-12 Reservar cita asistida<br>RF-13 Cancelar cita<br>RF-14 Reprogramar cita<br>RF-15 Consultar mis citas<br>RF-17 Consultar agenda del médico<br>RF-18 Registrar atención médica<br>RF-29 Feriados de Bolivia (v1.5) | RNF-01 Reserva en máximo 5 minutos<br>RNF-03 Contraseñas con hash<br>RNF-04 HTTPS<br>RNF-05 Captcha en el login del paciente<br>RNF-06 Enlace de restablecimiento de un solo uso<br>RNF-08 Sin citas duplicadas bajo concurrencia<br>RNF-09 Respaldo diario<br>RNF-10 Interfaz en español (Bolivia)<br>RNF-11 Chrome y Edge<br>RNF-14 Captcha accesible |
 | **Should** (8 RF, 4 RNF) | RF-16 Buscar y consultar citas<br>RF-19 Marcar inasistencia<br>RF-20 Consultar historial de citas<br>RF-21 Reporte de citas<br>RF-22 Reporte de pacientes atendidos<br>RF-23 Exportar reportes<br>RF-24 Restablecer contraseña por correo<br>RF-25 Archivar registros vencidos | RNF-02 Respuesta en máximo 3 segundos<br>RNF-07 Registro de cambios en información clínica<br>RNF-12 Diseño adaptable<br>RNF-13 Disponibilidad 99 % mensual |
 | **Could** (3 RF, implementados en v1.3) | RF-26 Recordatorio de cita<br>RF-27 Lista de espera<br>RF-28 Indicador de inasistencias<br>Mejora de RF-17: agenda del día | — |
 | **Won't (v1)** | Notificaciones por SMS, WhatsApp o dentro de la aplicación<br>Reserva automática de la franja liberada para la lista de espera<br>Integraciones con sistemas externos (salvo el correo)<br>Consulta del archivo (registros de más de 1 año)<br>Aplicaciones móviles nativas<br>Entrega de la historia clínica al paciente<br>Facturación y pagos | — |

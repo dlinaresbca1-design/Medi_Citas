@@ -69,3 +69,8 @@ No se modificó ninguna fuente.
 - El paciente ya no indica el motivo al reservar (HU-011 RN-07 y CA-13).
 - `reservar_cita.feature`: los escenarios del paciente ya no escriben un motivo; se quita la fila «indicar el motivo» de BDD-CIT-011-10 y se agrega BDD-CIT-011-13.
 - Totales: 168 escenarios, 298/299 CA cubiertos; Cucumber: 332 escenarios, 0 errores de sintaxis.
+
+## 11/12/2026 — Feriados de Bolivia (v1.5)
+
+- Nuevo `features/feriados.feature`: 8 escenarios (3 esquemas, 9 filas) para RF-29 y BR-014 (HU-029, CA-01 a CA-08).
+- Totales: 22 archivos, 176 escenarios, 306/307 CA cubiertos; Cucumber: 346 escenarios, 0 errores de sintaxis.
