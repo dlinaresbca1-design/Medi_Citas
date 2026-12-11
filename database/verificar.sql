@@ -4,7 +4,7 @@
 --    psql -U postgres -d db_MediCitas -f database/verificar.sql
 --  Cada prueba intenta violar una regla. Todo corre dentro de una
 --  transacción que termina en ROLLBACK, así que no modifica los datos.
---  Debe mostrar solo líneas "OK" (siete).
+--  Debe mostrar solo líneas "OK" (ocho).
 -- =====================================================================
 
 \echo '== Conteo de registros'
@@ -18,7 +18,8 @@ UNION ALL SELECT 'horarios_atencion', count(*) FROM horarios_atencion
 UNION ALL SELECT 'citas', count(*) FROM citas
 UNION ALL SELECT 'atenciones', count(*) FROM atenciones
 UNION ALL SELECT 'atencion_versiones', count(*) FROM atencion_versiones
-UNION ALL SELECT 'lista_espera', count(*) FROM lista_espera;
+UNION ALL SELECT 'lista_espera', count(*) FROM lista_espera
+UNION ALL SELECT 'feriados (cambios decretados)', count(*) FROM feriados;
 
 \echo '== Citas por estado'
 SELECT estado, count(*) AS citas, count(archivado_en) AS archivadas
@@ -104,6 +105,14 @@ BEGIN
         RAISE NOTICE 'FALLA  RF-27: se aceptó una inscripción duplicada en la lista de espera';
     EXCEPTION WHEN unique_violation THEN
         RAISE NOTICE 'OK     RF-27: una inscripción vigente por paciente, médico y fecha';
+    END;
+
+    -- RF-29: un solo cambio vigente por fecha en el calendario de feriados
+    BEGIN
+        INSERT INTO feriados (fecha, nombre, tipo) SELECT fecha, 'duplicado', 'adicional' FROM feriados WHERE estado LIMIT 1;
+        RAISE NOTICE 'FALLA  RF-29: se aceptó un segundo cambio vigente para la misma fecha';
+    EXCEPTION WHEN unique_violation THEN
+        RAISE NOTICE 'OK     RF-29: un cambio vigente por fecha en el calendario de feriados';
     END;
 END $$;
 ROLLBACK;

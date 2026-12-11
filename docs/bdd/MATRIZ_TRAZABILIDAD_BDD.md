@@ -36,6 +36,7 @@ Fuentes: SRS/PRD MediCita v1.3, HU-001 a HU-028 (`docs/historias-usuario.md`; RF
 | RF-26 | HU-026 | Recordatorio de cita | Could | 4 | 4 | CUBIERTO | BDD-MEJ-026-01, BDD-MEJ-026-02, BDD-MEJ-026-03 | — | Mejora v1.3 |
 | RF-27 | HU-027 | Lista de espera | Could | 6 | 6 | CUBIERTO | BDD-MEJ-027-01, BDD-MEJ-027-02, BDD-MEJ-027-03, BDD-MEJ-027-04, BDD-MEJ-027-05, BDD-MEJ-027-06 | — | Mejora v1.3 |
 | RF-28 | HU-028 | Indicador de inasistencias | Could | 3 | 3 | CUBIERTO | BDD-MEJ-028-01, BDD-MEJ-028-02, BDD-MEJ-028-03 | — | Mejora v1.3 |
+| RF-29 | HU-029 | Feriados de Bolivia | Must | 8 | 8 | CUBIERTO | BDD-FER-029-01, BDD-FER-029-02, BDD-FER-029-03, BDD-FER-029-04, BDD-FER-029-05, BDD-FER-029-06, BDD-FER-029-07, BDD-FER-029-08 | — | v1.5 |
 
 **Cobertura documental de requisitos funcionales:** 25 / 25 = 100 % (RF con al menos un escenario válido / RF aplicables).  
 **Cobertura documental de criterios de aceptación:** 282 / 283 = 99.6 %. De los cubiertos, 28 dependen de un supuesto o de un dato pendiente y figuran como PENDIENTE DE VALIDACIÓN.

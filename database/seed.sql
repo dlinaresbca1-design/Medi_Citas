@@ -21,6 +21,9 @@
 --    (correcciones, RF-18).
 --  * v1.3: 7 recordatorios ya enviados (RF-26) y 4 inscripciones en la
 --    lista de espera, una por estado (RF-27).
+--  * v1.5: cambios decretados al calendario de feriados de 2026 (DS 5521).
+--    Las citas usan fechas relativas: si una semana cae en un feriado, la
+--    base la acepta igual (la regla BR-014 la aplica la aplicación).
 --
 --  Fechas relativas
 --  ---------------------------------------------------------------------
@@ -240,7 +243,19 @@ INSERT INTO lista_espera (id, paciente_id, medico_id, fecha, estado, avisado_en,
 
 
 -- ---------------------------------------------------------------------
--- 10. Ajustar las secuencias de identidad después de los id explícitos
+-- 10. Feriados decretados (RF-29): gestión 2026, DS 5521. Los feriados del
+--     DS 2750 no se cargan: los calcula la aplicación.
+-- ---------------------------------------------------------------------
+INSERT INTO feriados (id, fecha, nombre, tipo, norma, estado, user_id, created_at, updated_at) VALUES
+ (1, DATE '2026-01-02', 'Año Nuevo (ampliación)',                                          'adicional', 'Comunicado del Ministerio de Trabajo', TRUE, 1, now(), now()),
+ (2, DATE '2026-01-22', 'Día de la Creación del Estado Plurinacional (trasladado al 23/01)', 'anulado',   'DS 5521', TRUE, 1, now(), now()),
+ (3, DATE '2026-01-23', 'Día de la Creación del Estado Plurinacional (traslado)',          'adicional', 'DS 5521', TRUE, 1, now(), now()),
+ (4, DATE '2026-06-05', 'Feriado adicional de Corpus Christi',                             'adicional', 'DS 5521', TRUE, 1, now(), now()),
+ (5, DATE '2026-08-07', 'Feriado adicional de la Independencia',                           'adicional', 'DS 5521', TRUE, 1, now(), now());
+
+
+-- ---------------------------------------------------------------------
+-- 11. Ajustar las secuencias de identidad después de los id explícitos
 -- ---------------------------------------------------------------------
 DO $$
 BEGIN
@@ -255,6 +270,7 @@ BEGIN
     PERFORM setval(pg_get_serial_sequence('atenciones', 'id'),         (SELECT max(id) FROM atenciones));
     PERFORM setval(pg_get_serial_sequence('atencion_versiones', 'id'), (SELECT max(id) FROM atencion_versiones));
     PERFORM setval(pg_get_serial_sequence('lista_espera', 'id'), (SELECT max(id) FROM lista_espera));
+    PERFORM setval(pg_get_serial_sequence('feriados', 'id'), (SELECT max(id) FROM feriados));
 END $$;
 
 COMMIT;

@@ -40,6 +40,7 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 | **RF-26** Recordatorio de cita (Could, v1.3) | HU-026 | `mejoras.feature`: BDD-MEJ-026-01, BDD-MEJ-026-02, BDD-MEJ-026-03 | citas (recordatorio_enviado_en), pacientes, users, medicos, especialidades, centros_medicos |
 | **RF-27** Lista de espera (Could, v1.3) | HU-027 | `mejoras.feature`: BDD-MEJ-027-01, BDD-MEJ-027-02, BDD-MEJ-027-03, BDD-MEJ-027-04, BDD-MEJ-027-05, BDD-MEJ-027-06 | lista_espera, pacientes, medicos, horarios_atencion, citas, users |
 | **RF-28** Indicador de inasistencias (Could, v1.3) | HU-028 | `mejoras.feature`: BDD-MEJ-028-01, BDD-MEJ-028-02, BDD-MEJ-028-03 | citas, medicos, especialidades, centros_medicos |
+| **RF-29** Feriados de Bolivia (Must, v1.5) | HU-029 | `feriados.feature`: BDD-FER-029-01, BDD-FER-029-02, BDD-FER-029-03, BDD-FER-029-04, BDD-FER-029-05, BDD-FER-029-06, BDD-FER-029-07, BDD-FER-029-08 | feriados, citas, horarios_atencion, lista_espera, users |
 
 ## 2. Requisitos no funcionales
 
@@ -64,7 +65,7 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 
 | Elemento | Cobertura |
 |---|---|
-| Requisitos funcionales con historia y escenarios | 28 de 28 (RF-26 a RF-28: mejoras v1.3) |
+| Requisitos funcionales con historia y escenarios | 29 de 29 (RF-26 a RF-28: mejoras v1.3; RF-29: feriados, v1.5) |
 | Requisitos no funcionales con escenario | 8 de 14 (el resto se verifica por inspección, demostración o monitoreo, según la sección 4 del PRD) |
-| Criterios de aceptación con escenario | 298 de 299 (CA-016-06 bloqueado por el hallazgo H-04) |
-| Tablas del modelo usadas por al menos un requisito | 12 de 12 |
+| Criterios de aceptación con escenario | 306 de 307 (CA-016-06 bloqueado por el hallazgo H-04) |
+| Tablas del modelo usadas por al menos un requisito | 13 de 13 |

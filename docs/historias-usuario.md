@@ -1,6 +1,6 @@
 # Historias de usuario — MediCita
 
-Este documento reúne las 28 historias de usuario del sistema: HU-001 a HU-025 de la versión 1 y HU-026 a HU-028, las mejoras de la v1.3 (PRD, sección 3.8), agrupadas por módulo. Se derivan del [PRD](PRD.md) y cada una indica su requisito de origen (RF-xx / RNF-xx), su prioridad MoSCoW, sus reglas de negocio, sus criterios de aceptación y su escenario Gherkin.
+Este documento reúne las 29 historias de usuario del sistema: HU-001 a HU-025 de la versión 1, HU-026 a HU-028 (mejoras de la v1.3, PRD sección 3.8) y HU-029 (feriados de Bolivia, v1.5, PRD sección 3.9), agrupadas por módulo. Se derivan del [PRD](PRD.md) y cada una indica su requisito de origen (RF-xx / RNF-xx), su prioridad MoSCoW, sus reglas de negocio, sus criterios de aceptación y su escenario Gherkin.
 
 ## Evaluación INVEST
 
@@ -11,7 +11,7 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 - **V — Valiosa:** el «para» de cada historia nombra el beneficio para el actor o para el centro médico.
 - **E — Estimable:** todas tienen estimación en Story Points con su justificación.
 - **S — Pequeña:** cabe en una iteración (≤ 5 SP). HU-011 (8 SP) es la más grande; si hiciera falta, se puede dividir en «reservar» y «garantizar unicidad bajo concurrencia».
-- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (298 de 299; CA-016-06 está bloqueado por un hallazgo abierto).
+- **T — Testeable:** cada criterio de aceptación tiene al menos un escenario Gherkin en `features/` (306 de 307; CA-016-06 está bloqueado por un hallazgo abierto).
 
 | HU | Título | Requisito | MoSCoW | I | N | V | E | S | T |
 |---|---|---|---|---|---|---|---|---|---|
@@ -43,6 +43,7 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 | HU-026 | Recordatorio de cita | RF-26 | Could | ⚠️ datos de HU-011 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 4 CA |
 | HU-027 | Lista de espera | RF-27 | Could | ⚠️ datos de HU-010, HU-013 | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 6 CA |
 | HU-028 | Indicador de inasistencias | RF-28 | Could | ⚠️ datos de HU-018, HU-019 | ✅ | ✅ | ✅ 3 SP | ✅ | ✅ 3 CA |
+| HU-029 | Feriados de Bolivia | RF-29 | Must | ✅ | ✅ | ✅ | ✅ 5 SP | ✅ | ✅ 8 CA |
 
 ## Índice por módulo
 
@@ -95,6 +96,10 @@ Cada historia se evaluó con los seis criterios INVEST. ✅ = cumple · ⚠️ =
 - [HU-026 — Recordatorio de cita](#hu-026--recordatorio-de-cita)
 - [HU-027 — Lista de espera](#hu-027--lista-de-espera)
 - [HU-028 — Indicador de inasistencias](#hu-028--indicador-de-inasistencias)
+
+**Módulo Feriados (v1.5)**
+
+- [HU-029 — Feriados de Bolivia](#hu-029--feriados-de-bolivia)
 
 ---
 
@@ -7571,3 +7576,128 @@ Escenarios `BDD-MEJ-028-01` a `BDD-MEJ-028-03` en `features/mejoras.feature`.
 ### 12. Información pendiente de definición
 
 - Si el indicador debe exportarse a PDF o Excel como los reportes de HU-023. **[PEND]**
+
+---
+
+## HU-029 — Feriados de Bolivia
+
+> **Como** centro médico,
+> **quiero** que el sistema use el calendario de feriados de Bolivia,
+> **para** que nadie reserve ni reprograme citas en días en que los centros no atienden.
+
+**Leyenda de fuentes:** **[P]** dato proporcionado · **[PR]** propuesta aceptada · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
+
+---
+
+### 1. Identificación
+
+| Campo | Valor |
+|---|---|
+| ID | HU-029 |
+| Título | Feriados de Bolivia |
+| Módulo | Feriados (v1.5) |
+| Actor principal | Sistema; Administrador (cambios decretados) |
+| Prioridad (MoSCoW) | Must **[P]** (RF-29, pedido del 11/12/2026) |
+| Estimación | 5 Story Points — *Justificación:* cálculo de feriados fijos y móviles con traslado, una tabla de cambios decretados, validación en reserva, reprogramación y lista de espera, calendario y pantalla de administración. **[I]** |
+| Dependencias | Ver sección 6 |
+| Estado | Implementada (v1.5) |
+
+**Trazabilidad:** RF-29 · BR-014 · F-07, F-08, F-09 → O-02, O-04 → P-02 · DS 2750, DS 5483, DS 5521.
+
+---
+
+### 3. Precondiciones
+
+- Los centros médicos atienden en el departamento configurado (por defecto, La Paz).
+
+---
+
+### 4. Reglas de negocio
+
+#### RN-01 — Feriados nacionales (DS 2750)
+Son feriados el 1 de enero, el 22 de enero, el lunes y martes de Carnaval, el Viernes Santo, el 1 de mayo, Corpus Christi, el 21 de junio, el 6 de agosto, el 2 de noviembre y el 25 de diciembre. Carnaval, Viernes Santo y Corpus Christi se calculan a partir del domingo de Pascua. **[P]**
+
+#### RN-02 — Traslado al lunes (DS 5483)
+Si un feriado cae en domingo, se traslada al lunes siguiente, salvo Carnaval, Viernes Santo y Corpus Christi. **[P]**
+
+#### RN-03 — Efeméride departamental
+Se suma la efeméride del departamento de los centros (La Paz: 16 de julio), con la misma regla de traslado. **[P]**
+
+#### RN-04 — Cambios decretados
+El Administrador registra los cambios que decreta el Gobierno cada año: un feriado adicional o la anulación de un feriado de ley que se trasladó. Los cambios no se eliminan: se desactivan (BR-008). **[PR]**
+
+#### RN-05 — Centro cerrado (BR-014)
+En un feriado nadie reserva ni reprograma citas, ni se anota en la lista de espera: ni el paciente ni el Personal administrativo. **[P]**
+
+---
+
+### 5. Descripción funcional
+
+1. **Qué hace:** calcula los feriados de cualquier año, los deshabilita en el calendario de reserva y rechaza las reservas, reprogramaciones e inscripciones en la lista de espera para esas fechas.
+2. **Pantalla del Administrador:** «Feriados de Bolivia» muestra el calendario del año con su origen (nacional, departamental o decretado) y las citas confirmadas que caen en un feriado, y permite registrar o desactivar cambios decretados.
+3. **Resultado ante error:** se informa que la fecha es feriado y se pide elegir otra.
+
+---
+
+### 6. Dependencias
+
+| Dependencia | Motivo |
+|---|---|
+| HU-010 | Un feriado no tiene franjas disponibles. |
+| HU-011, HU-012, HU-014 | La reserva, la reserva asistida y la reprogramación rechazan un feriado. |
+| HU-027 | No se puede anotar en la lista de espera de un feriado. |
+
+---
+
+### 7. Criterios de aceptación
+
+#### CA-01 — Calendario de feriados del año
+**Dado que** se consulta el año 2027 con el departamento La Paz
+**Cuando** el sistema calcula los feriados
+**Entonces** incluye los 10 feriados nacionales, con Carnaval el 8 y 9 de febrero, Viernes Santo el 26 de marzo y Corpus Christi el 27 de mayo, más el 16 de julio.
+
+#### CA-02 — Traslado al lunes
+**Dado que** un feriado trasladable cae en domingo
+**Cuando** el sistema calcula los feriados
+**Entonces** el feriado pasa al lunes siguiente.
+
+#### CA-03 — Cambios decretados
+**Dado que** el DS 5521 trasladó el 22 de enero de 2026 al 23 y agregó el 5 de junio y el 7 de agosto
+**Cuando** se consultan los feriados de 2026
+**Entonces** el 22 de enero no es feriado y el 23 de enero, el 5 de junio y el 7 de agosto sí.
+
+#### CA-04 — Nadie reserva en un feriado
+**Dado que** una fecha es feriado
+**Cuando** el paciente o el Personal administrativo intenta reservar
+**Entonces** el sistema lo rechaza indicando el feriado y no registra la cita.
+
+#### CA-05 — Un feriado no tiene franjas
+**Dado que** una fecha es feriado
+**Cuando** se consulta la disponibilidad
+**Entonces** no se muestran franjas y el calendario la presenta deshabilitada.
+
+#### CA-06 — Ni reprogramar ni lista de espera
+**Dado que** una fecha es feriado
+**Cuando** se intenta reprogramar una cita a esa fecha o anotarse en su lista de espera
+**Entonces** el sistema lo rechaza y la cita no cambia.
+
+#### CA-07 — Registrar un cambio decretado
+**Dado que** el Gobierno decreta un feriado adicional
+**Cuando** el Administrador lo registra
+**Entonces** la fecha deja de admitir reservas y se avisa cuántas citas confirmadas hay ese día; si desactiva el cambio, la fecha vuelve a ser hábil.
+
+#### CA-08 — Validaciones y permisos
+**Dado que** el Administrador intenta anular una fecha que no es feriado de ley, o agregar una que ya lo es, o un usuario sin rol Administrador intenta gestionar feriados
+**Cuando** envía la solicitud
+**Entonces** el sistema la rechaza.
+
+---
+
+### 11. Gherkin / BDD
+
+Escenarios `BDD-FER-029-01` a `BDD-FER-029-08` en `features/feriados.feature`.
+
+### 12. Información pendiente de definición
+
+- Si los centros de otros departamentos deben usar su propia efeméride (hoy se configura un solo departamento, `FERIADOS_DEPARTAMENTO`). **[PEND]**
+- Qué hacer con las citas confirmadas cuando se decreta un feriado nuevo: hoy se avisa al Administrador para que el Personal administrativo las reprograme. **[PEND]**
