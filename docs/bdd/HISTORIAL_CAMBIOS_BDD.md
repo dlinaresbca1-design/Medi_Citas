@@ -63,3 +63,9 @@ No se modificó ninguna fuente.
 
 - Nuevo `features/mejoras.feature`: 14 escenarios (2 esquemas, 6 filas) para RF-26 (recordatorio), RF-27 (lista de espera), RF-28 (indicador de inasistencias) y la agenda del día de RF-17 (CA-017-13 y CA-017-14).
 - Totales: 21 archivos, 167 escenarios, 297/298 CA cubiertos; Cucumber analiza 332 escenarios sin errores de sintaxis.
+
+## 11/12/2026 — Motivo de la consulta opcional
+
+- El paciente ya no indica el motivo al reservar (HU-011 RN-07 y CA-13).
+- `reservar_cita.feature`: los escenarios del paciente ya no escriben un motivo; se quita la fila «indicar el motivo» de BDD-CIT-011-10 y se agrega BDD-CIT-011-13.
+- Totales: 168 escenarios, 298/299 CA cubiertos; Cucumber: 332 escenarios, 0 errores de sintaxis.

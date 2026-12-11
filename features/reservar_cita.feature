@@ -1,5 +1,5 @@
 # language: es
-# Fuentes: HU-011 (CA-01..CA-12), HU-012 (CA-01..CA-11), HU-013 CA-08, HU-019 CA-07
+# Fuentes: HU-011 (CA-01..CA-13), HU-012 (CA-01..CA-11), HU-013 CA-08, HU-019 CA-07
 # SRS: RF-11, RF-12, BR-001, BR-002, BR-006, BR-009, RNF-01, RNF-08
 # database/schema.sql: citas (estado 'confirmada' al crear; índice único parcial (paciente_id, fecha)
 #   para BR-001; EXCLUDE de solape por médico para BR-002; citas.user_id = quien registra)
@@ -22,7 +22,7 @@ Característica: Reservar cita (directa y asistida)
     @BDD-CIT-011-01 @HU-011 @CA-011-01 @CA-011-12 @positivo @must
     Escenario: El paciente reserva una cita
       Dado que la paciente "Ana Rojas" inició sesión y no tiene citas el "22/03/2027"
-      Cuando reserva con "Luis Paz" el "22/03/2027" a las "09:00" con el motivo "Control anual" y confirma
+      Cuando reserva con "Luis Paz" el "22/03/2027" a las "09:00" y confirma
       Entonces existe una cita "Confirmada" de "Ana Rojas" con "Luis Paz" el "22/03/2027" a las "09:00"
       Y se muestra la confirmación con centro, médico, especialidad, fecha y hora
       Y la cita está registrada a nombre de "Ana Rojas"
@@ -61,7 +61,7 @@ Característica: Reservar cita (directa y asistida)
     Escenario: Citas en días distintos permitidas
       Dado que "Ana Rojas" tiene una cita "Confirmada" con "Luis Paz" el "22/03/2027" a las "08:00"
       Y la paciente "Ana Rojas" inició sesión
-      Cuando reserva con "Luis Paz" el "29/03/2027" a las "08:00" con el motivo "Seguimiento"
+      Cuando reserva con "Luis Paz" el "29/03/2027" a las "08:00"
       Entonces el sistema acepta la reserva
 
     @BDD-CIT-011-05 @BR-001 @cambio-estado @must
@@ -152,7 +152,6 @@ Característica: Reservar cita (directa y asistida)
       Ejemplos:
         | actor                                        | dato                     |
         | la paciente "Ana Rojas"                      | elegir una franja        |
-        | la paciente "Ana Rojas"                      | indicar el motivo        |
         | el usuario con rol "Personal administrativo" | seleccionar un paciente  |
         | el usuario con rol "Personal administrativo" | elegir una franja        |
 
@@ -163,3 +162,12 @@ Característica: Reservar cita (directa y asistida)
       Cuando el personal busca por documento "5555555" durante la reserva asistida
       Entonces el sistema permite registrar primero al paciente
       Y luego continuar con la reserva para ese paciente
+
+  Regla: El paciente no indica el motivo de la consulta (HU-011 RN-07)
+
+    @BDD-CIT-011-13 @HU-011 @RF-11 @CA-011-13 @positivo @must
+    Escenario: El paciente reserva sin escribir un motivo
+      Dado que la paciente "Ana Rojas" inició sesión y no tiene citas el "22/03/2027"
+      Cuando elige la franja de "Luis Paz" del "22/03/2027" a las "09:00" y confirma
+      Entonces el formulario no le pide el motivo de la consulta
+      Y existe una cita "Confirmada" de "Ana Rojas" con "Luis Paz" el "22/03/2027" a las "09:00" sin motivo

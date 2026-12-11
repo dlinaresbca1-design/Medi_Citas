@@ -1,10 +1,10 @@
 # SRS/PRD — MediCita: Sistema de Gestión de Citas Médicas
 
-**Versión:** v1.3 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
+**Versión:** v1.4 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8; v1.4: motivo opcional en RF-11) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
 
 **Leyenda de fuentes:** **\[P\]** proporcionada · **\[I\]** inferida · **\[PR\]** propuesta del agente, aceptada por el estudiante en la revisión · **\[PEND\]** pendiente de definición.
 
-**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)**.
+**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)** · **v1.4 el paciente reserva sin indicar el motivo de la consulta (RF-11); en la reserva asistida es opcional**.
 
 ---
 
@@ -274,7 +274,7 @@ Administrador ──┘
 
 **RF-11 — Reservar cita.** Actor: Paciente · Prioridad: Must · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-03, P-04
 
-- **Pre:** paciente autenticado. **Entradas:** centro, especialidad, médico, fecha, franja y motivo de la consulta. **Proceso:** valida BR-001, 002 y 009 y registra la cita en estado Confirmada, bloqueando la franja. **Salidas:** confirmación en pantalla con centro, médico, especialidad, fecha y hora. **BR:** BR-001, 002, 009.
+- **Pre:** paciente autenticado. **Entradas:** centro, especialidad, médico, fecha y franja; el paciente no indica el motivo de la consulta (cambio v1.4). **Proceso:** valida BR-001, 002 y 009 y registra la cita en estado Confirmada, bloqueando la franja. **Salidas:** confirmación en pantalla con centro, médico, especialidad, fecha y hora. **BR:** BR-001, 002, 009.
 - **Aceptación:** DADO un paciente sin cita ese día, CUANDO elige una franja libre y confirma, ENTONCES la cita queda Confirmada en máximo 5 minutos desde el inicio del proceso. DADO un paciente con cita ese día, CUANDO intenta reservar otra, ENTONCES se rechaza. DADO dos pacientes que reservan la misma franja, ENTONCES solo uno la obtiene.
 
 **RF-12 — Reservar cita asistida.** Actor: Personal administrativo · Prioridad: Must · Verif.: P · Traz.: F-08 → O-02, O-03 → P-02, P-04
@@ -528,7 +528,7 @@ Ver sección 1.5.
 
 | ID | Caso de uso | Flujo principal | Flujos alternos |
 | --- | --- | --- | --- |
-| CU-01 | Reservar cita (Paciente) | Inicia sesión con captcha → elige centro, especialidad, médico, fecha y franja → indica motivo → confirma → ve la confirmación | Ya tiene cita ese día: se rechaza (BR-001). Franja tomada por otro: se pide elegir otra |
+| CU-01 | Reservar cita (Paciente) | Inicia sesión con captcha → elige centro, especialidad, médico, fecha y franja → confirma → ve la confirmación | Ya tiene cita ese día: se rechaza (BR-001). Franja tomada por otro: se pide elegir otra |
 | CU-02 | Reserva asistida (Personal adm.) | Busca o registra al paciente → elige franja → confirma | Paciente con cita ese día: se rechaza |
 | CU-03 | Cancelar o reprogramar | Selecciona la cita → cancela, o elige nueva franja | Faltan menos de 2 horas: se rechaza (BR-003) |
 | CU-04 | Atender paciente (Médico) | Abre su agenda → selecciona la cita → registra información clínica → cita Atendida | Paciente ausente: marca No asistió |

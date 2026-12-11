@@ -3,6 +3,7 @@
 --  Script de base de datos para PostgreSQL (16+) con convenciones Laravel
 --  Fuentes: SRS/PRD MediCita v1.3 (VALIDADO) + HU-001 a HU-028
 --  v1.3: citas.recordatorio_enviado_en (RF-26) y tabla lista_espera (RF-27)
+--  v1.4: citas.motivo admite NULL (el paciente reserva sin indicarlo)
 --  Archivo: database/schema.sql (datos de prueba: database/seed.sql)
 -- =====================================================================
 --
@@ -51,7 +52,8 @@
 --       alteran ("archivar no es eliminar").
 --  S-08 Nombre único de centro y de especialidad (HU-006 [PEND],
 --       HU-007 [I]).
---  S-09 El motivo de la consulta es obligatorio (HU-011 CA-09).
+--  S-09 El motivo de la consulta es opcional: el paciente no lo indica al
+--       reservar (HU-011 RN-07, cambio del 11/12/2026).
 --  S-10 Se registra el usuario que creó la cita (citas.user_id) para
 --       distinguir reserva propia y asistida (HU-012 [PEND]).
 --  S-11 El bloqueo temporal por captcha (RNF-14) y la expiración de
@@ -233,7 +235,7 @@ CREATE TABLE citas (
     fecha               DATE        NOT NULL,
     hora_inicio         TIME(0) WITHOUT TIME ZONE NOT NULL,
     hora_fin            TIME(0) WITHOUT TIME ZONE NOT NULL,
-    motivo              TEXT        NOT NULL,
+    motivo              TEXT        NULL,
     estado              VARCHAR(20) NOT NULL DEFAULT 'confirmada',
     cita_original_id    BIGINT      NULL,
     user_id             BIGINT      NOT NULL,
