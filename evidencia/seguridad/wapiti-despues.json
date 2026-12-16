@@ -904,7 +904,7 @@
         "parameter": null,
         "referer": "",
         "module": "methods",
-        "http_request": "GET /api/mis-datos HTTP/1.1\nhost: 127.0.0.1:9100\nconnection: keep-alive\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0\naccept-language: en-US\naccept-encoding: gzip, deflate, br\naccept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\ncookie: XSRF-TOKEN=eyJpdiI6Im1EUElDSUUzSFEvVmpCUkRGQnZnR1E9PSIsInZhbHVlIjoiUVM5bFBibTNEanRRdGVHdk83alpOcmZoMEJPNTQvNHhNclIyYnE5VUw2NUlwdEtnS1M1MzZMUHJSVlp4TmR6d2srV1QzTVF4S2JsTmkwR0RUb3NSRkxHcXJHZWxrWHRsdmVYenNrVFluci8zY0pnby9TeFJzYmxNbnZQRXJzaEciLCJtYWMiOiI4ZDZkNWVkZWRlODMyM2U0MTY1OTFjOTYwNDBkZDM4ODVlMWRhNzc5ZjAzOWJiNjhiNWRiYTJkMDkwNjA3MDMwIiwidGFnIjoiIn0%3D; laravel-session=eyJpdiI6IkcwN01YOWJ0cng2dnFFQWxsVVdrUlE9PSIsInZhbHVlIjoiL2hHK0FCZ3laQmNJSkczRXhpYmI1WGVoMm4xNEdNSEZSMmErNS9weVN4S1ZtSW81UDNjdmtaQ1UxM0ptRTVCOERBTWJET1VSbE5wSFhlSkh2a0lHSDRYWlU0WW92ckhRR0lHYVlURVlXQnNKR01lODlxV0NXSGpLS2M2TFRwbE4iLCJtYWMiOiI1NzhmNDllNmNmNTZkMmI5OGM3NWFjODcyNTdhZTAyZTQ0MzkxOTM1MTYxY2QxNjU3ZWM3ZmZhMDk4N2FkZjViIiwidGFnIjoiIn0%3D",
+        "http_request": "GET /api/mis-datos HTTP/1.1\nhost: 127.0.0.1:9100\nconnection: keep-alive\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0\naccept-language: en-US\naccept-encoding: gzip, deflate, br\naccept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\ncookie: XSRF-TOKEN=[TACHADO]; laravel-session=[TACHADO]",
         "curl_command": "curl \"http://127.0.0.1:9100/api/mis-datos\"",
         "wstg": [
           "WSTG-CONF-06"
@@ -918,7 +918,7 @@
         "parameter": null,
         "referer": "",
         "module": "methods",
-        "http_request": "GET /api/pacientes HTTP/1.1\nhost: 127.0.0.1:9100\nconnection: keep-alive\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0\naccept-language: en-US\naccept-encoding: gzip, deflate, br\naccept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\ncookie: XSRF-TOKEN=eyJpdiI6IjBKVjNldktUbW5vbTYzYjFqVlNUeXc9PSIsInZhbHVlIjoiMUphOG1EWnk0QmNSaDl0a1VMOGQzbDRlbEhnZXg2S2poOTRBelR6ajI3SnQxMHlIS1JnM0srb1NRaFA5dFllU29tSG1rSXBVdXR4MWJYRlFxZ0Nub2pucmwxdjZ5bHdwRjR3WXFhS0dOaVFnRzBSUXRGU0poUHhIV0Ftb09MeEUiLCJtYWMiOiJhMzJkNjAwYjg2OTE3OWU3MzIwMmRiZTE2NDc4M2MyM2IwMmI1ZTQyMGE5OGFhNmY0YzkxMTRkYjUyMzM1ODk4IiwidGFnIjoiIn0%3D; laravel-session=eyJpdiI6InBtdXFkRDdwSFFuWDFmR2pZeUtqS1E9PSIsInZhbHVlIjoiVndQUzhLbmttbUQ4Nkd0RnBtZWFJRjB3WHhYQzJYcllKc3dYaDZFVFp5Y0xLcm0xV1p5bmt2UytiZXJiaVVYbHVGd3J4SjNGUVJURjhMaW9lYkZaWHhXbCtIYWJ4NlFKT2NwMWFFRE55UzZRbHpMM3ptRmk3Sm1OSGtxUjdIaHEiLCJtYWMiOiI2NTE0NGUzMzNlYjVmMDJjYjdhMDBjY2NlMzk4MzRhODliMzk0ZWU2MzgyYjE5NDg3OWU2YmQ4ZDdmMDkyMWY1IiwidGFnIjoiIn0%3D",
+        "http_request": "GET /api/pacientes HTTP/1.1\nhost: 127.0.0.1:9100\nconnection: keep-alive\nuser-agent: Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:128.0) Gecko/20100101 Firefox/128.0\naccept-language: en-US\naccept-encoding: gzip, deflate, br\naccept: text/html,application/xhtml+xml,application/xml;q=0.9,image/webp,*/*;q=0.8\ncookie: XSRF-TOKEN=[TACHADO]; laravel-session=[TACHADO]",
         "curl_command": "curl \"http://127.0.0.1:9100/api/pacientes\"",
         "wstg": [
           "WSTG-CONF-06"

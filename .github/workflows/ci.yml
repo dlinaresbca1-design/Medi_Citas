@@ -83,7 +83,10 @@ jobs:
           kill %1
       - name: Dependencias vulnerables de PHP (SCA)
         if: always()
-        run: mkdir -p reports/seguridad && composer audit --working-dir=src/backend --locked --format=json > reports/seguridad/composer-audit.json || true
+        run: |
+          mkdir -p reports/seguridad
+          composer audit --working-dir=src/backend --locked --format=json > reports/seguridad/composer-audit.json || true
+          jq -r '.advisories | .[]? | .[]? | "\(.packageName): \(.title)"' reports/seguridad/composer-audit.json
       - uses: actions/upload-artifact@v7
         if: always()
         with:

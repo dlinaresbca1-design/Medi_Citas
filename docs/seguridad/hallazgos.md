@@ -71,6 +71,8 @@ La [primera ejecución del pipeline](https://github.com/dlinaresbca1-design/Medi
 
 Se actualizaron 52 paquetes sin cambiar de versión mayor y se quitó uno que ya no hacía falta. Las 322 pruebas, los 346 escenarios y los 13 E2E siguen en verde. El conteo de `composer audit` (81) es mayor porque consulta más fuentes.
 
+La [segunda ejecución](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49924851589) bajó a 2 avisos, ambos de gravedad media en `nesbot/carbon` 3.14.2 (GHSA-2v85-79j8-g549 y GHSA-5m4p-gmwq-gpww, publicados el 10/12/2026). Se corrigieron con Carbon 3.15.2.
+
 ### SEC-13 · Evasión del límite con un byte nulo
 
 Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos por caminos distintos.** PostgreSQL corta el texto en `\0`, así que `mgarcia\0a1` comprobaba la cuenta `mgarcia` con un contador nuevo. La suite no lo veía porque usa SQLite. Ejecutado contra un servidor real: 150 contraseñas malas en 33 segundos, ningún bloqueo. Evidencia en [`evidencia/agentes/HU-001/`](../../evidencia/agentes/HU-001/).
@@ -103,6 +105,6 @@ Los 2 avisos SAST eran de `config/session.php`. Uno era real (la cookie podía s
 | DAST | Wapiti 3.3.7, sin iniciar sesión: 37 páginas, sin inyecciones ni XSS | Local |
 | DAST | OWASP ZAP sobre la imagen Docker | Solo en el pipeline |
 | Secretos | detect-secrets | Local |
-| Secretos | Gitleaks, historial completo | Solo en el pipeline |
+| Secretos | Gitleaks, historial completo: encontró 4 tokens CSRF de un servidor de pruebas en los reportes de Wapiti, ya tachados | Solo en el pipeline |
 
 Los reportes locales están en [`evidencia/seguridad/`](../../evidencia/seguridad/).

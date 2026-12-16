@@ -8,16 +8,12 @@ useDefault = true
 description = "Datos de ejemplo"
 paths = ['''^database/seed\.sql$''', '''(^|/)(composer|package-lock)\.(lock|json)$''', '''\.svg$''']
 
-# Falsos positivos comprobados uno por uno: nombres de variables y plantillas
-# vacías o con marcador. Ninguno contiene el valor de una credencial.
+# Los dos primeros reportes de Wapiti guardaron tokens CSRF de un servidor local
+# ya borrado. Se tacharon, pero siguen en el historial. Solo se excluye ese
+# token y solo en esos archivos.
 [[allowlists]]
-description = "Referencias a variables de entorno, plantillas y nombres de campos"
+description = "Tokens CSRF de un servidor de pruebas desechado"
+condition = "AND"
 regexTarget = "match"
-regexes = [
-  '''process\.env\.[A-Z0-9_]+''',
-  '''^(?:[A-Z]+_)?(?:KEY|PASSWORD)=\s*\n''',
-  '''password_confirmation''',
-  '''^key="product\.name"''',
-  '''^\.md-auth''',
-  '''tu_clave''',
-]
+paths = ['''^evidencia/seguridad/wapiti-(antes|despues)\.json$''']
+regexes = ['''XSRF-TOKEN=''']

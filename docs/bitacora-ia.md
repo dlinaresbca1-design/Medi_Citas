@@ -59,6 +59,9 @@ Cada etapa se trabajó con un agente: un documento de instrucciones que define e
 | E-17 | Proyecto final, orquestador | La prueba E2E de reserva elegía una franja de hoy: pasaba de noche y fallaba de mañana, cuando faltan menos de 2 horas (BR-003). | Repetición completa de las pruebas el 16/12. | La prueba siempre elige un día del mes siguiente. |
 | E-18 | Proyecto final, agente desarrollador | Una prueba de `TRUSTED_PROXIES` pasaba solo si el `.env` local no definía esa variable. | Primera ejecución del pipeline. | La prueba ignora el archivo `.env`. |
 | E-19 | Aplicación | Dependencias de PHP con 81 avisos de seguridad. | `composer audit` en el pipeline. | Laravel 13.48 y Symfony 8.1.15 (SEC-20). |
+| E-20 | Proyecto final, orquestador | Los reportes de Wapiti guardados como evidencia incluían tokens CSRF y cookies de sesión de un servidor local desechado. | Gitleaks en el pipeline. | Tachados. Quedan en el historial, pero no abren nada: la clave y la base se destruyeron. |
+| E-21 | Proyecto final, orquestador | Apache y Laravel repetían las mismas cabeceras de seguridad. | Prueba con un Apache real antes del DAST. | Solo las pone Apache. |
+| E-22 | Proyecto final, orquestador | Al actualizar dependencias, Carbon quedó en 3.14.2, con dos avisos publicados el 10/12. | Composer audit en el pipeline. | Carbon 3.15.2 y su nueva dependencia `symfony/polyfill-time`. |
 
 **Hallazgo al implementar las mejoras:** al correr toda la suite de PHPUnit, 2 de las 190 pruebas existentes (cancelar y reprogramar) fallaban también sin los cambios nuevos, porque reutilizaban un modelo en memoria que ya no coincidía con la base de datos. Se corrigieron con `refresh()` antes de actualizarlo. Después de eso, las 190 pruebas pasan en SQLite y en PostgreSQL 16.
 
