@@ -4,7 +4,11 @@
 
 Tres historias completas, ejecutadas el 15 y 16/12/2026 con subagentes de Claude (modelo Claude Opus 5.5). Cada agente recibió como instrucciones su `agents/<nombre>/prompt.md`.
 
-<!-- TABLA -->
+| Historia | Desarrollador | Control de alcance | Pruebas | Seguridad | Calidad |
+|---|---|---|---|---|---|
+| [HU-003](agentes/HU-003/) Administrador inicial sin contraseña en el código | 2 entregas | **Rechazado**, luego pasa | **Rechazado**, luego aprobado | Aprobado dos veces | Aprobado |
+| [HU-004](agentes/HU-004/) Bloqueo del captcha y límites por ruta | 1 entrega | Pasa | Aprobado | Aprobado | Puerta **rechazada** por sí sola; aprobada junto con HU-001 |
+| [HU-001](agentes/HU-001/) Límite de contraseñas, registro sin fuga de datos y cabeceras | 2 entregas | Pasa | **Rechazado**, luego aprobado | **Rechazado**, luego aprobado | Aprobado |
 
 **Qué es cada archivo.** Los `.json` son los veredictos que entregó cada agente, con los textos largos abreviados y sin quitar hallazgos. Los `.md` resumen la entrega del desarrollador y los controles automáticos. **No son transcripciones paso a paso:** el entorno donde se ejecutaron no las guardó. Los commits con el trailer `Agente:` permiten comprobar lo que hizo cada uno (`git log --grep "Agente:"`).
 
@@ -24,7 +28,10 @@ Ver [`decision-estudiante.md`](decision-estudiante.md).
 | Archivo | Qué muestra |
 |---|---|
 | [`pipeline/01-puerta-rechazada.md`](pipeline/01-puerta-rechazada.md) | Puerta de calidad en rojo antes del ciclo (local) |
-<!-- PIPELINE -->
+| [`pipeline/02-puerta-aprobada.md`](pipeline/02-puerta-aprobada.md) | La misma puerta en verde después del ciclo (local) |
+| [`pipeline/carga.json`](pipeline/carga.json), [`pipeline/accesibilidad.json`](pipeline/accesibilidad.json) | Resultados de carga y accesibilidad |
+
+⚠️ COMPLETAR con los enlaces a GitHub Actions cuando se suba la rama: una ejecución en verde y otra en rojo por la puerta de calidad.
 
 ## Seguridad
 

@@ -17,11 +17,32 @@ Quedan fuera la compatibilidad (no hay integraciones) y la portabilidad (se cubr
 
 Los umbrales están en [`umbrales.json`](umbrales.json); el pipeline los aplica con `puerta_calidad.py`. La cobertura, el p95 y la accesibilidad usan los valores de ejemplo del enunciado.
 
-<!-- RESULTADOS -->
+| Característica | Métrica | Herramienta | Umbral | Resultado antes | Resultado final |
+|---|---|---|---|---|---|
+| Adecuación funcional | Pruebas unitarias y de integración fallidas | PHPUnit 12 | 0 | 0 de 214 | 0 de 322 |
+| Adecuación funcional | Escenarios BDD fallidos | Cucumber 13 | 0 | **1 de 346** | 0 de 346 |
+| Fiabilidad | Cobertura de líneas del backend | PHPUnit + PCOV | ≥ 70 % | 94,6 % | 95 % |
+| Mantenibilidad | Código duplicado | jscpd | < 3 % | 2,95 % | 2,66 % |
+| Mantenibilidad | Complejidad máxima de una función | Lizard | ≤ 15 | **18** | 13 |
+| Mantenibilidad | Archivos PHP fuera de estilo | Laravel Pint | 0 | **1** | 0 |
+| Seguridad | Hallazgos SAST de severidad alta | Semgrep | 0 | **2** | 0 |
+| Seguridad | Dependencias con vulnerabilidad alta o crítica | `npm audit`, `composer audit` | 0 | **5** | 0 |
+| Eficiencia de desempeño | Tiempo de respuesta p95, 30 usuarios | Script de Node | < 500 ms | 117 ms | 83 ms |
+| Usabilidad | Accesibilidad WCAG 2.1 AA, peor de 7 pantallas | axe-core | ≥ 90 | Sin registro | 96 |
+
+Medido en local el 16/12/2026 sobre el commit `597d37e`. En negrita, lo que incumplía. Los valores de «antes» no son todos del mismo commit: cada uno es el primero que se midió. Evidencia: [antes](../../evidencia/pipeline/01-puerta-rechazada.md) y [después](../../evidencia/pipeline/02-puerta-aprobada.md).
+
+`composer audit` todavía no se ha ejecutado: lo hará el pipeline, porque el entorno local no tenía acceso a Packagist.
 
 ## Pirámide de pruebas
 
-<!-- PIRAMIDE -->
+| Nivel | Cantidad | Tiempo aproximado |
+|---|---|---|
+| Unitarias | 15 casos | menos de 1 s |
+| Integración | 307 casos | 20 s |
+| Aceptación (BDD) | 346 escenarios | 4 min |
+| Extremo a extremo | 13 (6 flujos y 7 pantallas de accesibilidad) | 20 s |
+| Rendimiento | 1 prueba de carga | 30 s |
 
 Cómo ejecutar cada nivel: [`tests/README.md`](../../tests/README.md).
 

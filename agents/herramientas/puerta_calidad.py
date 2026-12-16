@@ -62,6 +62,8 @@ def main():
     umbrales = {k: v for k, v in json.loads((RAIZ / "docs/calidad/umbrales.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
     m, falla = metricas(), False
     print("| Característica | Métrica | Umbral | Resultado | Estado |\n|---|---|---|---|---|")
+    if exigir_todo and not (REP / "seguridad/composer-audit.json").exists():
+        m.pop("sca_altas", None)  # sin el SCA de PHP, el dato está incompleto
     for nombre, u in umbrales.items():
         estricto = u.get("estricto")
         limite = f"{'<' if estricto else '≤'} {u['max']}" if "max" in u else f"≥ {u['min']}"
