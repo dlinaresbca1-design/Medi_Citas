@@ -69,3 +69,43 @@ La cobertura por criterio de aceptación (CA) y los CA sin escenario están en [
 | Requisitos no funcionales con escenario | 8 de 14 (el resto se verifica por inspección, demostración o monitoreo, según la sección 4 del PRD) |
 | Criterios de aceptación con escenario | 306 de 307 (CA-016-06 bloqueado por el hallazgo H-04) |
 | Tablas del modelo usadas por al menos un requisito | 13 de 13 |
+
+## 4. Trazabilidad completa
+
+Generada con `python3 agents/herramientas/trazabilidad.py` a partir del código, las pruebas, git y los veredictos guardados en `evidencia/`.
+
+- **Verificado:** los escenarios pasan y los agentes de seguridad y calidad aprobaron el cambio.
+- **Pruebas en verde:** los escenarios pasan. La función se desarrolló antes de existir el ciclo de agentes, así que no tiene revisión individual; la cubren los controles generales (SAST, ASVS y la puerta de calidad sobre todo el código).
+- **Commits:** los que citan la historia o, si ninguno la cita, el que agregó sus pruebas.
+
+| Requisito | Historia | Escenarios BDD | Pruebas | Commit | Revisión de seguridad | Revisión de calidad | Estado |
+|---|---|---|---|---|---|---|---|
+| **RF-01** Iniciar y cerrar sesión (Must) | HU-001 | 10 escenarios, 15 de 15 casos en verde | `flujos.spec.js`, `AutenticacionTest` | `7b4ccf4` | [Rechazado](../evidencia/agentes/HU-001/2-seguridad-RECHAZO.json) | Anterior al ciclo | Pruebas en verde |
+| **RF-02** Restringir acceso por rol (Must) | HU-002 | 8 escenarios, 56 de 56 casos en verde | `flujos.spec.js`, `ControlAccesoRolesTest`, `AgendaAtencionTest`, `HistorialTest`, `DisponibilidadTest`, `CancelarCitaTest`, `ConsultarCitasTest`, `ReprogramarCitaTest`, `ReservarCitaTest`, `RegistroAsistidoPacientesTest`, `ReportesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-03** Gestionar usuarios (Must) | HU-003 | 8 escenarios, 13 de 13 casos en verde | `AdministradorInicialAccesoTest`, `AdministradorInicialTest`, `GestionUsuariosTest` | `4fd404d`, `807af45`, `4a55e99` | [Aprobado](../evidencia/agentes/HU-003/6-seguridad-segunda.json) | Anterior al ciclo | Pruebas en verde |
+| **RF-04** Autorregistro y actualización de datos del paciente (Must) | HU-004 | 8 escenarios, 13 de 14 casos en verde | `AutorregistroPacienteTest` | `7b4ccf4` | [Aprobado](../evidencia/agentes/HU-004/2-seguridad.json) | Anterior al ciclo | Con fallos |
+| **RF-05** Registrar y editar pacientes (Must) | HU-005 | 9 escenarios, 13 de 13 casos en verde | `flujos.spec.js`, `RegistroAsistidoPacientesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-06** Gestionar centros médicos (Must) | HU-006 | 7 escenarios, 12 de 12 casos en verde | `CentrosEspecialidadesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-07** Gestionar especialidades (Must) | HU-007 | 2 escenarios, 2 de 2 casos en verde | `CentrosEspecialidadesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-08** Gestionar médicos (Must) | HU-008 | 8 escenarios, 10 de 10 casos en verde | `MedicosTest`, `RegistroAsistidoPacientesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-09** Gestionar horarios de atención (Must) | HU-009 | 7 escenarios, 14 de 14 casos en verde | `DisponibilidadTest`, `HorariosTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-10** Consultar disponibilidad (Must) | HU-010 | 8 escenarios, 11 de 11 casos en verde | `DisponibilidadTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-11** Reservar cita (Must) | HU-011 | 11 escenarios, 23 de 23 casos en verde | `flujos.spec.js`, `ReservarCitaTest` | `27de69c` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-12** Reservar cita asistida (Must) | HU-012 | 2 escenarios, 2 de 2 casos en verde | `ReservarCitaTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-13** Cancelar cita (Must) | HU-013 | 5 escenarios, 12 de 12 casos en verde | `flujos.spec.js`, `CancelarCitaTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-14** Reprogramar cita (Must) | HU-014 | 9 escenarios, 17 de 17 casos en verde | `ReprogramarCitaTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-15** Consultar mis citas (Must) | HU-015 | 4 escenarios, 5 de 5 casos en verde | `ConsultarCitasTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-16** Buscar y consultar citas (Should) | HU-016 | 4 escenarios, 8 de 8 casos en verde | `ConsultarCitasTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-17** Consultar agenda del médico (Must) | HU-017 | 8 escenarios, 11 de 11 casos en verde | `AgendaAtencionTest`, `AgendaDelDiaTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-18** Registrar atención médica (Must) | HU-018 | 5 escenarios, 8 de 8 casos en verde | `AgendaAtencionTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-19** Marcar inasistencia (Should) | HU-019 | 3 escenarios, 6 de 6 casos en verde | `AgendaAtencionTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-20** Consultar historial de citas (Should) | HU-020 | 6 escenarios, 6 de 6 casos en verde | `HistorialTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-21** Reporte de citas (Should) | HU-021 | 6 escenarios, 14 de 14 casos en verde | `flujos.spec.js`, `ReportesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-22** Reporte de pacientes atendidos (Should) | HU-022 | 6 escenarios, 8 de 8 casos en verde | `ReportesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-23** Exportar reportes (Should) | HU-023 | 6 escenarios, 7 de 7 casos en verde | `ReportesTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-24** Restablecer contraseña por correo (Should) | HU-024 | 9 escenarios, 15 de 15 casos en verde | `RestablecerContrasenaTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-25** Archivar registros vencidos (Should) | HU-025 | 7 escenarios, 13 de 13 casos en verde | `ArchivadoTest` | `7b4ccf4` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-26** Recordatorio de cita (Could, v1.3) | HU-026 | 3 escenarios, 3 de 3 casos en verde | `RecordatorioCitaTest` | `a3ba118` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-27** Lista de espera (Could, v1.3) | HU-027 | 6 escenarios, 8 de 8 casos en verde | `ListaEsperaTest` | `a3ba118` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-28** Indicador de inasistencias (Could, v1.3) | HU-028 | 3 escenarios, 5 de 5 casos en verde | `InasistenciasTest` | `a3ba118` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
+| **RF-29** Feriados de Bolivia (Must, v1.5) | HU-029 | 8 escenarios, 14 de 14 casos en verde | `FeriadosTest` | `1ba95bf` | Anterior al ciclo | Anterior al ciclo | Pruebas en verde |
