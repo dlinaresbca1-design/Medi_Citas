@@ -138,6 +138,39 @@ class AdministradorInicialTest extends TestCase
         ];
     }
 
+    /** En el .env, ADMIN_PASSWORD=true llega como booleano. */
+    public function test_un_valor_que_no_es_texto_se_rechaza_en_espanol(): void
+    {
+        $this->configurar(['password' => true]);
+
+        $mensaje = $this->sembrarConError();
+
+        $this->assertStringContainsString('El campo contraseña debe ser un texto.', $mensaje);
+        $this->assertStringNotContainsString('must be', $mensaje);
+    }
+
+    /** El cast 'hashed' guardaría el hash sin comprobar la contraseña que esconde. */
+    #[DataProvider('algoritmosDeHash')]
+    public function test_rechaza_un_hash_como_contrasena(string $algoritmo, array $opciones): void
+    {
+        $hash = password_hash('corta', $algoritmo, $opciones);
+        $this->configurar(['password' => $hash]);
+
+        $mensaje = $this->sembrarConError();
+
+        $this->assertStringContainsString('no un hash', $mensaje);
+        $this->assertStringNotContainsString($hash, $mensaje);
+    }
+
+    public static function algoritmosDeHash(): iterable
+    {
+        yield 'bcrypt con el costo configurado' => [PASSWORD_BCRYPT, ['cost' => 4]];
+        yield 'bcrypt con otro costo' => [PASSWORD_BCRYPT, ['cost' => 5]];
+        if (defined('PASSWORD_ARGON2ID')) {
+            yield 'argon2id' => [PASSWORD_ARGON2ID, []];
+        }
+    }
+
     public function test_volver_a_sembrar_no_modifica_ni_reactiva_al_administrador(): void
     {
         $this->configurar();
