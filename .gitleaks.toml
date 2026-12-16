@@ -1,0 +1,9 @@
+title = "MediCita"
+
+[extend]
+useDefault = true
+
+# Datos de prueba que no abren ningún sistema: hashes bcrypt de la base de ejemplo.
+[[allowlists]]
+description = "Datos de ejemplo"
+paths = ['''^database/seed\.sql$''', '''(^|/)(composer|package-lock)\.(lock|json)$''', '''\.svg$''']

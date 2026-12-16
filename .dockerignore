@@ -1,0 +1,12 @@
+.git
+**/node_modules
+**/vendor
+**/.env
+**/dist
+reports
+evidencia
+docs
+tests
+features
+src/backend/storage/logs/*
+src/backend/bootstrap/cache/*.php
