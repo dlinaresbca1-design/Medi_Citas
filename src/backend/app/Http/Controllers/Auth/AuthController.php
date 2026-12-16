@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Rol;
 use App\Models\User;
 use App\Services\Captcha;
+use App\Services\LimiteContrasenas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
@@ -21,6 +22,7 @@ use Illuminate\Validation\ValidationException;
  * Contabilidad) sin captcha, y "paciente" con captcha aritmético y bloqueo
  * temporal tras 5 fallos seguidos (RNF-05, RNF-14). Cada acceso solo
  * admite cuentas de su tipo, así el paciente no puede saltarse el captcha.
+ * En ambos, LimiteContrasenas limita las contraseñas fallidas por cuenta.
  */
 class AuthController extends Controller
 {
@@ -64,13 +66,15 @@ class AuthController extends Controller
             $this->verificarCaptcha($request, $datos['username'], $datos['captcha'] ?? '');
         }
 
-        $user = User::with('rol')->porUsername($datos['username'])->first();
+        $user = LimiteContrasenas::intentar(
+            $datos['username'],
+            (string) $request->ip(),
+            fn () => $this->usuarioConContrasena($datos['username'], $datos['password'], $esPaciente)
+        );
 
         // RN-05: el mismo mensaje para usuario inexistente, contraseña errónea
         // o cuenta que no corresponde al acceso elegido.
-        $tipoCorrecto = $user !== null && ($user->tieneRol(Rol::PACIENTE) === $esPaciente);
-
-        if (! $user || ! $tipoCorrecto || ! Hash::check($datos['password'], $user->password)) {
+        if ($user === null) {
             throw ValidationException::withMessages(['username' => self::MENSAJE_GENERICO]);
         }
 
@@ -114,13 +118,20 @@ class AuthController extends Controller
         ];
     }
 
+    /** Siempre calcula un hash: la demora no debe revelar si el usuario existe. */
+    private function usuarioConContrasena(string $username, string $password, bool $esPaciente): ?User
+    {
+        $user = User::with('rol')->porUsername($username)->first();
+        $hash = $user?->password ?? sprintf('$2y$%02d$%s', config('hashing.bcrypt.rounds'), str_repeat('.', 53));
+        $correcta = Hash::check($password, $hash);
+
+        return $correcta && $user?->tieneRol(Rol::PACIENTE) === $esPaciente ? $user : null;
+    }
+
     private function verificarCaptcha(Request $request, string $username, string $respuesta): void
     {
         $clave = Captcha::claveBloqueo($request, $username);
-
-        if (Captcha::bloqueado($clave)) {
-            $this->rechazarPorBloqueo($clave);
-        }
+        Captcha::exigirSinBloqueo($clave);
 
         if (Captcha::verificar($request, $respuesta)) {
             Captcha::limpiarFallos($clave);
@@ -129,22 +140,8 @@ class AuthController extends Controller
         }
 
         Captcha::registrarFallo($clave);
+        Captcha::exigirSinBloqueo($clave);
 
-        if (Captcha::bloqueado($clave)) {
-            $this->rechazarPorBloqueo($clave);
-        }
-
-        throw ValidationException::withMessages([
-            'captcha' => 'La respuesta de verificación es incorrecta. Responda la nueva pregunta.',
-        ]);
-    }
-
-    private function rechazarPorBloqueo(string $clave): never
-    {
-        $minutos = Captcha::minutosRestantes($clave);
-
-        throw ValidationException::withMessages([
-            'captcha' => "Demasiados intentos fallidos. Espere {$minutos} minuto(s) antes de volver a intentar.",
-        ])->status(429);
+        throw ValidationException::withMessages(['captcha' => Captcha::MENSAJE_INCORRECTO]);
     }
 }

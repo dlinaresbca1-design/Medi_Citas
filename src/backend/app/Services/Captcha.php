@@ -4,6 +4,7 @@ namespace App\Services;
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\ValidationException;
 
 /**
  * Captcha aritmético local y accesible (RNF-05, RNF-14): una pregunta en
@@ -13,7 +14,8 @@ use Illuminate\Support\Facades\RateLimiter;
  * Se usa en dos contextos, cada uno con su propia pregunta y su contador:
  *   - login:    inicio de sesión del paciente (HU-001), bloqueo por usuario + IP.
  *   - registro: autorregistro del paciente (HU-004), bloqueo por IP.
- * 5 respuestas incorrectas seguidas bloquean durante MINUTOS_BLOQUEO.
+ * 5 respuestas incorrectas seguidas bloquean durante MINUTOS_BLOQUEO,
+ * contados desde la quinta.
  */
 class Captcha
 {
@@ -21,6 +23,8 @@ class Captcha
 
     /** Clave de sesión del contexto "login" (se mantiene por compatibilidad). */
     public const CLAVE_SESION = 'captcha_login';
+
+    public const MENSAJE_INCORRECTO = 'La respuesta de verificación es incorrecta. Responda la nueva pregunta.';
 
     public const MAX_FALLOS = 5;
 
@@ -83,7 +87,14 @@ class Captcha
 
     public static function registrarFallo(string $clave): void
     {
-        RateLimiter::hit($clave, self::MINUTOS_BLOQUEO * 60);
+        $segundos = self::MINUTOS_BLOQUEO * 60;
+
+        // RateLimiter cuenta el plazo desde el primer fallo: al llegar al quinto
+        // se reinicia para que el bloqueo dure completo.
+        if (RateLimiter::hit($clave, $segundos) === self::MAX_FALLOS) {
+            RateLimiter::clear($clave);
+            RateLimiter::increment($clave, $segundos, self::MAX_FALLOS);
+        }
     }
 
     public static function limpiarFallos(string $clave): void
@@ -91,8 +102,17 @@ class Captcha
         RateLimiter::clear($clave);
     }
 
-    public static function minutosRestantes(string $clave): int
+    /** Responde 429 con los minutos de espera si la clave está bloqueada. */
+    public static function exigirSinBloqueo(string $clave): void
     {
-        return max(1, (int) ceil(RateLimiter::availableIn($clave) / 60));
+        if (! self::bloqueado($clave)) {
+            return;
+        }
+
+        $minutos = max(1, (int) ceil(RateLimiter::availableIn($clave) / 60));
+
+        throw ValidationException::withMessages([
+            'captcha' => "Demasiados intentos fallidos. Espere {$minutos} minuto(s) antes de volver a intentar.",
+        ])->status(429);
     }
 }

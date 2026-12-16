@@ -7,6 +7,7 @@ use App\Models\Rol;
 use App\Models\User;
 use App\Services\Captcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\Feature\AccesoUsuarios\CreaUsuarios;
 use Tests\TestCase;
 
@@ -108,6 +109,51 @@ class AutorregistroPacienteTest extends TestCase
         $this->conCaptcha(9)->postJson('/api/registro', $this->datos(['captcha' => '0']))->assertStatus(429);
         $this->conCaptcha(9)->postJson('/api/registro', $this->datos())->assertStatus(429);
         $this->assertDatabaseCount('pacientes', 0);
+    }
+
+    /** Sin captcha correcto, la respuesta es igual para un paciente registrado que para un desconocido. */
+    public function test_sin_captcha_correcto_no_se_consulta_si_los_datos_existen(): void
+    {
+        $this->registrarAna();
+        $desconocido = ['documento_identidad' => '5555555', 'correo' => 'nadie@correo.bo', 'username' => 'nadie'];
+        $consultas = [];
+        DB::listen(function ($consulta) use (&$consultas) {
+            $consultas[] = $consulta->sql;
+        });
+
+        foreach (['', '3', '3', '3', '3', '3', '9'] as $i => $captcha) { // vacío, 5 fallos y bloqueado
+            $existente = $this->conCaptcha()->postJson('/api/registro', $this->datos(['captcha' => $captcha]));
+            $existente->assertStatus($i < 5 ? 422 : 429)->assertJsonValidationErrors(['captcha']);
+            $this->assertSame(['captcha'], array_keys($existente->json('errors')));
+        }
+        $this->conCaptcha()->postJson('/api/registro', $this->datos($desconocido))->assertStatus(429)
+            ->assertExactJson($existente->json());
+
+        $this->assertSame([], $consultas);
+    }
+
+    public function test_con_captcha_correcto_se_conservan_los_mensajes(): void
+    {
+        $this->registrarAna();
+
+        $this->conCaptcha()->postJson('/api/registro', $this->datos(['nombres' => '']))
+            ->assertStatus(422)
+            ->assertJsonPath('errors.nombres.0', 'El campo nombres es obligatorio.')
+            ->assertJsonPath('errors.documento_identidad.0', 'Este documento ya está registrado. Si se registró en ventanilla, pida al personal administrativo que le cree su cuenta.')
+            ->assertJsonPath('errors.correo.0', 'El correo ya está registrado.')
+            ->assertJsonPath('errors.username.0', 'El nombre de usuario ya está registrado.');
+
+        // Esa pregunta ya se usó: no sirve para preguntar por otro documento.
+        $this->postJson('/api/registro', $this->datos())
+            ->assertStatus(422)->assertJsonMissingValidationErrors(['documento_identidad']);
+    }
+
+    public function test_los_campos_vacios_se_informan_aunque_falte_o_falle_el_captcha(): void
+    {
+        foreach (['', '3'] as $captcha) {
+            $this->conCaptcha()->postJson('/api/registro', $this->datos(['nombres' => '', 'documento_identidad' => '', 'captcha' => $captcha]))
+                ->assertStatus(422)->assertJsonValidationErrors(['nombres', 'documento_identidad', 'captcha']);
+        }
     }
 
     /** BDD-PAC-004-06 */

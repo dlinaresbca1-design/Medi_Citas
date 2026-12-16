@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CabecerasSeguridad;
 use App\Http\Middleware\EnsureRol;
 use App\Http\Middleware\EnsureUsuarioActivo;
 use Illuminate\Foundation\Application;
@@ -15,6 +16,8 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
+        $middleware->prepend(CabecerasSeguridad::class);
+
         $middleware->alias([
             'rol' => EnsureRol::class,
             'activo' => EnsureUsuarioActivo::class,
