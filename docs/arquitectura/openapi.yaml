@@ -1,0 +1,3683 @@
+# Contrato de la API de MediCita. tests/integration/ContratoApiTest.php comprueba que coincide con las rutas de Laravel.
+openapi: 3.1.0
+info:
+  title: API de MediCita
+  version: 1.7.0
+  description: 'API REST del sistema de citas médicas. Autenticación por cookie de sesión: pida primero GET /csrf-cookie y envíe el valor de la
+    cookie XSRF-TOKEN en la cabecera X-XSRF-TOKEN en cada POST, PUT y PATCH. No existen operaciones DELETE: los registros se desactivan (BR-008).'
+  license:
+    name: Uso académico
+    identifier: LicenseRef-Academico
+servers:
+- url: /api
+  description: Mismo origen que el frontend
+tags:
+- name: Acceso
+- name: Usuarios
+- name: Centros
+- name: Especialidades
+- name: Médicos
+- name: Horarios
+- name: Feriados
+- name: Citas
+- name: Atención
+- name: Historial
+- name: Reportes
+- name: Disponibilidad
+- name: Lista de espera
+- name: Pacientes
+paths:
+  /csrf-cookie:
+    get:
+      tags:
+      - Acceso
+      summary: Entrega la cookie XSRF-TOKEN
+      description: HU-001.
+      operationId: getCsrfCookie
+      responses:
+        '204':
+          description: Sin contenido
+      security: []
+  /captcha:
+    get:
+      tags:
+      - Acceso
+      summary: Nueva pregunta de verificación
+      description: HU-001.
+      operationId: getCaptcha
+      parameters:
+      - name: contexto
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - login
+          - registro
+          default: login
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  pregunta:
+                    type: string
+                    example: ¿Cuánto es 3 más 4?
+                required:
+                - pregunta
+        '429':
+          $ref: '#/components/responses/Demasiados'
+      security: []
+  /login:
+    post:
+      tags:
+      - Acceso
+      summary: Iniciar sesión
+      description: HU-001.
+      operationId: postLogin
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                username:
+                  type: string
+                  maxLength: 50
+                password:
+                  type: string
+                  format: password
+                  maxLength: 255
+                tipo:
+                  type: string
+                  enum:
+                  - interno
+                  - paciente
+                  default: interno
+                captcha:
+                  type: string
+                  description: Obligatorio si tipo=paciente.
+              required:
+              - username
+              - password
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/UsuarioSesion'
+                required:
+                - user
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+        '429':
+          $ref: '#/components/responses/Demasiados'
+      security:
+      - csrf: []
+  /logout:
+    post:
+      tags:
+      - Acceso
+      summary: Cerrar sesión
+      description: HU-001. Cualquier rol con sesión.
+      operationId: postLogout
+      responses:
+        '204':
+          description: Sin contenido
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+      security:
+      - sesion: []
+        csrf: []
+  /me:
+    get:
+      tags:
+      - Acceso
+      summary: Usuario de la sesión actual
+      description: HU-001. Cualquier rol con sesión.
+      operationId: getMe
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  user:
+                    $ref: '#/components/schemas/UsuarioSesion'
+                required:
+                - user
+        '401':
+          $ref: '#/components/responses/SinSesion'
+      security:
+      - sesion: []
+  /password/solicitar:
+    post:
+      tags:
+      - Acceso
+      summary: Pedir el enlace de restablecimiento (respuesta siempre igual)
+      description: HU-024.
+      operationId: postPasswordSolicitar
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  format: email
+                  maxLength: 150
+              required:
+              - email
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+        '429':
+          $ref: '#/components/responses/Demasiados'
+        '503':
+          $ref: '#/components/responses/NoDisponible'
+      security:
+      - csrf: []
+  /password/restablecer:
+    post:
+      tags:
+      - Acceso
+      summary: Definir la nueva contraseña con el enlace
+      description: HU-024.
+      operationId: postPasswordRestablecer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                token:
+                  type: string
+                email:
+                  type: string
+                  format: email
+                  maxLength: 150
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 255
+                  format: password
+                  description: Al menos 8 caracteres, con letras y números.
+                password_confirmation:
+                  type: string
+                  format: password
+              required:
+              - token
+              - email
+              - password
+              - password_confirmation
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+        '429':
+          $ref: '#/components/responses/Demasiados'
+      security:
+      - csrf: []
+  /registro:
+    post:
+      tags:
+      - Acceso
+      summary: Autorregistro del paciente
+      description: HU-004.
+      operationId: postRegistro
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Registro'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+        '429':
+          $ref: '#/components/responses/Demasiados'
+      security:
+      - csrf: []
+  /roles:
+    get:
+      tags:
+      - Usuarios
+      summary: Roles del sistema
+      description: 'HU-003. Roles: Administrador.'
+      operationId: getRoles
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        id:
+                          type: integer
+                        nombre:
+                          $ref: '#/components/schemas/Rol'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /usuarios:
+    get:
+      tags:
+      - Usuarios
+      summary: Listar usuarios
+      description: 'HU-003. Roles: Administrador.'
+      operationId: getUsuarios
+      parameters:
+      - name: buscar
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rol_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - activo
+          - inactivo
+      - name: por_pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 100
+          default: 10
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Usuario'
+                  total:
+                    type: integer
+                  pagina:
+                    type: integer
+                  por_pagina:
+                    type: integer
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - data
+                - total
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Usuarios
+      summary: Registrar un usuario interno
+      description: 'HU-003. Roles: Administrador.'
+      operationId: postUsuarios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Usuario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /usuarios/{usuario}:
+    put:
+      tags:
+      - Usuarios
+      summary: Editar un usuario interno
+      description: 'HU-003. Roles: Administrador.'
+      operationId: putUsuariosUsuario
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UsuarioEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Usuario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+    get:
+      tags:
+      - Usuarios
+      summary: Ver un usuario interno
+      description: 'HU-003. Roles: Administrador.'
+      operationId: getUsuariosUsuario
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Usuario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+      security:
+      - sesion: []
+  /usuarios/{usuario}/estado:
+    patch:
+      tags:
+      - Usuarios
+      summary: Activar o desactivar un usuario interno (no se elimina, BR-008)
+      description: 'HU-003. Roles: Administrador.'
+      operationId: patchUsuariosUsuarioEstado
+      parameters:
+      - name: usuario
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Usuario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /centros:
+    get:
+      tags:
+      - Centros
+      summary: Listar centros
+      description: 'HU-006. Roles: Administrador.'
+      operationId: getCentros
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Centro'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Centros
+      summary: Registrar un centro médico
+      description: 'HU-006. Roles: Administrador.'
+      operationId: postCentros
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CentroEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Centro'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /centros/{centro}:
+    put:
+      tags:
+      - Centros
+      summary: Editar un centro médico
+      description: 'HU-006. Roles: Administrador.'
+      operationId: putCentrosCentro
+      parameters:
+      - name: centro
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CentroEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Centro'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /centros/{centro}/estado:
+    patch:
+      tags:
+      - Centros
+      summary: Activar o desactivar un centro médico (no se elimina, BR-008)
+      description: 'HU-006. Roles: Administrador.'
+      operationId: patchCentrosCentroEstado
+      parameters:
+      - name: centro
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Centro'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /especialidades:
+    get:
+      tags:
+      - Especialidades
+      summary: Listar especialidades
+      description: 'HU-007. Roles: Administrador.'
+      operationId: getEspecialidades
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Especialidad'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Especialidades
+      summary: Registrar una especialidad
+      description: 'HU-007. Roles: Administrador.'
+      operationId: postEspecialidades
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EspecialidadEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Especialidad'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /especialidades/{especialidad}:
+    put:
+      tags:
+      - Especialidades
+      summary: Editar una especialidad
+      description: 'HU-007. Roles: Administrador.'
+      operationId: putEspecialidadesEspecialidad
+      parameters:
+      - name: especialidad
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EspecialidadEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Especialidad'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /especialidades/{especialidad}/estado:
+    patch:
+      tags:
+      - Especialidades
+      summary: Activar o desactivar una especialidad (no se elimina, BR-008)
+      description: 'HU-007. Roles: Administrador.'
+      operationId: patchEspecialidadesEspecialidadEstado
+      parameters:
+      - name: especialidad
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Especialidad'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /medicos:
+    get:
+      tags:
+      - Médicos
+      summary: Listar médicos
+      description: 'HU-008. Roles: Administrador.'
+      operationId: getMedicos
+      parameters:
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: especialidad_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - activo
+          - inactivo
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Medico'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Médicos
+      summary: Registrar un médico
+      description: 'HU-008. Roles: Administrador.'
+      operationId: postMedicos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicoEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Medico'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /medicos/{medico}:
+    put:
+      tags:
+      - Médicos
+      summary: Editar un médico
+      description: 'HU-008. Roles: Administrador.'
+      operationId: putMedicosMedico
+      parameters:
+      - name: medico
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MedicoEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Medico'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /medicos/{medico}/estado:
+    patch:
+      tags:
+      - Médicos
+      summary: Activar o desactivar un médico (no se elimina, BR-008)
+      description: 'HU-008. Roles: Administrador.'
+      operationId: patchMedicosMedicoEstado
+      parameters:
+      - name: medico
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Medico'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /medicos/usuarios-disponibles:
+    get:
+      tags:
+      - Médicos
+      summary: Usuarios con rol Médico sin médico asociado
+      description: 'HU-008. Roles: Administrador.'
+      operationId: getMedicosUsuariosDisponibles
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /horarios:
+    get:
+      tags:
+      - Horarios
+      summary: Horarios de un médico
+      description: 'HU-009. Roles: Administrador.'
+      operationId: getHorarios
+      parameters:
+      - name: medico_id
+        in: query
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Horario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Horarios
+      summary: Registrar el horario de uno o más días
+      description: 'HU-009. Roles: Administrador.'
+      operationId: postHorarios
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HorarioCrear'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Horario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /horarios/{horario}:
+    put:
+      tags:
+      - Horarios
+      summary: Editar un horario sin citas futuras
+      description: 'HU-009. Roles: Administrador.'
+      operationId: putHorariosHorario
+      parameters:
+      - name: horario
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HorarioEditar'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Horario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /horarios/{horario}/estado:
+    patch:
+      tags:
+      - Horarios
+      summary: Activar o desactivar un horario
+      description: 'HU-009. Roles: Administrador.'
+      operationId: patchHorariosHorarioEstado
+      parameters:
+      - name: horario
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Horario'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /feriados:
+    get:
+      tags:
+      - Feriados
+      summary: Feriados de un año y cambios decretados
+      description: 'HU-029. Roles: Administrador.'
+      operationId: getFeriados
+      parameters:
+      - name: anio
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 2000
+          maximum: 2100
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  anio:
+                    type: integer
+                  departamento:
+                    type: string
+                  feriados:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        fecha:
+                          type: string
+                          format: date
+                          example: '2027-03-22'
+                        nombre:
+                          type: string
+                        origen:
+                          type: string
+                        citas_confirmadas:
+                          type: integer
+                  cambios:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Feriado'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Feriados
+      summary: Registrar un feriado adicional o anular uno
+      description: 'HU-029. Roles: Administrador.'
+      operationId: postFeriados
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/Feriado'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Feriado'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /feriados/{feriado}/estado:
+    patch:
+      tags:
+      - Feriados
+      summary: Activar o desactivar un cambio
+      description: 'HU-029. Roles: Administrador.'
+      operationId: patchFeriadosFeriadoEstado
+      parameters:
+      - name: feriado
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CambioEstado'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Feriado'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /mis-citas:
+    get:
+      tags:
+      - Citas
+      summary: Citas del paciente
+      description: 'HU-015. Roles: Paciente.'
+      operationId: getMisCitas
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cita'
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /citas:
+    post:
+      tags:
+      - Citas
+      summary: Reservar una cita (directa o asistida)
+      description: 'HU-011, HU-012. Roles: Paciente, Personal administrativo.'
+      operationId: postCitas
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CitaEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Cita'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+    get:
+      tags:
+      - Citas
+      summary: Buscar citas
+      description: 'HU-016. Roles: Personal administrativo, Administrador.'
+      operationId: getCitas
+      parameters:
+      - name: paciente
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: especialidad_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - confirmada
+          - atendida
+          - cancelada
+          - no_asistio
+          - reprogramada
+      - name: fecha
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: fecha_desde
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: fecha_hasta
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: por_pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 100
+          default: 10
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Cita'
+                  total:
+                    type: integer
+                  pagina:
+                    type: integer
+                  por_pagina:
+                    type: integer
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - data
+                - total
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /citas/{cita}/cancelar:
+    post:
+      tags:
+      - Citas
+      summary: Cancelar hasta 2 horas antes
+      description: 'HU-013. Roles: Paciente, Personal administrativo.'
+      operationId: postCitasCitaCancelar
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Cita'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /citas/{cita}/reprogramar:
+    post:
+      tags:
+      - Citas
+      summary: Mover la cita a otra franja del mismo médico
+      description: 'HU-014. Roles: Personal administrativo.'
+      operationId: postCitasCitaReprogramar
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                fecha:
+                  type: string
+                  format: date
+                  example: '2027-03-22'
+                hora_inicio:
+                  type: string
+                  pattern: ^\d{2}:\d{2}$
+                  example: 09:00
+              required:
+              - fecha
+              - hora_inicio
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Cita'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /citas/filtros:
+    get:
+      tags:
+      - Citas
+      summary: Opciones de los filtros de búsqueda
+      description: 'HU-016. Roles: Personal administrativo, Administrador.'
+      operationId: getCitasFiltros
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /agenda:
+    get:
+      tags:
+      - Atención
+      summary: Agenda del médico en una fecha
+      description: 'HU-017. Roles: Médico.'
+      operationId: getAgenda
+      parameters:
+      - name: fecha
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fecha:
+                    type: string
+                    format: date
+                    example: '2027-03-22'
+                  es_hoy:
+                    type: boolean
+                  resumen:
+                    type: object
+                    properties:
+                      total:
+                        type: integer
+                      por_atender:
+                        type: integer
+                      atendidas:
+                        type: integer
+                      no_asistio:
+                        type: integer
+                      canceladas:
+                        type: integer
+                  siguiente_id:
+                    type:
+                    - integer
+                    - 'null'
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /agenda/citas/{cita}/atencion:
+    get:
+      tags:
+      - Atención
+      summary: Ver la atención que registró
+      description: 'HU-018. Roles: Médico.'
+      operationId: getAgendaCitasCitaAtencion
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Atencion'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Atención
+      summary: 'Registrar la atención: la cita pasa a Atendida'
+      description: 'HU-018. Roles: Médico.'
+      operationId: postAgendaCitasCitaAtencion
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtencionEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Atencion'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+    put:
+      tags:
+      - Atención
+      summary: Corregir la atención y conservar la versión anterior
+      description: 'HU-018. Roles: Médico.'
+      operationId: putAgendaCitasCitaAtencion
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtencionEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Atencion'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /agenda/citas/{cita}/inasistencia:
+    post:
+      tags:
+      - Atención
+      summary: Marcar No asistió
+      description: 'HU-019. Roles: Médico.'
+      operationId: postAgendaCitasCitaInasistencia
+      parameters:
+      - name: cita
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Mensaje'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /historial:
+    get:
+      tags:
+      - Historial
+      summary: Historial propio, sin información clínica
+      description: 'HU-020. Roles: Paciente.'
+      operationId: getHistorial
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /historial/pacientes:
+    get:
+      tags:
+      - Historial
+      summary: Buscar pacientes (el médico, solo los suyos)
+      description: 'HU-020. Roles: Médico, Administrador.'
+      operationId: getHistorialPacientes
+      parameters:
+      - name: buscar
+        in: query
+        required: false
+        schema:
+          type: string
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /historial/pacientes/{paciente}:
+    get:
+      tags:
+      - Historial
+      summary: Historial de un paciente
+      description: 'HU-020. Roles: Médico, Administrador.'
+      operationId: getHistorialPacientesPaciente
+      parameters:
+      - name: paciente
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+      security:
+      - sesion: []
+  /reportes/filtros:
+    get:
+      tags:
+      - Reportes
+      summary: Opciones de los filtros
+      description: 'HU-021. Roles: Administrador, Contabilidad.'
+      operationId: getReportesFiltros
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /reportes/citas:
+    get:
+      tags:
+      - Reportes
+      summary: Reporte de citas
+      description: 'HU-021. Roles: Administrador, Contabilidad.'
+      operationId: getReportesCitas
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: especialidad_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - confirmada
+          - atendida
+          - cancelada
+          - no_asistio
+          - reprogramada
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filtros:
+                    type: object
+                  resumen:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        clave:
+                          type: string
+                        categoria:
+                          type: string
+                        cantidad:
+                          type: integer
+                  total:
+                    type: integer
+                  filas:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /reportes/citas/exportar:
+    get:
+      tags:
+      - Reportes
+      summary: Exportar el reporte de citas
+      description: 'HU-023. Roles: Administrador, Contabilidad.'
+      operationId: getReportesCitasExportar
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: especialidad_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: estado
+        in: query
+        required: false
+        schema:
+          type: string
+          enum:
+          - confirmada
+          - atendida
+          - cancelada
+          - no_asistio
+          - reprogramada
+      - name: formato
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+      responses:
+        '200':
+          description: Archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /reportes/atendidos:
+    get:
+      tags:
+      - Reportes
+      summary: Pacientes atendidos por día, semana o mes
+      description: 'HU-022. Roles: Administrador, Contabilidad.'
+      operationId: getReportesAtendidos
+      parameters:
+      - name: periodo
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - dia
+          - semana
+          - mes
+      - name: fecha
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filtros:
+                    type: object
+                  por_centro:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        centro_medico:
+                          type: string
+                        pacientes:
+                          type: integer
+                  total:
+                    type: integer
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /reportes/atendidos/exportar:
+    get:
+      tags:
+      - Reportes
+      summary: Exportar pacientes atendidos
+      description: 'HU-023. Roles: Administrador, Contabilidad.'
+      operationId: getReportesAtendidosExportar
+      parameters:
+      - name: periodo
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - dia
+          - semana
+          - mes
+      - name: fecha
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: formato
+        in: query
+        required: true
+        schema:
+          type: string
+          enum:
+          - pdf
+          - xlsx
+      responses:
+        '200':
+          description: Archivo
+          content:
+            application/pdf:
+              schema:
+                type: string
+                format: binary
+            application/vnd.openxmlformats-officedocument.spreadsheetml.sheet:
+              schema:
+                type: string
+                format: binary
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /reportes/inasistencias:
+    get:
+      tags:
+      - Reportes
+      summary: Tasa de inasistencias por especialidad y médico
+      description: 'HU-028. Roles: Administrador, Contabilidad.'
+      operationId: getReportesInasistencias
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  filtros:
+                    type: object
+                  total:
+                    type: object
+                  por_especialidad:
+                    type: array
+                    items:
+                      type: object
+                  por_medico:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /disponibilidad/centros:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Centros que se pueden reservar
+      description: 'HU-010. Roles: Paciente, Personal administrativo.'
+      operationId: getDisponibilidadCentros
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /disponibilidad/especialidades:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Especialidades que se pueden reservar
+      description: 'HU-010. Roles: Paciente, Personal administrativo.'
+      operationId: getDisponibilidadEspecialidades
+      parameters:
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /disponibilidad/medicos:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Médicos que se pueden reservar
+      description: 'HU-010. Roles: Paciente, Personal administrativo.'
+      operationId: getDisponibilidadMedicos
+      parameters:
+      - name: centro_medico_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: especialidad_id
+        in: query
+        required: false
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+  /disponibilidad/franjas:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Franjas libres de un médico en una fecha
+      description: 'HU-010. Roles: Paciente, Personal administrativo.'
+      operationId: getDisponibilidadFranjas
+      parameters:
+      - name: medico_id
+        in: query
+        required: true
+        schema:
+          type: integer
+      - name: fecha
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  fecha:
+                    type: string
+                    format: date
+                    example: '2027-03-22'
+                  medico:
+                    type: object
+                  franjas:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Franja'
+                  feriado:
+                    type:
+                    - string
+                    - 'null'
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - franjas
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /disponibilidad/feriados:
+    get:
+      tags:
+      - Disponibilidad
+      summary: Feriados de un rango, para el calendario
+      description: 'HU-029. Roles: Paciente, Personal administrativo.'
+      operationId: getDisponibilidadFeriados
+      parameters:
+      - name: desde
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      - name: hasta
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          example: '2027-03-22'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      type: object
+                      properties:
+                        fecha:
+                          type: string
+                          format: date
+                          example: '2027-03-22'
+                        nombre:
+                          type: string
+                        origen:
+                          type: string
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+  /lista-espera:
+    get:
+      tags:
+      - Lista de espera
+      summary: Inscripciones del paciente
+      description: 'HU-027. Roles: Paciente.'
+      operationId: getListaEspera
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/ListaEspera'
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Lista de espera
+      summary: Anotarse cuando no hay franjas
+      description: 'HU-027. Roles: Paciente.'
+      operationId: postListaEspera
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                medico_id:
+                  type: integer
+                fecha:
+                  type: string
+                  format: date
+                  example: '2027-03-22'
+              required:
+              - medico_id
+              - fecha
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ListaEspera'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /lista-espera/{listaEspera}/retirar:
+    post:
+      tags:
+      - Lista de espera
+      summary: Retirarse de la lista
+      description: 'HU-027. Roles: Paciente.'
+      operationId: postListaEsperaListaesperaRetirar
+      parameters:
+      - name: listaEspera
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/ListaEspera'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /mis-datos:
+    get:
+      tags:
+      - Pacientes
+      summary: Datos propios
+      description: 'HU-004. Roles: Paciente.'
+      operationId: getMisDatos
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    put:
+      tags:
+      - Pacientes
+      summary: Actualizar los datos propios
+      description: 'HU-004. Roles: Paciente.'
+      operationId: putMisDatos
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/MisDatos'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /pacientes:
+    get:
+      tags:
+      - Pacientes
+      summary: Buscar pacientes
+      description: 'HU-005. Roles: Personal administrativo.'
+      operationId: getPacientes
+      parameters:
+      - name: buscar
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: por_pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 5
+          maximum: 100
+          default: 10
+      - name: pagina
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          default: 1
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  data:
+                    type: array
+                    items:
+                      $ref: '#/components/schemas/Paciente'
+                  total:
+                    type: integer
+                  pagina:
+                    type: integer
+                  por_pagina:
+                    type: integer
+                  mensaje:
+                    type:
+                    - string
+                    - 'null'
+                required:
+                - data
+                - total
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+      security:
+      - sesion: []
+    post:
+      tags:
+      - Pacientes
+      summary: Registrar un paciente
+      description: 'HU-005. Roles: Personal administrativo.'
+      operationId: postPacientes
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PacienteEntrada'
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /pacientes/{paciente}:
+    get:
+      tags:
+      - Pacientes
+      summary: Ver un paciente
+      description: 'HU-005. Roles: Personal administrativo.'
+      operationId: getPacientesPaciente
+      parameters:
+      - name: paciente
+        in: path
+        required: true
+        schema:
+          type: integer
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+      security:
+      - sesion: []
+    put:
+      tags:
+      - Pacientes
+      summary: Editar un paciente
+      description: 'HU-005. Roles: Personal administrativo.'
+      operationId: putPacientesPaciente
+      parameters:
+      - name: paciente
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PacienteEntrada'
+      responses:
+        '200':
+          description: Correcto
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+  /pacientes/{paciente}/cuenta:
+    post:
+      tags:
+      - Pacientes
+      summary: Crear la cuenta de un paciente ya registrado
+      description: 'HU-005. Roles: Personal administrativo.'
+      operationId: postPacientesPacienteCuenta
+      parameters:
+      - name: paciente
+        in: path
+        required: true
+        schema:
+          type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                correo:
+                  type: string
+                  format: email
+                  maxLength: 150
+                username:
+                  type: string
+                  minLength: 3
+                  maxLength: 50
+                  pattern: ^[A-Za-z0-9._-]+$
+                password:
+                  type: string
+                  minLength: 8
+                  maxLength: 255
+                  format: password
+                  description: Al menos 8 caracteres, con letras y números.
+              required:
+              - correo
+              - username
+              - password
+      responses:
+        '201':
+          description: Creado
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                  data:
+                    $ref: '#/components/schemas/Paciente'
+                required:
+                - data
+        '401':
+          $ref: '#/components/responses/SinSesion'
+        '403':
+          $ref: '#/components/responses/SinPermiso'
+        '404':
+          $ref: '#/components/responses/NoExiste'
+        '419':
+          $ref: '#/components/responses/CsrfVencido'
+        '422':
+          $ref: '#/components/responses/Invalido'
+      security:
+      - sesion: []
+        csrf: []
+components:
+  securitySchemes:
+    sesion:
+      type: apiKey
+      in: cookie
+      name: laravel-session
+    csrf:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+  responses:
+    SinSesion:
+      description: No hay sesión o la cuenta está desactivada
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+    SinPermiso:
+      description: El rol no puede usar la función, o el registro no es suyo
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+    NoExiste:
+      description: El registro no existe
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+    CsrfVencido:
+      description: Falta el token CSRF o venció
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+    Invalido:
+      description: Datos inválidos o regla de negocio incumplida
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorValidacion'
+    Demasiados:
+      description: Límite de intentos superado; ver Retry-After
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+    NoDisponible:
+      description: El servicio de correo no responde
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Mensaje'
+  schemas:
+    Mensaje:
+      type: object
+      properties:
+        message:
+          type: string
+      required:
+      - message
+    ErrorValidacion:
+      type: object
+      properties:
+        message:
+          type: string
+        errors:
+          type: object
+          description: Mensajes por campo.
+          additionalProperties:
+            type: array
+            items:
+              type: string
+      required:
+      - message
+      - errors
+    UsuarioSesion:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        nombres:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+        rol:
+          $ref: '#/components/schemas/Rol'
+        paciente_id:
+          type:
+          - integer
+          - 'null'
+      required:
+      - id
+      - username
+      - rol
+    Rol:
+      type: string
+      enum:
+      - Administrador
+      - Personal administrativo
+      - Médico
+      - Contabilidad
+      - Paciente
+    Usuario:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombres:
+          type: string
+        apellidos:
+          type: string
+        email:
+          type: string
+        telefono:
+          type:
+          - string
+          - 'null'
+        username:
+          type: string
+        rol_id:
+          type: integer
+        rol:
+          $ref: '#/components/schemas/Rol'
+        estado:
+          type: boolean
+        creado:
+          type:
+          - string
+          - 'null'
+          format: date-time
+        actualizado:
+          type:
+          - string
+          - 'null'
+          format: date-time
+      required:
+      - id
+      - username
+      - rol_id
+      - estado
+    UsuarioEntrada:
+      type: object
+      properties:
+        nombres:
+          type: string
+          maxLength: 100
+        apellidos:
+          type: string
+          maxLength: 100
+        email:
+          type: string
+          format: email
+          maxLength: 150
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^[A-Za-z0-9._-]+$
+        password:
+          type: string
+          minLength: 8
+          maxLength: 255
+          format: password
+          description: Obligatoria al crear; al editar, vacía conserva la actual.
+        rol_id:
+          type: integer
+      required:
+      - nombres
+      - apellidos
+      - email
+      - username
+      - rol_id
+    Centro:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        direccion:
+          type:
+          - string
+          - 'null'
+        telefono:
+          type:
+          - string
+          - 'null'
+        estado:
+          type: boolean
+        medicos:
+          type: integer
+      required:
+      - id
+      - nombre
+      - estado
+    CentroEntrada:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 150
+        direccion:
+          type:
+          - string
+          - 'null'
+          maxLength: 255
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+      required:
+      - nombre
+    Especialidad:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombre:
+          type: string
+        descripcion:
+          type:
+          - string
+          - 'null'
+        estado:
+          type: boolean
+        medicos:
+          type: integer
+      required:
+      - id
+      - nombre
+      - estado
+    EspecialidadEntrada:
+      type: object
+      properties:
+        nombre:
+          type: string
+          maxLength: 100
+        descripcion:
+          type:
+          - string
+          - 'null'
+          maxLength: 1000
+      required:
+      - nombre
+    Medico:
+      type: object
+      properties:
+        id:
+          type: integer
+        user_id:
+          type: integer
+        nombres:
+          type: string
+        apellidos:
+          type: string
+        nombre_completo:
+          type: string
+        username:
+          type: string
+        telefono:
+          type:
+          - string
+          - 'null'
+        especialidad_id:
+          type: integer
+        especialidad:
+          type: string
+        centro_medico_id:
+          type: integer
+        centro_medico:
+          type: string
+        estado:
+          type: boolean
+      required:
+      - id
+      - user_id
+      - estado
+    MedicoEntrada:
+      type: object
+      properties:
+        user_id:
+          type: integer
+          description: Obligatorio al crear; prohibido al editar.
+        especialidad_id:
+          type: integer
+        centro_medico_id:
+          type: integer
+          description: Al editar no puede cambiar (BR-004).
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+      required:
+      - especialidad_id
+      - centro_medico_id
+    Horario:
+      type: object
+      properties:
+        id:
+          type: integer
+        medico_id:
+          type: integer
+        dia_semana:
+          type: integer
+          minimum: 1
+          maximum: 7
+        dia:
+          type: string
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        hora_fin:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        duracion_franja_minutos:
+          type: integer
+        estado:
+          type: boolean
+        franjas:
+          type: array
+          items:
+            type: string
+            pattern: ^\d{2}:\d{2}$
+            example: 09:00
+      required:
+      - id
+      - medico_id
+      - dia_semana
+    HorarioCrear:
+      type: object
+      properties:
+        medico_id:
+          type: integer
+        dias:
+          type: array
+          minItems: 1
+          uniqueItems: true
+          items:
+            type: integer
+            minimum: 1
+            maximum: 7
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        hora_fin:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        duracion_franja_minutos:
+          type: integer
+          minimum: 5
+          maximum: 240
+          default: 30
+      required:
+      - medico_id
+      - dias
+      - hora_inicio
+      - hora_fin
+    HorarioEditar:
+      type: object
+      properties:
+        dia_semana:
+          type: integer
+          minimum: 1
+          maximum: 7
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        hora_fin:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        duracion_franja_minutos:
+          type: integer
+          minimum: 5
+          maximum: 240
+      required:
+      - dia_semana
+      - hora_inicio
+      - hora_fin
+    CambioEstado:
+      type: object
+      properties:
+        estado:
+          type: boolean
+      required:
+      - estado
+    Feriado:
+      type: object
+      properties:
+        id:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2027-03-22'
+        nombre:
+          type: string
+          maxLength: 150
+        tipo:
+          type: string
+          enum:
+          - adicional
+          - anulado
+        norma:
+          type:
+          - string
+          - 'null'
+          maxLength: 100
+        estado:
+          type: boolean
+      required:
+      - fecha
+      - nombre
+      - tipo
+    Cita:
+      type: object
+      properties:
+        id:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2027-03-22'
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        hora_fin:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        estado:
+          type: string
+          enum:
+          - confirmada
+          - atendida
+          - cancelada
+          - no_asistio
+          - reprogramada
+        estado_texto:
+          type: string
+        motivo:
+          type:
+          - string
+          - 'null'
+        medico_id:
+          type: integer
+        medico:
+          type: string
+        especialidad:
+          type: string
+        centro_medico:
+          type: string
+        cita_original_id:
+          type:
+          - integer
+          - 'null'
+        admite_cambios:
+          type: boolean
+          description: Confirmada y a 2 horas o más (BR-003).
+        paciente_id:
+          type: integer
+          description: No se incluye en /mis-citas.
+        paciente:
+          type: string
+        documento_identidad:
+          type: string
+      required:
+      - id
+      - fecha
+      - hora_inicio
+      - estado
+    CitaEntrada:
+      type: object
+      properties:
+        paciente_id:
+          type: integer
+          description: Obligatorio para el Personal administrativo; prohibido para el Paciente.
+        medico_id:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2027-03-22'
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        motivo:
+          type:
+          - string
+          - 'null'
+          maxLength: 500
+      required:
+      - medico_id
+      - fecha
+      - hora_inicio
+    Franja:
+      type: object
+      properties:
+        hora_inicio:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        hora_fin:
+          type: string
+          pattern: ^\d{2}:\d{2}$
+          example: 09:00
+        horario_atencion_id:
+          type: integer
+      required:
+      - hora_inicio
+      - hora_fin
+    AtencionEntrada:
+      type: object
+      properties:
+        diagnostico:
+          type: string
+          maxLength: 5000
+        receta:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        indicaciones:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        examenes_solicitados:
+          type:
+          - string
+          - 'null'
+          maxLength: 5000
+        requiere_proxima_visita:
+          type: boolean
+      required:
+      - diagnostico
+    Atencion:
+      description: 'Información clínica: solo la ve el médico que atendió la cita (BR-011).'
+      allOf:
+      - $ref: '#/components/schemas/AtencionEntrada'
+      - type: object
+        properties:
+          id:
+            type: integer
+          registrada_por:
+            type: string
+          creada:
+            type: string
+            format: date-time
+          actualizada:
+            type: string
+            format: date-time
+          versiones:
+            type: array
+            items:
+              type: object
+    Paciente:
+      type: object
+      properties:
+        id:
+          type: integer
+        nombres:
+          type: string
+        apellidos:
+          type: string
+        documento_identidad:
+          type: string
+        correo:
+          type:
+          - string
+          - 'null'
+        telefono:
+          type:
+          - string
+          - 'null'
+        tiene_cuenta:
+          type: boolean
+        username:
+          type:
+          - string
+          - 'null'
+      required:
+      - id
+      - documento_identidad
+    PacienteEntrada:
+      type: object
+      properties:
+        nombres:
+          type: string
+          maxLength: 100
+        apellidos:
+          type: string
+          maxLength: 100
+        documento_identidad:
+          type: string
+          pattern: ^[A-Z0-9-]{4,20}$
+          example: '1234567'
+        correo:
+          type:
+          - string
+          - 'null'
+          format: email
+          maxLength: 150
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+        crear_cuenta:
+          type: boolean
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^[A-Za-z0-9._-]+$
+        password:
+          type: string
+          minLength: 8
+          maxLength: 255
+          format: password
+          description: Al menos 8 caracteres, con letras y números.
+      required:
+      - nombres
+      - apellidos
+      - documento_identidad
+    Registro:
+      type: object
+      properties:
+        nombres:
+          type: string
+          maxLength: 100
+        apellidos:
+          type: string
+          maxLength: 100
+        documento_identidad:
+          type: string
+          pattern: ^[A-Z0-9-]{4,20}$
+          example: '1234567'
+        correo:
+          type: string
+          format: email
+          maxLength: 150
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+        username:
+          type: string
+          minLength: 3
+          maxLength: 50
+          pattern: ^[A-Za-z0-9._-]+$
+        password:
+          type: string
+          minLength: 8
+          maxLength: 255
+          format: password
+          description: Al menos 8 caracteres, con letras y números.
+        captcha:
+          type: string
+          maxLength: 10
+      required:
+      - nombres
+      - apellidos
+      - documento_identidad
+      - correo
+      - username
+      - password
+      - captcha
+    MisDatos:
+      type: object
+      properties:
+        nombres:
+          type: string
+          maxLength: 100
+        apellidos:
+          type: string
+          maxLength: 100
+        correo:
+          type: string
+          format: email
+          maxLength: 150
+        telefono:
+          type:
+          - string
+          - 'null'
+          pattern: ^[0-9+\-\s]{6,20}$
+      required:
+      - nombres
+      - apellidos
+      - correo
+    ListaEspera:
+      type: object
+      properties:
+        id:
+          type: integer
+        fecha:
+          type: string
+          format: date
+          example: '2027-03-22'
+        medico_id:
+          type: integer
+        medico:
+          type: string
+        especialidad:
+          type: string
+        centro_medico:
+          type: string
+        estado:
+          type: string
+          enum:
+          - activa
+          - avisada
+          - reservada
+          - retirada
+        estado_texto:
+          type: string
+        avisado_en:
+          type:
+          - string
+          - 'null'
+        vigente:
+          type: boolean
+      required:
+      - id
+      - fecha
+      - estado

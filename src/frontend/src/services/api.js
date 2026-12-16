@@ -64,23 +64,25 @@ function conQuery (ruta, query) {
   return qs ? `${ruta}?${qs}` : ruta
 }
 
-export async function api (ruta, { method = 'GET', body, query, reintento = true } = {}) {
-  const escribe = method !== 'GET' && method !== 'HEAD'
-  if (escribe) await asegurarCsrf()
-
-  const headers = {
-    Accept: 'application/json',
-    'X-Requested-With': 'XMLHttpRequest'
+/** Cabeceras de la petición; las que escriben llevan el token CSRF. */
+async function cabeceras (method, conCuerpo) {
+  const h = { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+  if (conCuerpo) h['Content-Type'] = 'application/json'
+  if (method !== 'GET' && method !== 'HEAD') {
+    await asegurarCsrf()
+    const xsrf = leerCookie('XSRF-TOKEN')
+    if (xsrf) h['X-XSRF-TOKEN'] = xsrf
   }
-  if (body !== undefined) headers['Content-Type'] = 'application/json'
-  const xsrf = leerCookie('XSRF-TOKEN')
-  if (escribe && xsrf) headers['X-XSRF-TOKEN'] = xsrf
+  return h
+}
 
+export async function api (ruta, { method = 'GET', body, query, reintento = true } = {}) {
+  const conCuerpo = body !== undefined
   const res = await fetch(`${BASE}${conQuery(ruta, query)}`, {
     method,
-    headers,
+    headers: await cabeceras(method, conCuerpo),
     credentials: 'same-origin',
-    body: body !== undefined ? JSON.stringify(body) : undefined
+    body: conCuerpo ? JSON.stringify(body) : undefined
   })
 
   // 419: el token CSRF venció; se pide uno nuevo y se reintenta una vez.
