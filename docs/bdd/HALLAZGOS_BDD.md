@@ -18,7 +18,7 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 | H-04 | MEDIO | Búsqueda de citas sin filtros «según se defina» | CA-016-06 (sin escenario) | BLOQUEADO |
 | H-05 | MEDIO | Unicidad del correo: pendiente en HU, decidida en `database/schema.sql` | BDD-ACC-024-*, BDD-ACC-003-02 | PENDIENTE |
 | H-06 | ALTO | Paciente registrado por el personal sin cuenta no puede autorregistrarse | BDD-PAC-004-03, BDD-PAC-005-01 | PENDIENTE |
-| H-07 | MEDIO | Duración del bloqueo por captcha y accesibilidad del captcha | BDD-ACC-001-08, BDD-PAC-004-05 | PENDIENTE |
+| H-07 | MEDIO | Duración del bloqueo por captcha y accesibilidad del captcha | BDD-ACC-001-08, BDD-PAC-004-05 | PENDIENTE (15 min en el código, falta confirmar) |
 | H-08 | MEDIO | Listas de campos obligatorios no definidas | BDD-ACC-003-02, BDD-PAC-004-02, BDD-PAC-005-02, BDD-CAT-006-02 | PENDIENTE |
 | H-09 | MEDIO | Campos clínicos obligatorios no definidos | BDD-ATH-018-04 | PENDIENTE |
 | H-10 | BAJO | La sección Gherkin de las HU mezcla palabras clave en inglés con texto en español | — | INFORMATIVO |
@@ -76,7 +76,9 @@ No se encontraron hallazgos CRÍTICOS: todos los comportamientos esenciales (res
 ### H-07 — MEDIO — Captcha
 
 - **Hecho:** RNF-14 exige bloqueo temporal tras 5 fallos y compatibilidad con lectores de pantalla; la duración del bloqueo, si es por usuario o por red y cómo termina están pendientes (HU-001, HU-004).
-- **Cobertura:** solo se verifica que el bloqueo ocurre al quinto fallo. La accesibilidad requiere una prueba con lector de pantalla, fuera de Cucumber funcional.
+- **Definido por el código (HU-001, no aprobado):** 15 minutos contados desde el quinto fallo (`Captcha::MINUTOS_BLOQUEO`). En el inicio de sesión se cuenta por usuario e IP; en el registro, por IP. Termina solo al cumplirse el plazo, y una respuesta correcta antes del quinto fallo reinicia la cuenta. Lo comprueban `LimitePeticionesTest` y `BloqueoCaptchaTest`.
+- **Pregunta:** ¿el responsable funcional confirma los 15 minutos y el alcance del bloqueo? Hasta entonces sigue pendiente.
+- **Cobertura BDD:** solo se verifica que el bloqueo ocurre al quinto fallo. La accesibilidad requiere una prueba con lector de pantalla, fuera de Cucumber funcional.
 
 ### H-08 — MEDIO — Campos obligatorios
 

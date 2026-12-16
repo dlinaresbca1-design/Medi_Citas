@@ -76,7 +76,8 @@ paths:
       tags:
       - Acceso
       summary: Iniciar sesión
-      description: HU-001.
+      description: HU-001. Si es correcto, entrega la cookie cifrada dispositivo_conocido (90 días, solo para /api/login), que no da acceso. Como
+        máximo, 100 contraseñas fallidas por hora y cuenta; con la cuenta en espera responde 429 aunque la contraseña sea correcta (ADR-008).
       operationId: postLogin
       requestBody:
         required: true
@@ -88,6 +89,7 @@ paths:
                 username:
                   type: string
                   maxLength: 50
+                  pattern: ^[A-Za-z0-9._-]+$
                 password:
                   type: string
                   format: password
@@ -100,6 +102,7 @@ paths:
                   default: interno
                 captcha:
                   type: string
+                  maxLength: 10
                   description: Obligatorio si tipo=paciente.
               required:
               - username
@@ -226,7 +229,7 @@ paths:
                   minLength: 8
                   maxLength: 255
                   format: password
-                  description: Al menos 8 caracteres, con letras y números.
+                  description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
                 password_confirmation:
                   type: string
                   format: password
@@ -2903,7 +2906,7 @@ paths:
                   minLength: 8
                   maxLength: 255
                   format: password
-                  description: Al menos 8 caracteres, con letras y números.
+                  description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
               required:
               - correo
               - username
@@ -2940,7 +2943,8 @@ components:
     sesion:
       type: apiKey
       in: cookie
-      name: laravel-session
+      name: medicita-session
+      description: El nombre sale de APP_NAME; este corresponde a APP_NAME=MediCita.
     csrf:
       type: apiKey
       in: header
@@ -2977,7 +2981,8 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorValidacion'
     Demasiados:
-      description: Límite de intentos superado; ver Retry-After
+      description: Límite de intentos superado. La cabecera Retry-After indica los segundos de espera; el bloqueo del captcha (15 minutos) no la
+        envía y da los minutos en message y en errors.captcha
       content:
         application/json:
           schema:
@@ -3108,7 +3113,7 @@ components:
           minLength: 8
           maxLength: 255
           format: password
-          description: Obligatoria al crear; al editar, vacía conserva la actual.
+          description: Obligatoria al crear; al editar, vacía conserva la actual. Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
         rol_id:
           type: integer
       required:
@@ -3574,7 +3579,7 @@ components:
           minLength: 8
           maxLength: 255
           format: password
-          description: Al menos 8 caracteres, con letras y números.
+          description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
       required:
       - nombres
       - apellidos
@@ -3611,7 +3616,7 @@ components:
           minLength: 8
           maxLength: 255
           format: password
-          description: Al menos 8 caracteres, con letras y números.
+          description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
         captcha:
           type: string
           maxLength: 10

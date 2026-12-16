@@ -75,7 +75,8 @@ Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos 
 | SEC-14 | Aceptarlo por escrito o entregar la cookie de dispositivo al restablecer la contraseña |
 | SEC-15 | Enviar el correo después de responder. Cambia `@BDD-ACC-024-04`, que hoy exige avisar del fallo |
 | SEC-16 | Guardar la respuesta en la caché con un identificador de un solo uso |
-| SEC-17 | Incluir en la cookie una versión de la cuenta que cambie con la contraseña |
+| SEC-17 | Incluir en la cookie una versión de la cuenta que cambie con la contraseña. Mientras tanto, quien la robe no entra, pero puede gastar los 10 fallos por hora que comparten todos los dispositivos conocidos de la cuenta |
+| SEC-18 | Al desplegar detrás de un proxy, poner en `TRUSTED_PROXIES` la IP exacta con la que llega a la aplicación. No se ha probado con un proxy real |
 
 ## Escáneres
 
