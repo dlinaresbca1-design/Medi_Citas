@@ -78,10 +78,10 @@ flowchart LR
 | T-10 | **R** | P1, P2 | No saber quién entró, falló o cambió un permiso | 2 | 2 | 4 | Se guarda quién registró cada cita y atención; no hay registro de accesos | SEC-08 | Parcial |
 | T-11 | **I** Revelación | P3 | Otro rol lee información clínica | 2 | 3 | **6** | Solo `AgendaController` la entrega y exige que la cita sea del médico; los reportes no la consultan | `@BDD-ACC-002-05` a `08`, `@BDD-REP-021-05` | Mitigada |
 | T-12 | **I** | P2 | Ver datos de otro paciente cambiando el número de la URL (IDOR) | 3 | 3 | **9** | El paciente nunca envía su identificador: se toma de la sesión | `@BDD-PAC-004-08`, `@BDD-ATH-020-02` | Mitigada |
-| T-13 | **I** | P1 | Averiguar quién es paciente con el registro o la recuperación de contraseña | 2 | 2 | 4 | Captcha y bloqueo antes de consultar; respuesta idéntica exista o no el correo | SEC-04 · `@BDD-ACC-024-02` | Mitigada |
+| T-13 | **I** | P1 | Averiguar quién es paciente con el registro o la recuperación de contraseña | 2 | 2 | 4 | Captcha y bloqueo antes de consultar; mismo mensaje exista o no el correo | SEC-04 · `@BDD-ACC-024-02` | Parcial: la demora del correo lo delata (SEC-15) |
 | T-14 | **I** | F1-F3 | Leer el tráfico en la red del centro médico | 2 | 3 | **6** | HTTPS en el proxy de entrada y HSTS | `docker/apache.conf`, RNF-04 | Pendiente de despliegue |
 | T-15 | **I** | P2 | Errores con rutas, consultas o versiones | 2 | 2 | 4 | `APP_DEBUG=false` en la imagen; sin `X-Powered-By` | `docker-compose.yml`, HU-001 | Mitigada |
-| T-16 | **D** Denegación | P1 | Agotar el límite de una IP compartida y dejar al personal sin entrar | 3 | 2 | **6** | Contadores separados por ruta y límite amplio por IP | SEC-02 · HU-004 y HU-001 | Mitigada |
+| T-16 | **D** Denegación | P1 | Agotar el límite de una IP compartida y dejar al personal sin entrar | 3 | 2 | **6** | Contadores separados por ruta, límite amplio por IP, dispositivo conocido y `TRUSTED_PROXIES` | SEC-02 · HU-004 y HU-001 | Parcial: SEC-14 y SEC-18 |
 | T-17 | **D** | P2 | Reportes o rangos enormes que saturan el servidor | 2 | 2 | 4 | Solo Administrador y Contabilidad; paginación en listados; rango de feriados acotado | `ReporteController` | Parcial: el rango de los reportes no tiene tope |
 | T-18 | **D** | D1-D3 | Perder la base de datos | 1 | 3 | 3 | Copia de respaldo diaria (RNF-09) | — | Pendiente de despliegue |
 | T-19 | **E** Elevación | P2 | Usar funciones de otro rol | 3 | 3 | **9** | Middleware `rol` en cada ruta; el rol se lee de la base en cada petición | `@BDD-ACC-002-01` (33 casos) | Mitigada |
