@@ -1,0 +1,13 @@
+{
+  "_nota": "Los valores de cobertura, p95 y accesibilidad son los ejemplos del enunciado (70 %, 500 ms, 90), adoptados a falta de otros.",
+  "pruebas_fallidas": { "caracteristica": "Adecuación funcional", "max": 0 },
+  "bdd_must_fallidos": { "caracteristica": "Adecuación funcional", "max": 0 },
+  "bdd_fallidos": { "caracteristica": "Adecuación funcional", "max": 0 },
+  "cobertura_lineas": { "caracteristica": "Fiabilidad", "min": 70, "unidad": "%" },
+  "duplicacion": { "caracteristica": "Mantenibilidad", "max": 3, "unidad": "%", "estricto": true },
+  "estilo_php_archivos": { "caracteristica": "Mantenibilidad", "max": 0 },
+  "sast_altos": { "caracteristica": "Seguridad", "max": 0 },
+  "sca_altas": { "caracteristica": "Seguridad", "max": 0 },
+  "p95_ms": { "caracteristica": "Eficiencia de desempeño", "max": 500, "unidad": "ms", "estricto": true, "opcional": true },
+  "accesibilidad": { "caracteristica": "Usabilidad", "min": 90, "opcional": true }
+}

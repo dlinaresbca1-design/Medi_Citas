@@ -3,6 +3,7 @@
 namespace Tests\Feature\Citas;
 
 use App\Models\Cita;
+use App\Models\Rol;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -93,6 +94,6 @@ class CancelarCitaTest extends TestCase
     public function test_medico_y_administrador_no_cancelan(): void
     {
         $this->actingAs($this->luis->user)->postJson("/api/citas/{$this->cita->id}/cancelar")->assertForbidden();
-        $this->actingAs($this->crearUsuario(\App\Models\Rol::ADMINISTRADOR))->postJson("/api/citas/{$this->cita->id}/cancelar")->assertForbidden();
+        $this->actingAs($this->crearUsuario(Rol::ADMINISTRADOR))->postJson("/api/citas/{$this->cita->id}/cancelar")->assertForbidden();
     }
 }
