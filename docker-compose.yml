@@ -1,0 +1,81 @@
+# MediCita completo: base de datos, aplicación, tareas programadas y correo de prueba.
+#   cp .env.example .env   (y completar los valores vacíos)
+#   docker compose up --build       ->  http://localhost:8080
+#   Correos enviados (Mailpit)      ->  http://localhost:8025
+
+x-app: &app
+  build: .
+  image: medicita:local
+  environment: &entorno
+    APP_NAME: MediCita
+    APP_ENV: ${APP_ENV:-production}
+    APP_DEBUG: "false"
+    APP_KEY: ${APP_KEY:?Complete APP_KEY en .env}
+    APP_URL: ${APP_URL:-http://localhost:8080}
+    FRONTEND_URL: ${APP_URL:-http://localhost:8080}
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_PORT: "5432"
+    DB_DATABASE: medicitas
+    DB_USERNAME: medicitas
+    DB_PASSWORD: ${DB_PASSWORD:?Complete DB_PASSWORD en .env}
+    SESSION_DRIVER: database
+    SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+    CACHE_STORE: database
+    QUEUE_CONNECTION: sync
+    LOG_CHANNEL: stderr
+    LOG_LEVEL: info
+    MAIL_MAILER: smtp
+    MAIL_HOST: ${MAIL_HOST:-correo}
+    MAIL_PORT: ${MAIL_PORT:-1025}
+    MAIL_USERNAME: ${MAIL_USERNAME:-}
+    MAIL_PASSWORD: ${MAIL_PASSWORD:-}
+    MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-responder@medicita.test}
+    ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+    ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+    ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
+  restart: unless-stopped
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: medicitas
+      POSTGRES_USER: medicitas
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Complete DB_PASSWORD en .env}
+    volumes:
+      - datos:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U medicitas -d medicitas"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+  app:
+    <<: *app
+    environment:
+      <<: *entorno
+      MIGRAR: "1"
+    ports:
+      - "${PUERTO:-8080}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # citas:archivar (02:00) y citas:recordar (18:00)
+  tareas:
+    <<: *app
+    command: ["php", "artisan", "schedule:work"]
+    healthcheck:
+      disable: true
+    depends_on:
+      app:
+        condition: service_healthy
+
+  correo:
+    image: axllent/mailpit:v1.27
+    ports:
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  datos:

@@ -5,6 +5,7 @@
   "bdd_fallidos": { "caracteristica": "Adecuación funcional", "max": 0 },
   "cobertura_lineas": { "caracteristica": "Fiabilidad", "min": 70, "unidad": "%" },
   "duplicacion": { "caracteristica": "Mantenibilidad", "max": 3, "unidad": "%", "estricto": true },
+  "complejidad_maxima": { "caracteristica": "Mantenibilidad", "max": 15 },
   "estilo_php_archivos": { "caracteristica": "Mantenibilidad", "max": 0 },
   "sast_altos": { "caracteristica": "Seguridad", "max": 0 },
   "sca_altas": { "caracteristica": "Seguridad", "max": 0 },

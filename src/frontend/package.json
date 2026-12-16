@@ -1,8 +1,8 @@
 {
-  "name": "Quasar Admin",
+  "name": "medicita-frontend",
   "version": "0.0.1",
-  "description": "Quasar Admin",
-  "productName": "Quasar Admin",
+  "description": "MediCita: gestión de citas médicas",
+  "productName": "MediCita",
   "author": "pratikpatelpp802@gmail.com",
   "type": "module",
   "private": true,

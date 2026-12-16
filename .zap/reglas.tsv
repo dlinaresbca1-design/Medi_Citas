@@ -1,0 +1,11 @@
+# Reglas de ZAP: FAIL detiene el pipeline, WARN solo avisa.
+# id	accion	descripcion
+10010	WARN	(Cookie sin HttpOnly: XSRF-TOKEN debe leerla el frontend)
+10020	FAIL	(Falta la protección contra clickjacking)
+10021	FAIL	(Falta X-Content-Type-Options)
+10023	FAIL	(Mensajes de error de depuración)
+10037	FAIL	(X-Powered-By visible)
+10038	FAIL	(Falta Content-Security-Policy)
+10055	WARN	(CSP: style-src unsafe-inline, aceptado en docs/seguridad/hallazgos.md)
+10098	FAIL	(CORS abierto a cualquier origen)
+90022	FAIL	(Revelación de errores de la aplicación)
