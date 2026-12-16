@@ -15,8 +15,11 @@ use Illuminate\Support\Facades\Cache;
  *   - Misma cuenta y misma IP: 5 fallos libres; luego 5, 10, 20, 40 y 60 s.
  *     Desde una sola IP no se llega a FALLOS_CUENTA, así que quien ataca desde
  *     una IP no hace esperar al titular que entra desde otra.
- *   - Misma cuenta, cualquier IP: con 70 fallos en la última hora, 120 s entre
- *     intentos. Peor caso por hora: 70 + 3600/120 = 100.
+ *   - Misma cuenta, cualquier IP: con 70 fallos en la última hora, 180 s entre
+ *     intentos. Peor caso por hora: 70 + 3600/180 = 90.
+ *   - Dispositivo conocido (DispositivoConocido): 10 fallos por hora sin espera,
+ *     aparte de los anteriores, para que un ataque sostenido no deje fuera al
+ *     titular. Agotados, sigue las reglas comunes. Total: 90 + 10 = 100.
  *
  * La cuenta es el nombre escrito, exista o no: no revela qué usuarios existen.
  * Un acceso correcto no borra los fallos, para no regalar intentos al atacante.
@@ -33,53 +36,97 @@ class LimiteContrasenas
 
     private const FALLOS_CUENTA = 70;
 
-    private const ESPERA_CUENTA = 120;
+    private const ESPERA_CUENTA = 180;
+
+    private const FALLOS_CONOCIDO = 10;
+
+    /** Ocupa el lugar de la IP en los intentos desde un dispositivo conocido. */
+    private const CONOCIDO = 'conocido';
+
+    /** Identifica la cuenta por el nombre escrito, igual que User::porUsername(). */
+    public static function cuenta(string $username): string
+    {
+        return hash('sha256', mb_strtolower(trim($username)));
+    }
 
     /**
-     * Ejecuta la comprobación de la contraseña si la cuenta no está en espera y
-     * anota el fallo cuando devuelve null. El candado evita que peticiones
-     * simultáneas se cuelen antes de que se anote el fallo anterior.
+     * Ejecuta la comprobación de la contraseña si la cuenta no está en espera.
+     * El intento se anota como fallo antes de comprobar y se retira si acierta:
+     * así las peticiones simultáneas lo ven, el candado dura milisegundos y un
+     * proceso interrumpido deja el fallo anotado.
      *
      * @template T
      *
-     * @param  Closure(): ?T  $comprobar
+     * @param  Closure(): ?T  $comprobar  null si la contraseña no es correcta
      * @return ?T
      */
-    public static function intentar(string $username, string $ip, Closure $comprobar): mixed
+    public static function intentar(string $username, string $ip, bool $conocido, Closure $comprobar): mixed
     {
-        $clave = 'contrasenas-fallidas:'.hash('sha256', mb_strtolower(trim($username)));
+        $clave = 'contrasenas-fallidas:'.self::cuenta($username);
 
         try {
-            return Cache::lock($clave.':candado', 10)->betweenBlockedAttemptsSleepFor(50)
-                ->block(10, function () use ($clave, $ip, $comprobar) {
-                    $fallos = self::fallosVigentes($clave);
+            $intento = self::actualizar($clave, function (array $fallos) use ($ip, $conocido) {
+                $origen = $conocido && count(self::de($fallos, self::CONOCIDO)) < self::FALLOS_CONOCIDO ? self::CONOCIDO : $ip;
+                if ($origen !== self::CONOCIDO) {
                     self::exigirEspera($fallos, $ip);
+                }
+                $intento = [now()->getTimestamp(), $origen];
 
-                    $resultado = $comprobar();
-
-                    if ($resultado === null) {
-                        $fallos[] = [now()->getTimestamp(), $ip];
-                        Cache::put($clave, $fallos, self::VENTANA);
-                    }
-
-                    return $resultado;
-                });
+                return [[...$fallos, $intento], $intento];
+            });
         } catch (LockTimeoutException) {
             self::rechazar(1);
         }
+
+        $resultado = $comprobar();
+
+        if ($resultado !== null) {
+            try {
+                self::actualizar($clave, function (array $fallos) use ($intento) {
+                    $posicion = array_search($intento, $fallos, true);
+                    if ($posicion !== false) {
+                        unset($fallos[$posicion]);
+                    }
+
+                    return [array_values($fallos), null];
+                });
+            } catch (LockTimeoutException) {
+                // Queda como un fallo de más: no impide entrar ahora.
+            }
+        }
+
+        return $resultado;
     }
 
-    /** @return list<array{int, string}> fallos de la última hora: [momento, IP] */
-    private static function fallosVigentes(string $clave): array
+    /**
+     * Lee y guarda los fallos de la última hora sin que otra petición se cruce.
+     *
+     * @param  Closure  $cambio  recibe los fallos [momento, origen] y devuelve [fallos nuevos, resultado]
+     */
+    private static function actualizar(string $clave, Closure $cambio): mixed
     {
-        $desde = now()->getTimestamp() - self::VENTANA;
+        return Cache::lock($clave.':candado', 5)->betweenBlockedAttemptsSleepFor(20)
+            ->block(2, function () use ($clave, $cambio) {
+                $desde = now()->getTimestamp() - self::VENTANA;
+                $fallos = array_filter(Cache::get($clave, []), fn (array $fallo) => $fallo[0] > $desde);
 
-        return array_values(array_filter(Cache::get($clave, []), fn (array $fallo) => $fallo[0] > $desde));
+                [$nuevos, $resultado] = $cambio(array_values($fallos));
+                Cache::put($clave, $nuevos, self::VENTANA);
+
+                return $resultado;
+            });
+    }
+
+    /** @return list<array{int, string}> */
+    private static function de(array $fallos, string $origen): array
+    {
+        return array_values(array_filter($fallos, fn (array $fallo) => $fallo[1] === $origen));
     }
 
     private static function exigirEspera(array $fallos, string $ip): void
     {
-        $deLaIp = array_values(array_filter($fallos, fn (array $fallo) => $fallo[1] === $ip));
+        $deLaIp = self::de($fallos, $ip);
+        $comunes = array_values(array_filter($fallos, fn (array $fallo) => $fallo[1] !== self::CONOCIDO));
         $disponible = 0;
 
         if (count($deLaIp) >= self::FALLOS_LIBRES) {
@@ -87,8 +134,8 @@ class LimiteContrasenas
             $disponible = end($deLaIp)[0] + $espera;
         }
 
-        if (count($fallos) >= self::FALLOS_CUENTA) {
-            $disponible = max($disponible, end($fallos)[0] + self::ESPERA_CUENTA);
+        if (count($comunes) >= self::FALLOS_CUENTA) {
+            $disponible = max($disponible, end($comunes)[0] + self::ESPERA_CUENTA);
         }
 
         $restante = $disponible - now()->getTimestamp();

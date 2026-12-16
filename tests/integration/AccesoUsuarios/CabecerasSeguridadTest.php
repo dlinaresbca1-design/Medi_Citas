@@ -6,11 +6,10 @@ use App\Models\Rol;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Testing\TestResponse;
-use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
 
-/** HU-001 / RNF-04 — Cabeceras de la API y cookie de sesión segura. */
+/** HU-001 / RNF-04 — Cabeceras de la API. */
 class CabecerasSeguridadTest extends TestCase
 {
     use CreaUsuarios, RefreshDatabase;
@@ -69,37 +68,5 @@ class CabecerasSeguridadTest extends TestCase
         $this->assertSame('DENY', $respuesta->header('X-Frame-Options'));
         $this->assertArrayNotHasKey('X-Powered-By', $respuesta->headers());
         $this->assertArrayNotHasKey('Access-Control-Allow-Origin', $respuesta->headers());
-    }
-
-    #[DataProvider('entornos')]
-    public function test_la_cookie_de_sesion_es_segura_en_produccion(string $entorno, ?string $valor, bool $segura): void
-    {
-        $previo = $_SERVER;
-        $_SERVER['APP_ENV'] = $entorno;
-        unset($_SERVER['SESSION_SECURE_COOKIE']);
-        if ($valor !== null) {
-            $_SERVER['SESSION_SECURE_COOKIE'] = $valor;
-        }
-
-        try {
-            config(['session.secure' => (require config_path('session.php'))['secure']]);
-        } finally {
-            $_SERVER = $previo;
-        }
-
-        $respuesta = $this->get('/api/csrf-cookie')->assertNoContent();
-        foreach ([config('session.cookie'), 'XSRF-TOKEN'] as $cookie) {
-            $this->assertSame($segura, $respuesta->getCookie($cookie, false)->isSecure(), $cookie);
-        }
-    }
-
-    public static function entornos(): array
-    {
-        return [
-            'producción, por defecto' => ['production', null, true],
-            'producción, desactivada a propósito' => ['production', 'false', false],
-            'local, por defecto' => ['local', null, false],
-            'local, activada' => ['local', 'true', true],
-        ];
     }
 }

@@ -82,6 +82,7 @@ trait ReglasPaciente
             'username.regex' => 'El nombre de usuario solo puede contener letras, números, punto, guion y guion bajo.',
             'password.min' => GuardarUsuarioRequest::MENSAJE_PASSWORD,
             'password.regex' => GuardarUsuarioRequest::MENSAJE_PASSWORD,
+            'password.not_regex' => GuardarUsuarioRequest::MENSAJE_HASH,
         ];
     }
 

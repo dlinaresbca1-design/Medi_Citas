@@ -18,6 +18,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->prepend(CabecerasSeguridad::class);
 
+        // Los proxies de confianza están en config/trustedproxy.php. De ellos solo se
+        // acepta la IP del visitante y si llegó por HTTPS, no el nombre del servidor.
+        $middleware->trustProxies(headers: Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_PROTO);
+
         $middleware->alias([
             'rol' => EnsureRol::class,
             'activo' => EnsureUsuarioActivo::class,

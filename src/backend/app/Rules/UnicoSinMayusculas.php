@@ -21,8 +21,12 @@ class UnicoSinMayusculas implements ValidationRule
 
     public function validate(string $attribute, mixed $value, Closure $fail): void
     {
+        if (! is_string($value)) {
+            return; // lo informa la regla 'string' del mismo campo
+        }
+
         $existe = DB::table($this->tabla)
-            ->whereRaw('LOWER('.$this->columna.') = ?', [mb_strtolower((string) $value)])
+            ->whereRaw('LOWER('.$this->columna.') = ?', [mb_strtolower($value)])
             ->when($this->ignorarId, fn ($q) => $q->where('id', '!=', $this->ignorarId))
             ->exists();
 

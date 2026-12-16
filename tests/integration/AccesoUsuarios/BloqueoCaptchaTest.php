@@ -3,6 +3,7 @@
 namespace Tests\Feature\AccesoUsuarios;
 
 use App\Models\Rol;
+use App\Providers\AppServiceProvider;
 use App\Services\Captcha;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Testing\TestResponse;
@@ -18,8 +19,8 @@ class BloqueoCaptchaTest extends TestCase
     use CreaUsuarios, RefreshDatabase;
 
     private const RUTAS = [
-        '/api/captcha' => ['GET', 30],
-        '/api/login' => ['POST', 10],
+        '/api/captcha' => ['GET', AppServiceProvider::PETICIONES_POR_MINUTO['captcha']],
+        '/api/login' => ['POST', AppServiceProvider::PETICIONES_POR_MINUTO['login']],
         '/api/registro' => ['POST', 10],
         '/api/password/solicitar' => ['POST', 5],
         '/api/password/restablecer' => ['POST', 10],

@@ -14,10 +14,15 @@ use Illuminate\Foundation\Http\FormRequest;
  */
 class GuardarUsuarioRequest extends FormRequest
 {
-    /** Reglas de contraseña: mínimo 8 caracteres, con letras y números. */
-    public const REGLAS_PASSWORD = ['string', 'min:8', 'max:255', 'regex:/[A-Za-z]/', 'regex:/[0-9]/'];
+    /**
+     * Reglas de contraseña: mínimo 8 caracteres, con letras y números. No admite un hash:
+     * el cast 'hashed' lo guardaría tal cual, sin saber qué contraseña esconde. Tampoco un byte nulo, que bcrypt no acepta.
+     */
+    public const REGLAS_PASSWORD = ['string', 'min:8', 'max:255', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'not_regex:/\x00/', 'not_regex:/^\$(2y\$.{56}$|argon2)/s'];
 
     public const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 8 caracteres e incluir letras y números.';
+
+    public const MENSAJE_HASH = 'La contraseña debe ser el texto que usará para entrar, no un hash ni caracteres de control.';
 
     public function authorize(): bool
     {
@@ -76,6 +81,7 @@ class GuardarUsuarioRequest extends FormRequest
             'username.regex' => 'El nombre de usuario solo puede contener letras, números, punto, guion y guion bajo.',
             'password.min' => self::MENSAJE_PASSWORD,
             'password.regex' => self::MENSAJE_PASSWORD,
+            'password.not_regex' => self::MENSAJE_HASH,
             'rol_id.exists' => 'El rol seleccionado no existe.',
             'rol_id.integer' => 'El rol seleccionado no es válido.',
         ];

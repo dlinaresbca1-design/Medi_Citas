@@ -71,6 +71,7 @@ class PasswordResetController extends Controller
                 'password.confirmed' => 'La confirmación no coincide con la nueva contraseña.',
                 'password.min' => GuardarUsuarioRequest::MENSAJE_PASSWORD,
                 'password.regex' => GuardarUsuarioRequest::MENSAJE_PASSWORD,
+                'password.not_regex' => GuardarUsuarioRequest::MENSAJE_HASH,
             ]
         );
 

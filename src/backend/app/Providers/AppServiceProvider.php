@@ -27,7 +27,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        // SESSION_SECURE_COOKIE vacía o "null" no debe desactivar la protección (RNF-04).
+        if ($this->app->isProduction() && in_array(config('session.secure'), [null, ''], true)) {
+            config(['session.secure' => true]);
+        }
     }
 
     /**

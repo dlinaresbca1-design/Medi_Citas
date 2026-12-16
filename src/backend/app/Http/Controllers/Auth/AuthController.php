@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Rol;
 use App\Models\User;
 use App\Services\Captcha;
+use App\Services\DispositivoConocido;
 use App\Services\LimiteContrasenas;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -48,13 +49,16 @@ class AuthController extends Controller
     {
         $datos = $request->validate(
             [
-                'username' => ['required', 'string', 'max:50'],
+                // Mismo formato que al crear la cuenta. Además, PostgreSQL corta el texto
+                // en un byte nulo: "usuario\0x" abriría la cuenta con otro contador.
+                'username' => ['required', 'string', 'max:50', 'regex:/\A[A-Za-z0-9._-]+\z/'],
                 'password' => ['required', 'string', 'max:255'],
                 'tipo' => ['nullable', Rule::in(['interno', 'paciente'])],
                 'captcha' => ['nullable', 'required_if:tipo,paciente', 'string', 'max:10'],
             ],
             [
                 'username.required' => 'El nombre de usuario es obligatorio.',
+                'username.regex' => self::MENSAJE_GENERICO,
                 'password.required' => 'La contraseña es obligatoria.',
                 'captcha.required_if' => 'Responda la pregunta de verificación.',
             ]
@@ -69,6 +73,7 @@ class AuthController extends Controller
         $user = LimiteContrasenas::intentar(
             $datos['username'],
             (string) $request->ip(),
+            DispositivoConocido::reconoce($request, $datos['username']),
             fn () => $this->usuarioConContrasena($datos['username'], $datos['password'], $esPaciente)
         );
 
@@ -88,7 +93,8 @@ class AuthController extends Controller
         Auth::login($user);
         $request->session()->regenerate();
 
-        return response()->json(['user' => self::datosUsuario($user)]);
+        return response()->json(['user' => self::datosUsuario($user)])
+            ->withCookie(DispositivoConocido::recordar($request, $datos['username']));
     }
 
     public function logout(Request $request): Response
