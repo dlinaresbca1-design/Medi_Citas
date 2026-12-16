@@ -24,7 +24,7 @@ const env = {
   DB_DATABASE: process.env.E2E_DB_DATABASE || 'medicitas_e2e', DB_USERNAME: process.env.E2E_DB_USERNAME || 'medicitas', DB_PASSWORD: process.env.E2E_DB_PASSWORD || '',
   SESSION_DRIVER: 'database', CACHE_STORE: 'database', QUEUE_CONNECTION: 'sync', MAIL_MAILER: 'log', LOG_CHANNEL: 'single',
   SESSION_SECURE_COOKIE: 'false', BCRYPT_ROUNDS: '4', PHP_CLI_SERVER_WORKERS: process.env.E2E_WORKERS || '8',
-  ADMIN_USERNAME: 'admin', ADMIN_EMAIL: 'admin@medicita.test', ADMIN_PASSWORD: process.env.E2E_ADMIN_PASSWORD || `A1-${randomBytes(12).toString('hex')}`
+  ADMIN_USERNAME: 'admin', ADMIN_NOMBRES: 'Admin', ADMIN_APELLIDOS: 'Pruebas', ADMIN_EMAIL: 'admin@medicita.test', ADMIN_PASSWORD: process.env.E2E_ADMIN_PASSWORD || `A1-${randomBytes(12).toString('hex')}`
 }
 const php = process.env.PHP_BIN || 'php'
 const artisan = (...a) => execFileSync(php, ['tests/bdd/consola.php', ...a], { cwd: RAIZ, env, stdio: 'inherit' })

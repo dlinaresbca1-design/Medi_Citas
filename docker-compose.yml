@@ -32,6 +32,8 @@ x-app: &app
     MAIL_PASSWORD: ${MAIL_PASSWORD:-}
     MAIL_FROM_ADDRESS: ${MAIL_FROM_ADDRESS:-no-responder@medicita.test}
     ADMIN_USERNAME: ${ADMIN_USERNAME:-}
+    ADMIN_NOMBRES: ${ADMIN_NOMBRES:-}
+    ADMIN_APELLIDOS: ${ADMIN_APELLIDOS:-}
     ADMIN_EMAIL: ${ADMIN_EMAIL:-}
     ADMIN_PASSWORD: ${ADMIN_PASSWORD:-}
   restart: unless-stopped
