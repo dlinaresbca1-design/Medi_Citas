@@ -63,7 +63,7 @@ Característica: Feriados de Bolivia
     @BDD-FER-029-06 @CA-029-06 @negativo
     Escenario: No se reprograma ni se anota en la lista de espera para un feriado
       Dado que "Ana Rojas" tiene una cita "Confirmada" con "Luis Paz" el "22/03/2027" a las "10:00"
-      Cuando intenta reprogramarla al "26/03/2027" a las "09:00"
+      Cuando el Personal administrativo intenta reprogramarla al "26/03/2027" a las "09:00"
       Entonces el sistema lo rechaza y la cita sigue "Confirmada"
       Y "Pedro Luna" tampoco puede anotarse en la lista de espera de "Luis Paz" para el "26/03/2027"
 

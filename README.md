@@ -44,7 +44,7 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 
 Hoy las citas se piden por llamada, WhatsApp, en persona o en registros manuales. Por eso hay información perdida o duplicada, choques de horario y sobrecarga del personal. MediCita centraliza todo ese proceso en una sola aplicación web:
 
-- El **paciente** se registra, consulta la disponibilidad, reserva, cancela o reprograma su cita y revisa su historial.
+- El **paciente** se registra, consulta la disponibilidad, reserva o cancela su cita y revisa su historial. No puede reprogramar: lo hace el personal administrativo a su pedido.
 - El **personal administrativo** registra pacientes y reserva citas en su nombre (atención presencial o telefónica).
 - El **médico** consulta su agenda, registra la atención clínica y marca inasistencias.
 - El **administrador** gestiona usuarios, centros, especialidades, médicos y horarios.
@@ -58,7 +58,7 @@ El sistema aplica automáticamente las reglas de negocio del SRS. Entre ellas:
 | --- | --- |
 | BR-001 | Un paciente solo puede tener **una cita activa por día**, en cualquier especialidad y centro. |
 | BR-002 | No puede haber dos citas activas para el mismo médico, fecha y hora. |
-| BR-003 | Una cita solo se cancela o reprograma hasta **2 horas antes** de la hora programada. |
+| BR-003 | Una cita solo se cancela o reprograma hasta **2 horas antes** de la hora programada. Solo el personal administrativo reprograma (RF-14). |
 | BR-008 | Los registros no se eliminan: se desactivan. |
 | CON-08 | Las citas son consultables durante 1 año; después se archivan y se conservan 10 años. |
 
@@ -88,7 +88,7 @@ Estados de una cita: **Confirmada, Atendida, Cancelada, No asistió, Reprogramad
 | Administrador | Usuarios, centros, especialidades, médicos y horarios; consulta citas, historial y reportes. No ve información clínica. |
 | Personal administrativo | Registrar y buscar pacientes, crear su cuenta, reserva asistida, cancelar, reprogramar y buscar citas. |
 | Médico | Agenda propia, registro y corrección de la atención, marcar inasistencia, historial de sus pacientes. |
-| Paciente | Autorregistro, mis datos, disponibilidad, reservar, cancelar, reprogramar, mis citas e historial. |
+| Paciente | Autorregistro, mis datos, disponibilidad, reservar, cancelar, mis citas e historial. |
 | Contabilidad | Reportes de citas y de pacientes atendidos, con exportación. |
 
 El backend verifica el rol en cada petición (middleware `rol`). El frontend además oculta las opciones no permitidas y bloquea las rutas por rol.
@@ -198,7 +198,7 @@ Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-
 | Comando | Resultado |
 |---|---|
 | `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas de ejemplos; 0 errores; 306 de 307 criterios de aceptación cubiertos |
-| `npm run bdd:dry` | 346 escenarios y 2039 pasos analizados, 0 errores de sintaxis |
+| `npm run bdd:dry` | 346 escenarios y 2038 pasos analizados, 0 errores de sintaxis |
 | `npm run bdd` | 346 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
 
 Cucumber cuenta 346 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).

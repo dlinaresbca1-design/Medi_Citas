@@ -41,15 +41,15 @@ Característica: Consultar mis citas y buscar citas
       Entonces el sistema informa que no tiene citas
 
     @BDD-CIT-015-03 @HU-015 @CA-015-07 @CA-015-08 @HU-016 @CA-016-11 @positivo @should
-    Esquema del escenario: Desde una cita Confirmada se puede cancelar o reprogramar
+    Esquema del escenario: Acciones disponibles desde una cita Confirmada
       Dado que <actor> inició sesión
       Cuando selecciona la cita "Confirmada" de "Ana Rojas" del "22/03/2027" desde <consulta>
-      Entonces puede iniciar su cancelación o su reprogramación
+      Entonces solo puede iniciar <acciones>
 
       Ejemplos:
-        | actor                                        | consulta              |
-        | la paciente "Ana Rojas"                      | "Mis citas"           |
-        | el usuario con rol "Personal administrativo" | la búsqueda de citas  |
+        | actor                                        | consulta              | acciones                              |
+        | la paciente "Ana Rojas"                      | "Mis citas"           | su cancelación                        |
+        | el usuario con rol "Personal administrativo" | la búsqueda de citas  | su cancelación o su reprogramación    |
 
   Regla: La búsqueda devuelve solo las citas que cumplen todos los filtros (RF-16)
 

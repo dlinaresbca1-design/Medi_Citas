@@ -227,7 +227,7 @@ Fuentes: SRS/PRD MediCita v1.3, HU-001 a HU-028 (`docs/historias-usuario.md`; RF
 | CA-014-10 | HU-014 | Misma franja | BDD-CIT-014-05 | CUBIERTO |
 | CA-014-11 | HU-014 | Operación atómica | BDD-CIT-014-03 | CUBIERTO |
 | CA-014-12 | HU-014 | Concurrencia | BDD-CIT-014-07 | CUBIERTO |
-| CA-014-13 | HU-014 | Solo citas propias | BDD-CIT-014-09 | CUBIERTO |
+| CA-014-13 | HU-014 | El paciente no reprograma | BDD-CIT-014-09 | CUBIERTO |
 | CA-014-14 | HU-014 | Rol no autorizado | BDD-ACC-002-01 | CUBIERTO |
 | CA-015-01 | HU-015 | Consulta exitosa | BDD-CIT-015-01 | CUBIERTO |
 | CA-015-02 | HU-015 | Solo ve sus citas | BDD-CIT-015-01 | CUBIERTO |
@@ -235,7 +235,7 @@ Fuentes: SRS/PRD MediCita v1.3, HU-001 a HU-028 (`docs/historias-usuario.md`; RF
 | CA-015-04 | HU-015 | Sin información clínica | BDD-ACC-002-07 | CUBIERTO |
 | CA-015-05 | HU-015 | Sin citas | BDD-CIT-015-02 | CUBIERTO |
 | CA-015-06 | HU-015 | Citas archivadas no se muestran | BDD-ATH-025-03 | CUBIERTO |
-| CA-015-07 | HU-015 | Acceso a cancelar o reprogramar | BDD-CIT-015-03 | CUBIERTO |
+| CA-015-07 | HU-015 | Acceso a cancelar | BDD-CIT-015-03 | CUBIERTO |
 | CA-015-08 | HU-015 | Citas nuevas y cambios visibles | BDD-CIT-015-03 | CUBIERTO |
 | CA-015-09 | HU-015 | Acceso restringido | BDD-ACC-002-01 | CUBIERTO |
 | CA-015-10 | HU-015 | Sin sesión | BDD-ACC-002-04 | CUBIERTO |

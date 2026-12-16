@@ -461,7 +461,8 @@ El paciente ve únicamente sus propias citas y su propio historial (RF-15, RF-20
 | Actualizar sus propios datos (RF-04) | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Consultar disponibilidad (RF-10) | ✓ | ✓ | ✗ | ✗ | ✗ |
 | Reservar cita (RF-11) / asistida (RF-12) | ✓ propia | ✓ asistida | ✗ | ✗ | ✗ |
-| Cancelar / reprogramar cita (RF-13, 14) | ✓ propia | ✓ en nombre del paciente | ✗ | ✗ | ✗ |
+| Cancelar cita (RF-13) | ✓ propia | ✓ en nombre del paciente | ✗ | ✗ | ✗ |
+| Reprogramar cita (RF-14) | ✗ | ✓ en nombre del paciente | ✗ | ✗ | ✗ |
 | Consultar mis citas (RF-15) | ✓ propias | ✗ | ✗ | ✗ | ✗ |
 | Buscar y consultar citas (RF-16) | ✗ | ✓ | ✗ | ✓ | ✗ |
 | Consultar agenda propia (RF-17) | ✗ | ✗ | ✓ | ✗ | ✗ |
@@ -4033,9 +4034,11 @@ Feature: Cancelar cita
 
 ## HU-014 — Reprogramar cita
 
-> **Como** paciente (o Personal administrativo en nombre de un paciente),
-> **quiero** cambiar una cita Confirmada a otra franja libre en una sola operación,
-> **para** ajustar mi atención a mi disponibilidad sin perder el derecho a ser atendido ni tener que cancelar y volver a reservar.
+> **Como** Personal administrativo, a pedido de un paciente,
+> **quiero** cambiar su cita Confirmada a otra franja libre en una sola operación,
+> **para** ajustar la atención a su disponibilidad sin tener que cancelar y volver a reservar.
+
+**Cambio v1.6 (15/12/2026):** el paciente ya no reprograma citas; solo puede cancelarlas (HU-013). **[P]**
 
 **Leyenda de fuentes:** **[P]** dato proporcionado en el SRS/PRD · **[PR]** propuesta aceptada en el SRS · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
 
@@ -4048,7 +4051,7 @@ Feature: Cancelar cita
 | ID | HU-014 |
 | Título | Reprogramar cita |
 | Módulo | Citas |
-| Actor principal | Paciente; Personal administrativo en su nombre **[P]** / **[PR]** (RF-14) |
+| Actor principal | Personal administrativo, en nombre del paciente **[P]** (RF-14, v1.6) |
 | Prioridad (MoSCoW) | Must **[P]** (RF-14) |
 | Estimación | 5 Story Points — *Justificación:* operación atómica que combina la regla de 2 horas sobre la cita original, las validaciones de una reserva sobre la nueva, la vinculación entre ambas citas y el manejo de concurrencia. **[I]** |
 | Dependencias | Ver sección 6 |
@@ -4062,7 +4065,7 @@ Feature: Cancelar cita
 
 | Elemento | Detalle | Fuente |
 |---|---|---|
-| Actor | Paciente; Personal administrativo en su nombre | [P] / [PR] |
+| Actor | Personal administrativo, en nombre del paciente | [P] (v1.6) |
 | Necesidad | Cambiar una cita a una nueva franja libre | [P] |
 | Valor | Resolver la dificultad del paciente para reprogramar (P-03) y mantener organizadas las agendas (O-04) | [P] |
 | Módulo | Citas (F-09) | [P] |
@@ -4072,8 +4075,8 @@ Feature: Cancelar cita
 | Validaciones de la nueva cita | BR-001, BR-002 y BR-009 | [P] / [I] |
 | La franja original queda libre | La cita Reprogramada deja de ser activa | [I] |
 | Solo se reprograman citas Confirmadas | Único estado desde el que se llega a Reprogramada | [PR] (SRS apéndice D) |
-| El paciente solo reprograma sus propias citas | BR-010 y HU-002 | [P] / [I] |
-| La regla de 2 horas aplica también al Personal administrativo | BR-003 es general | [I] |
+| El paciente no reprograma citas, ni siquiera las propias | RF-14 (v1.6) | [P] |
+| La regla de 2 horas aplica al Personal administrativo | BR-003 es general | [I] |
 | La nueva cita puede ser el mismo día que la original | Al excluirse la original de BR-001, no hay conflicto | [I] |
 | La nueva franja debe ser distinta de la original | No tiene sentido reprogramar a la misma | [I] |
 | La nueva cita puede reprogramarse otra vez | Es Confirmada, por lo que cumple las condiciones | [I] |
@@ -4086,7 +4089,7 @@ Feature: Cancelar cita
 
 ### 3. Precondiciones
 
-- El usuario tiene sesión iniciada (HU-001) y su rol le permite reprogramar citas (HU-002): Paciente (sus propias citas) o Personal administrativo (en nombre del paciente).
+- El usuario tiene sesión iniciada (HU-001) con rol Personal administrativo, el único que puede reprogramar citas (HU-002, RF-14).
 - La cita existe y está en estado Confirmada.
 - Faltan más de 2 horas para la hora programada de la cita original (BR-003).
 - Existe al menos una franja libre a la que reprogramar (HU-010).
@@ -4113,17 +4116,17 @@ La reprogramación se ejecuta completa o no se ejecuta: no puede quedar la origi
 #### RN-06 — Conservación del registro (BR-008)
 La cita original no se elimina; permanece con estado Reprogramada y vinculada a la nueva.
 
-#### RN-07 — Solo citas propias o gestionadas
-El paciente solo reprograma sus propias citas; el Personal administrativo lo hace en nombre del paciente (BR-010, RF-14).
+#### RN-07 — Solo el Personal administrativo
+Solo el Personal administrativo reprograma, en nombre del paciente (BR-010, RF-14). El paciente no puede reprogramar ninguna cita; si necesita otro horario, la cancela y reserva de nuevo, o pide el cambio al Personal administrativo.
 
 ---
 
 ### 5. Descripción funcional
 
 1. **Qué hace:** permite cambiar una cita Confirmada a otra franja libre. La cita original queda como Reprogramada y se crea una nueva cita Confirmada vinculada a ella.
-2. **Datos que introduce:** la cita a reprogramar (HU-015 o HU-016) y la nueva franja libre elegida en la consulta de disponibilidad (HU-010).
+2. **Datos que introduce:** la cita a reprogramar (HU-016) y la nueva franja libre elegida en la consulta de disponibilidad (HU-010).
 3. **Validaciones:**
-   - La cita pertenece al paciente, si quien reprograma es un paciente **[I]**.
+   - Quien reprograma tiene rol Personal administrativo **[P]**.
    - La cita está en estado Confirmada.
    - Faltan más de 2 horas para la hora de la cita original (BR-003).
    - La nueva franja es distinta de la original **[I]**.
@@ -4140,10 +4143,10 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 | Dependencia | Motivo |
 |---|---|
 | HU-001 Iniciar y cerrar sesión | El usuario debe estar autenticado. |
-| HU-002 Restringir acceso por rol | Limita la función al Paciente (sus citas) y al Personal administrativo. |
+| HU-002 Restringir acceso por rol | Limita la función al Personal administrativo. |
 | HU-011 Reservar cita y HU-012 Reservar cita asistida | Generan las citas Confirmadas y definen las validaciones que se reutilizan para la nueva cita. |
 | HU-010 Consultar disponibilidad | Provee las franjas libres entre las que se elige. |
-| HU-015 Consultar mis citas y HU-016 Buscar y consultar citas | Permiten localizar la cita a reprogramar. |
+| HU-016 Buscar y consultar citas | Permite localizar la cita a reprogramar. |
 | HU-013 Cancelar cita (relacionada) | Comparte la regla de 2 horas (BR-003) y la liberación de franjas. |
 | HU-020 Consultar historial de citas y HU-021 Reporte de citas (relacionadas) | Deben mostrar el estado Reprogramada y el vínculo entre citas. |
 
@@ -4153,7 +4156,7 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 
 #### CA-01 — Reprogramación exitosa
 **Dado que** una cita Confirmada está a más de 2 horas de su hora programada y existe una franja libre
-**Cuando** el paciente (o el personal en su nombre) la reprograma a esa franja
+**Cuando** el Personal administrativo la reprograma a esa franja
 **Entonces** la cita original pasa a Reprogramada y se crea una nueva cita Confirmada vinculada a ella.
 
 #### CA-02 — Reprogramación rechazada por tiempo
@@ -4178,12 +4181,12 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 
 #### CA-06 — Reprogramar el mismo día
 **Dado que** el paciente tiene una única cita Confirmada el día D
-**Cuando** la reprograma a otra franja libre del mismo día D
+**Cuando** el Personal administrativo la reprograma a otra franja libre del mismo día D
 **Entonces** el sistema lo acepta, porque la cita original no cuenta para BR-001.
 
 #### CA-07 — Conflicto con otra cita del paciente
 **Dado que** el paciente tiene una cita Confirmada el día D1 y otra el día D2
-**Cuando** intenta reprogramar la del día D1 a una franja del día D2
+**Cuando** el Personal administrativo intenta reprogramar la del día D1 a una franja del día D2
 **Entonces** el sistema rechaza la operación (BR-001) y ambas citas siguen Confirmadas.
 
 #### CA-08 — La franja original queda libre
@@ -4211,10 +4214,10 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 **Cuando** se confirman ambas operaciones
 **Entonces** solo una obtiene la franja; si pierde la reprogramación, la cita original sigue Confirmada (RNF-08).
 
-#### CA-13 — Solo citas propias
+#### CA-13 — El paciente no reprograma
 **Dado que** un paciente está autenticado
-**Cuando** intenta reprogramar la cita de otro paciente
-**Entonces** el sistema deniega el acceso.
+**Cuando** intenta reprogramar una cita, propia o de otro paciente
+**Entonces** el sistema deniega el acceso y la cita no cambia. «Mis citas» no ofrece la opción de reprogramar.
 
 #### CA-14 — Rol no autorizado
 **Dado que** un usuario con rol Médico, Administrador o Contabilidad está autenticado
@@ -4225,12 +4228,12 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 
 ### 8. Caso exitoso
 
-**Escenario:** una paciente cambia su cita a otro horario.
+**Escenario:** una paciente pide al personal administrativo cambiar su cita a otro horario.
 
 | Paso | Detalle |
 |---|---|
-| Entrada | María Rojas, autenticada, selecciona su cita Confirmada del lunes 08/12/2026 a las 09:30 y elige "Reprogramar". Consulta la disponibilidad y escoge el martes 09/12/2026 a las 10:00 con el mismo médico. |
-| Validación | El sistema verifica que faltan más de 2 horas para la cita original, que la cita es suya y está Confirmada, que la nueva franja está libre, es futura y dentro del horario, y que María no tiene otra cita Confirmada el martes. |
+| Entrada | A pedido de María Rojas, el Personal administrativo, autenticado, busca su cita Confirmada del lunes 08/12/2026 a las 09:30 y elige "Reprogramar". Consulta la disponibilidad y escoge el martes 09/12/2026 a las 10:00 con el mismo médico. |
+| Validación | El sistema verifica que faltan más de 2 horas para la cita original, que la cita está Confirmada, que la nueva franja está libre, es futura y dentro del horario, y que María no tiene otra cita Confirmada el martes. |
 | Procesamiento | En una sola operación: la cita original pasa a Reprogramada y libera su franja; se crea la nueva cita Confirmada vinculada a la original, con su franja bloqueada. |
 | Resultado | Se muestra la confirmación de la nueva cita (centro, médico, especialidad, fecha y hora). La cita original aparece como Reprogramada y la franja del lunes 09:30 queda libre. |
 
@@ -4246,7 +4249,7 @@ El paciente solo reprograma sus propias citas; el Personal administrativo lo hac
 | E-04 | El paciente ya tiene otra cita Confirmada el día de la nueva franja | Confirmar | Operación rechazada (BR-001) | Ambas citas |
 | E-05 | La cita no está Confirmada | Reprogramar | Operación no permitida | Estado de la cita |
 | E-06 | Nueva franja igual a la original | Confirmar | Mensaje solicitando una franja distinta | Cita original |
-| E-07 | Paciente intenta reprogramar cita ajena | Reprogramar | Acceso denegado | Cita del otro paciente |
+| E-07 | Un paciente intenta reprogramar una cita, propia o ajena | Reprogramar | Acceso denegado | La cita y su franja |
 | E-08 | Rol sin permiso | Abrir la función | Acceso denegado | Ninguna cita |
 | E-09 | Fallo en la creación de la nueva cita | Confirmar | Operación completa revertida | Cita original y su franja |
 
@@ -4275,7 +4278,7 @@ Feature: Reprogramar cita
   Scenario: Reprogramación exitosa
     Given una cita Confirmada a más de 2 horas de su hora programada
     And existe una franja libre
-    When el paciente la reprograma a esa franja
+    When el Personal administrativo la reprograma a esa franja
     Then la cita original pasa a Reprogramada
     And se crea una nueva cita Confirmada vinculada a la original
 
@@ -4304,12 +4307,12 @@ Feature: Reprogramar cita
 
   Scenario: Reprogramar al mismo día
     Given el paciente tiene una única cita Confirmada el día D
-    When la reprograma a otra franja libre del mismo día D
+    When el Personal administrativo la reprograma a otra franja libre del mismo día D
     Then el sistema lo acepta
 
   Scenario: Conflicto con otra cita del paciente
     Given el paciente tiene citas Confirmadas el día D1 y el día D2
-    When intenta reprogramar la del día D1 a una franja del día D2
+    When el Personal administrativo intenta reprogramar la del día D1 a una franja del día D2
     Then el sistema rechaza la operación
     And ambas citas siguen Confirmadas
 
@@ -4335,11 +4338,11 @@ Feature: Reprogramar cita
     Then la cita original permanece Confirmada
     And no queda ninguna cita parcial
 
-  Scenario: Reprogramación por el Personal administrativo
-    Given un paciente solicita reprogramar su cita a más de 2 horas
-    When el Personal administrativo la reprograma en su nombre a una franja libre
-    Then la cita original pasa a Reprogramada
-    And se crea una nueva cita Confirmada
+  Scenario: El paciente no puede reprogramar
+    Given un paciente autenticado
+    When intenta reprogramar una cita, propia o de otro paciente
+    Then el sistema deniega el acceso
+    And la cita no cambia
 ```
 
 ---
@@ -4352,7 +4355,7 @@ Feature: Reprogramar cita
 | Si el motivo de la consulta se conserva o puede editarse | Pendiente de definición |
 | Si existe un límite de reprogramaciones por cita | Pendiente de definición |
 | Si el límite de 2 horas es inclusivo (se asume que sí) | Pendiente de confirmación (igual que HU-013) |
-| Si la regla de 2 horas aplica también al Personal administrativo (se asume que sí) | Pendiente de confirmación (igual que HU-013) |
+| Si la regla de 2 horas aplica al Personal administrativo (se asume que sí) | Pendiente de confirmación (igual que HU-013) |
 | Cómo cuentan las citas Reprogramadas en los reportes (RF-21 no las lista entre los estados) | Pendiente de definición |
 | Anticipación mínima y máxima de la nueva franja | Pendiente de definición (igual que HU-010 y HU-011) |
 | Notificación al paciente o al médico de la reprogramación | Fuera de alcance en la v1 (SRS 1.2) |
@@ -4363,7 +4366,7 @@ Feature: Reprogramar cita
 
 > **Como** paciente,
 > **quiero** ver mis citas con su fecha, hora, centro, médico, especialidad y estado,
-> **para** saber cuándo y dónde debo asistir, y decidir si necesito cancelar o reprogramar alguna, sin tener que llamar al centro médico.
+> **para** saber cuándo y dónde debo asistir, y decidir si necesito cancelar alguna, sin tener que llamar al centro médico.
 
 **Leyenda de fuentes:** **[P]** dato proporcionado en el SRS/PRD · **[PR]** propuesta aceptada en el SRS · **[I]** inferencia razonable · **[PEND]** pendiente de definición.
 
@@ -4400,11 +4403,11 @@ Feature: Reprogramar cita
 | La lista incluye citas de todos los estados | RF-15 no restringe por estado | [I] |
 | No se muestra información clínica | Solo la ve el médico que atendió la cita | [P] (BR-011) |
 | Solo se consultan citas del último año; las anteriores están archivadas | Tras 1 año los registros salen de las consultas normales | [P] / [I] (BR-008, A-05) |
-| Desde la lista se puede cancelar o reprogramar una cita Confirmada | HU-013 y HU-014 parten de esta consulta | [I] |
+| Desde la lista se puede cancelar una cita Confirmada, pero no reprogramarla | HU-013 parte de esta consulta; el paciente no reprograma (RF-14, v1.6) | [I] / [P] |
 | Si "mis citas" muestra solo próximas o también pasadas (diferencia con el historial, HU-020) | No definido | [PEND] |
 | Orden de la lista (por fecha, más reciente primero, etc.) | No definido | [PEND] |
 | Si se muestra el vínculo entre una cita Reprogramada y la nueva | No definido (RF-14 las vincula) | [PEND] |
-| Si se indica visualmente cuándo ya no se puede cancelar o reprogramar (menos de 2 horas) | No definido | [PEND] |
+| Si se indica visualmente cuándo ya no se puede cancelar (menos de 2 horas) | No definido | [PEND] |
 
 ---
 
@@ -4440,7 +4443,7 @@ Cada cita muestra su estado: Confirmada, Atendida, Cancelada, No asistió o Repr
    - Se requiere sesión iniciada con rol Paciente.
    - Solo se recuperan citas asociadas al paciente autenticado.
    - Se excluye la información clínica y las citas archivadas (más de 1 año).
-5. **Resultado exitoso:** se muestra la lista de citas con sus datos y estado. Desde una cita Confirmada puede iniciarse la cancelación (HU-013) o la reprogramación (HU-014).
+5. **Resultado exitoso:** se muestra la lista de citas con sus datos y estado. Desde una cita Confirmada puede iniciarse la cancelación (HU-013). La reprogramación no se ofrece al paciente (HU-014).
 6. **Resultado cuando no hay citas:** se informa que el paciente no tiene citas registradas **[I]**.
 7. **Información que se actualiza:** ninguna. Es una consulta de solo lectura.
 
@@ -4454,7 +4457,7 @@ Cada cita muestra su estado: Confirmada, Atendida, Cancelada, No asistió o Repr
 | HU-002 Restringir acceso por rol | Limita la función al paciente y a sus propias citas. |
 | HU-004 Autorregistro y actualización de datos del paciente | El paciente necesita una cuenta para consultar. |
 | HU-011 Reservar cita y HU-012 Reservar cita asistida | Generan las citas que se consultan. |
-| HU-013 Cancelar cita y HU-014 Reprogramar cita (dependientes) | Parten de esta lista para localizar la cita. |
+| HU-013 Cancelar cita (dependiente) | Parte de esta lista para localizar la cita. |
 | HU-020 Consultar historial de citas (relacionada) | Debe delimitarse qué muestra cada una para no duplicar funcionalidad. |
 | HU-025 Archivar registros vencidos (relacionada) | Define cuándo las citas salen de esta consulta. |
 
@@ -4492,13 +4495,13 @@ Cada cita muestra su estado: Confirmada, Atendida, Cancelada, No asistió o Repr
 **Cuando** el paciente consulta sus citas
 **Entonces** esa cita no aparece en la lista.
 
-#### CA-07 — Acceso a cancelar o reprogramar
+#### CA-07 — Acceso a cancelar
 **Dado que** el paciente ve una cita Confirmada en su lista
 **Cuando** la selecciona
-**Entonces** puede iniciar su cancelación o reprogramación (HU-013, HU-014).
+**Entonces** puede iniciar su cancelación (HU-013) y no se le ofrece reprogramarla (HU-014).
 
 #### CA-08 — Citas nuevas y cambios visibles
-**Dado que** el paciente reserva, cancela o reprograma una cita
+**Dado que** el paciente reserva o cancela una cita, o el Personal administrativo la reprograma
 **Cuando** vuelve a consultar sus citas
 **Entonces** la lista refleja el cambio de estado o la nueva cita.
 
@@ -4528,7 +4531,7 @@ Cada cita muestra su estado: Confirmada, Atendida, Cancelada, No asistió o Repr
 | Entrada | María Rojas inicia sesión y abre "Mis citas". |
 | Validación | El sistema verifica que tiene sesión de Paciente y recupera solo las citas asociadas a su cuenta, de los últimos 12 meses. |
 | Procesamiento | Prepara la lista con fecha, hora, centro, médico, especialidad y estado, sin información clínica. |
-| Resultado | María ve, por ejemplo: lunes 08/12/2026 09:30, Centro Sur, Dr. López, Pediatría, Confirmada; y una cita anterior Atendida. Solo ve las suyas; desde la Confirmada puede cancelar o reprogramar. |
+| Resultado | María ve, por ejemplo: lunes 08/12/2026 09:30, Centro Sur, Dr. López, Pediatría, Confirmada; y una cita anterior Atendida. Solo ve las suyas; desde la Confirmada puede cancelar. |
 
 ---
 
@@ -4589,13 +4592,14 @@ Feature: Consultar mis citas
     When el paciente consulta sus citas
     Then esa cita no aparece en la lista
 
-  Scenario: Acceso a cancelar o reprogramar
+  Scenario: Acceso a cancelar
     Given el paciente ve una cita Confirmada en su lista
     When la selecciona
-    Then puede iniciar su cancelación o reprogramación
+    Then puede iniciar su cancelación
+    And no se le ofrece reprogramarla
 
   Scenario: La lista refleja los cambios
-    Given el paciente reserva, cancela o reprograma una cita
+    Given el paciente reserva o cancela una cita, o el Personal administrativo la reprograma
     When vuelve a consultar sus citas
     Then la lista refleja el cambio
 
@@ -4619,7 +4623,7 @@ Feature: Consultar mis citas
 | Si "Mis citas" muestra solo las próximas o también las pasadas, y cómo se distingue del historial (HU-020) | Pendiente de definición |
 | Orden de la lista y posibles filtros (por estado o fecha) | Pendiente de definición |
 | Si se muestra el vínculo entre una cita Reprogramada y la nueva cita | Pendiente de definición |
-| Si se indica en la lista cuándo ya no es posible cancelar o reprogramar (menos de 2 horas) | Pendiente de definición |
+| Si se indica en la lista cuándo ya no es posible cancelar (menos de 2 horas) | Pendiente de definición |
 | Cómo se presenta el resultado (lista, calendario, tarjetas) | Pendiente de definición (etapa de diseño, SRS 5.1) |
 
 ---
@@ -4668,7 +4672,7 @@ Feature: Consultar mis citas
 | Los filtros son opcionales y se pueden combinar | RF-16 no lo detalla | [I] |
 | Desde un resultado el personal puede iniciar la cancelación o reprogramación en nombre del paciente | HU-013 y HU-014 parten de esta búsqueda | [I] |
 | Los datos de cada cita incluyen al paciente, además de fecha, hora, centro, médico, especialidad y estado | Necesario para ubicar la cita | [I] |
-| Si el Administrador puede cancelar o reprogramar desde la búsqueda | El SRS solo asigna esas acciones a Paciente y Personal administrativo | [PEND] |
+| Si el Administrador puede cancelar o reprogramar desde la búsqueda | El SRS asigna cancelar al Paciente y al Personal administrativo, y reprogramar solo al Personal administrativo | [PEND] |
 | Si el motivo de la consulta se muestra al personal y al Administrador | No es "información clínica" según el SRS, pero no se define su visibilidad | [PEND] |
 | Cómo se busca al paciente (nombre, documento) | HU-005 usa nombre o documento; aquí no se detalla | [PEND] |
 | Orden y paginación de resultados | No definidos | [PEND] |
@@ -4897,7 +4901,7 @@ Feature: Buscar y consultar citas
 
 | Tema | Estado |
 |---|---|
-| Si el Administrador, además de consultar, puede cancelar o reprogramar desde los resultados (el SRS solo asigna esas acciones a Paciente y Personal administrativo) | Pendiente de definición |
+| Si el Administrador, además de consultar, puede cancelar o reprogramar desde los resultados (el SRS asigna cancelar al Paciente y al Personal administrativo, y reprogramar solo al Personal administrativo) | Pendiente de definición |
 | Si el motivo de la consulta se muestra al Personal administrativo y al Administrador (no es información clínica según el SRS, pero su visibilidad no está definida) | Pendiente de definición |
 | Comportamiento sin filtros: listar todo el último año o exigir al menos un filtro | Pendiente de definición |
 | Cómo se selecciona el paciente en el filtro (nombre, documento) y si la coincidencia es parcial | Pendiente de definición |
@@ -7324,7 +7328,7 @@ El envío diario es a las 18:00 (America/La_Paz), para que el paciente aún pued
 | Dependencia | Motivo |
 |---|---|
 | HU-011 y HU-012 | Generan las citas Confirmadas. |
-| HU-013 y HU-014 (relacionadas) | El correo invita a cancelar o reprogramar si el paciente no puede asistir. |
+| HU-013 (relacionada) | El correo invita a cancelar si el paciente no puede asistir. |
 | HU-024 | Usa el mismo servicio de correo. |
 
 ---

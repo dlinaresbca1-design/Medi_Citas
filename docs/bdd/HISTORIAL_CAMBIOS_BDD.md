@@ -74,3 +74,10 @@ No se modificó ninguna fuente.
 
 - Nuevo `features/feriados.feature`: 8 escenarios (3 esquemas, 9 filas) para RF-29 y BR-014 (HU-029, CA-01 a CA-08).
 - Totales: 22 archivos, 176 escenarios, 306/307 CA cubiertos; Cucumber: 346 escenarios, 0 errores de sintaxis.
+
+## 15/12/2026 — El paciente ya no reprograma (v1.6)
+
+- Solo el Personal administrativo reprograma citas; el paciente únicamente cancela (RF-14; HU-014 RN-07 y CA-13; HU-015 CA-07).
+- `reprogramar_cita.feature`: los escenarios los ejecuta el Personal administrativo; BDD-CIT-014-01 pasa a escenario simple y BDD-CIT-014-09 a esquema con dos filas (cita propia y cita de otro).
+- `consultar_citas.feature`: en BDD-CIT-015-03, la paciente solo puede cancelar. `feriados.feature`: en BDD-FER-029-06 reprograma el Personal administrativo.
+- Totales sin cambios: 22 archivos, 176 escenarios, 306/307 CA cubiertos; Cucumber: 346 escenarios, 2038 pasos, 0 errores de sintaxis.

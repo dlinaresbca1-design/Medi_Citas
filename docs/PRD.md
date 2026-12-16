@@ -1,10 +1,10 @@
 # SRS/PRD — MediCita: Sistema de Gestión de Citas Médicas
 
-**Versión:** v1.5 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8; v1.4: motivo opcional en RF-11; v1.5: feriados de Bolivia, sección 3.9) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
+**Versión:** v1.6 — **ESTADO: VALIDADO** (v1.3: mejoras de la sección 3.8; v1.4: motivo opcional en RF-11; v1.5: feriados de Bolivia, sección 3.9; v1.6: el paciente ya no reprograma, RF-14) **Estado del proceso:** VALIDADO (revisado y confirmado por el estudiante) **Base:** Levantamiento_Inicial_Informacion.md + respuestas del estudiante **Estructura:** adaptación práctica compatible con buenas prácticas de ISO/IEC/IEEE 29148 (no reproduce la norma).
 
 **Leyenda de fuentes:** **\[P\]** proporcionada · **\[I\]** inferida · **\[PR\]** propuesta del agente, aceptada por el estudiante en la revisión · **\[PEND\]** pendiente de definición.
 
-**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)** · **v1.4 el paciente reserva sin indicar el motivo de la consulta (RF-11); en la reserva asistida es opcional** · **v1.5 feriados de Bolivia: RF-29 y BR-014 (sección 3.9)**.
+**Historial de versiones:** v0.1 levantamiento inicial · v0.2 información complementaria · v0.3 primera generación · v0.4 correcciones y validación · **v1.0 versión final validada** · v1.1 motor de base de datos cambiado de MySQL a PostgreSQL (CON-04, 2.5, 5.3, 6.2 y apéndice F), en línea con `database/schema.sql` y el backend (hallazgo BDD H-18) · **v1.2 prioridad MoSCoW (Alta → Must, Media → Should) e identificadores RF-xx / RNF-xx (antes FR-0xx / NFR-0xx), por la revisión del segundo parcial** · **v1.3 mejoras sugeridas en la revisión: RF-26 recordatorio de cita, RF-27 lista de espera, RF-28 indicador de inasistencias y agenda del día en RF-17 (sección 3.8)** · **v1.4 el paciente reserva sin indicar el motivo de la consulta (RF-11); en la reserva asistida es opcional** · **v1.5 feriados de Bolivia: RF-29 y BR-014 (sección 3.9)** · **v1.6 solo el Personal administrativo reprograma citas; el paciente únicamente cancela (RF-14)**.
 
 ---
 
@@ -45,7 +45,7 @@ El levantamiento no declaraba objetivos explícitos; se derivaron de la sección
 2. Gestión de usuarios, pacientes, médicos, especialidades y horarios de atención. **\[P\]**
 3. Gestión de los dos centros médicos; el paciente elige el centro. **\[P\]**
 4. Reserva de citas por el paciente y asistida por el personal administrativo. **\[P\]**
-5. Cancelación y reprogramación de citas. **\[P\]** (el paciente puede cancelar hasta 2 horas antes de la cita) **\[P\]**
+5. Cancelación y reprogramación de citas. **\[P\]** (el paciente puede cancelar hasta 2 horas antes de la cita; solo el personal administrativo reprograma, v1.6) **\[P\]**
 6. Consulta de citas y agenda de los médicos. **\[P\]**
 7. Registro de información clínica y del estado de la cita por el médico. **\[P\]**
 8. Historial de citas consultable durante 1 año y conservado en archivo hasta completar 10 años. **\[P\]**
@@ -125,7 +125,7 @@ Administrador ──┘
 | F-06 | Gestión de médicos | Administrador | \[P\] |
 | F-07 | Gestión de horarios de atención | Administrador | \[P\] |
 | F-08 | Reserva de citas (directa y asistida) | Paciente, Personal adm. | \[P\] |
-| F-09 | Cancelación y reprogramación de citas | Paciente, Personal adm. | \[P\]; reglas \[P\]/\[PR\] |
+| F-09 | Cancelación y reprogramación de citas | Paciente (solo cancelar), Personal adm. | \[P\]; reglas \[P\]/\[PR\] |
 | F-10 | Consulta de citas y agenda | Paciente, Médico, Personal adm. | \[P\] |
 | F-11 | Registro de información clínica y estado de la cita | Médico | \[P\] |
 | F-12 | Historial de citas | Paciente, Médico, Admin. | \[P\] |
@@ -288,10 +288,10 @@ Administrador ──┘
 - **Entradas:** cita Confirmada. **Proceso:** cambia el estado a Cancelada y libera la franja. **BR:** BR-003, 008.
 - **Aceptación:** DADO una cita a más de 2 horas, CUANDO se cancela, ENTONCES pasa a Cancelada y la franja queda libre. DADO una cita a menos de 2 horas, ENTONCES se rechaza la cancelación.
 
-**RF-14 — Reprogramar cita.** Actor: Paciente; Personal administrativo en su nombre **\[PR\]** · Prioridad: Must · Verif.: P · Traz.: F-09 → O-04 → P-03
+**RF-14 — Reprogramar cita.** Actor: Personal administrativo, en nombre del paciente **\[P\]** (v1.6) · Prioridad: Must · Verif.: P · Traz.: F-09 → O-04 → P-03
 
 - **Proceso \[PR\]:** elige una nueva franja libre; la cita original pasa a Reprogramada y se crea una nueva Confirmada vinculada. La operación es atómica: la cita original no cuenta para BR-001 al validar la nueva. **BR:** BR-001, 002, 003, 009.
-- **Aceptación:** DADO una cita a más de 2 horas, CUANDO se reprograma a una franja libre, ENTONCES la original queda Reprogramada y la nueva Confirmada.
+- **Aceptación:** DADO una cita a más de 2 horas, CUANDO se reprograma a una franja libre, ENTONCES la original queda Reprogramada y la nueva Confirmada. DADO un paciente con sesión iniciada, CUANDO intenta reprogramar una cita, propia o ajena, ENTONCES el sistema deniega el acceso.
 
 **RF-15 — Consultar mis citas.** Actor: Paciente · Prioridad: Must · Verif.: P · Traz.: F-10 → O-04 → P-03
 
@@ -355,7 +355,7 @@ La revisión del segundo parcial sugirió cuatro mejoras opcionales. Se incorpor
 
 **RF-26 — Recordatorio de cita.** Actor: sistema · Prioridad: Could · Verif.: P · Traz.: F-09 → O-04 → P-03
 
-- **Proceso:** cada día a las 18:00 se envía un correo a cada paciente con una cita Confirmada para el día siguiente, con la fecha, la hora, el médico, la especialidad y el centro, y la indicación de que puede cancelar o reprogramar hasta 2 horas antes. Cada cita recibe un solo recordatorio. Los pacientes sin correo se omiten. No incluye información clínica. **BR:** BR-003, BR-011.
+- **Proceso:** cada día a las 18:00 se envía un correo a cada paciente con una cita Confirmada para el día siguiente, con la fecha, la hora, el médico, la especialidad y el centro, y la indicación de que puede cancelar hasta 2 horas antes. Cada cita recibe un solo recordatorio. Los pacientes sin correo se omiten. No incluye información clínica. **BR:** BR-003, BR-011.
 - **Aceptación:** DADO una cita Confirmada para mañana de un paciente con correo, CUANDO se ejecuta el envío diario, ENTONCES el paciente recibe un recordatorio y, si el envío se repite, no recibe otro.
 
 **RF-27 — Lista de espera.** Actor: Paciente; sistema · Prioridad: Could · Verif.: P · Traz.: F-08, F-09 → O-03 → P-03
@@ -538,7 +538,7 @@ Ver sección 1.5.
 | --- | --- | --- | --- |
 | CU-01 | Reservar cita (Paciente) | Inicia sesión con captcha → elige centro, especialidad, médico, fecha y franja → confirma → ve la confirmación | Ya tiene cita ese día: se rechaza (BR-001). Franja tomada por otro: se pide elegir otra |
 | CU-02 | Reserva asistida (Personal adm.) | Busca o registra al paciente → elige franja → confirma | Paciente con cita ese día: se rechaza |
-| CU-03 | Cancelar o reprogramar | Selecciona la cita → cancela, o elige nueva franja | Faltan menos de 2 horas: se rechaza (BR-003) |
+| CU-03 | Cancelar o reprogramar | Selecciona la cita → cancela (paciente o personal), o elige nueva franja (solo personal) | Faltan menos de 2 horas: se rechaza (BR-003) |
 | CU-04 | Atender paciente (Médico) | Abre su agenda → selecciona la cita → registra información clínica → cita Atendida | Paciente ausente: marca No asistió |
 | CU-05 | Configurar agenda (Administrador) | Registra centros, especialidades, médicos y horarios | Horario solapado: se rechaza |
 | CU-06 | Consultar reportes (Administrador, Contabilidad) | Elige filtros → ve resultados → exporta a PDF o Excel | Sin datos: reporte vacío |
@@ -569,7 +569,7 @@ Estados de la cita **\[PR\]**:
 stateDiagram-v2
     [*] --> Confirmada: reserva
     Confirmada --> Cancelada: cancelar (hasta 2 h antes)
-    Confirmada --> Reprogramada: reprogramar (hasta 2 h antes)
+    Confirmada --> Reprogramada: reprogramar, solo personal (hasta 2 h antes)
     Confirmada --> Atendida: médico registra atención
     Confirmada --> NoAsistio: médico marca inasistencia
 ```

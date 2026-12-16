@@ -55,7 +55,7 @@ INSERT INTO roles (id, nombre, descripcion, created_at, updated_at) VALUES
  (2, 'Personal administrativo', 'Registra pacientes y reserva, cancela o reprograma citas en su nombre.',                   now(), now()),
  (3, 'Médico',                  'Consulta su agenda y registra la atención médica o la inasistencia.',                       now(), now()),
  (4, 'Contabilidad',            'Consulta y exporta reportes.',                                                              now(), now()),
- (5, 'Paciente',                'Reserva, cancela y reprograma sus citas y consulta su historial.',                          now(), now());
+ (5, 'Paciente',                'Reserva y cancela sus citas y consulta su historial.',                                     now(), now());
 
 
 -- ---------------------------------------------------------------------

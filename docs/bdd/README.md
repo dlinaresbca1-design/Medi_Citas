@@ -74,12 +74,12 @@ npm run bdd                 # 3. ejecución completa
 
 Para ejecutar solo una parte: `npx cucumber-js --tags "@HU-011"`.
 
-## Resultado de la ejecución (09/12/2026, Cucumber 13.3.0, Node 22.23)
+## Resultado de la ejecución (15/12/2026, Cucumber 13.3.0, Node 22.23)
 
 | Comando | Resultado |
 |---|---|
 | `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas; **0 errores**; 306/307 CA cubiertos (CA-016-06 bloqueado por H-04) |
-| `npm run bdd:dry` | **346 escenarios (346 undefined), 2039 pasos (2039 undefined)**; 0 errores de sintaxis; código 0 |
+| `npm run bdd:dry` | **346 escenarios (346 undefined), 2038 pasos (2038 undefined)**; 0 errores de sintaxis; código 0 |
 | `npm run bdd` | 346 escenarios *undefined*; código 1 (faltan definiciones de pasos) |
 
 Cucumber cuenta 332 escenarios porque expande cada fila de `Ejemplos`: 116 escenarios simples + 230 filas de los 60 esquemas.
