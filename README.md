@@ -144,7 +144,7 @@ Medi_Citas/
 │   ├── integration/                API y base de datos (PHPUnit)
 │   ├── bdd/                        Arranque de Laravel con reloj de prueba
 │   ├── e2e/                        Flujos críticos y accesibilidad (Playwright, axe)
-│   └── performance/                Prueba de carga (autocannon)
+│   └── performance/                Prueba de carga
 ├── features/                       Escenarios Gherkin, step_definitions/ y support/
 ├── database/                       schema.sql, seed.sql y verificar.sql
 ├── docker/                         Configuración de Apache y arranque del contenedor

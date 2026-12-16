@@ -6,7 +6,7 @@
 | Integración | `tests/integration` | PHPUnit | API, permisos y base de datos; contrato OpenAPI |
 | Aceptación | `features` + `tests/bdd` | Cucumber | 346 escenarios contra la API real en PostgreSQL |
 | Extremo a extremo | `tests/e2e` | Playwright + axe | Flujos críticos en el navegador y accesibilidad |
-| Rendimiento | `tests/performance` | autocannon | 30 conexiones sobre la consulta de franjas |
+| Rendimiento | `tests/performance` | Script de Node | 30 usuarios simultáneos consultando franjas |
 
 ## Preparación (una vez)
 

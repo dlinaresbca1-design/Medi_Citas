@@ -13,5 +13,5 @@ module.exports = defineConfig({
     // NAVEGADOR=chrome usa el Chrome instalado en lugar del Chromium de Playwright.
     channel: process.env.NAVEGADOR || undefined
   },
-  webServer: { command: 'node tests/e2e/levantar.mjs', url: 'http://127.0.0.1:9100/up', reuseExistingServer: !process.env.CI, timeout: 60_000 }
+  webServer: { command: 'node tests/e2e/levantar.mjs', url: 'http://127.0.0.1:9100/up', reuseExistingServer: !process.env.CI, timeout: 60_000, gracefulShutdown: { signal: 'SIGTERM', timeout: 3000 } }
 })
