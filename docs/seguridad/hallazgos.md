@@ -17,6 +17,11 @@ Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el
 | SEC-11 | Sin aviso de privacidad ni exportación de los datos propios | Baja | Checklist ASVS | Abierto |
 | SEC-12 | La API respondía `Access-Control-Allow-Origin: *`, `X-Powered-By` y sin cabeceras de seguridad | Baja | Wapiti (DAST) | Corregido en HU-001 |
 | SEC-13 | Un byte nulo en el usuario evitaba el nuevo límite de contraseñas | Crítica | Agentes de seguridad y de pruebas | Corregido antes de integrarse |
+| SEC-14 | Un ataque sostenido puede dejar fuera al titular **desde un dispositivo nuevo** | Baja | Agente de seguridad | Decisión pendiente |
+| SEC-15 | La demora o el error del correo de recuperación revela si una cuenta existe | Baja | Agente de seguridad | Abierto |
+| SEC-16 | Peticiones simultáneas pueden usar un captcha más de una vez | Baja | Agente de pruebas | Abierto |
+| SEC-17 | La cookie de dispositivo conocido no se anula al cambiar la contraseña | Baja | Agente de seguridad | Abierto |
+| SEC-18 | Sin `TRUSTED_PROXIES` correcto, detrás de un proxy todos comparten los límites de intentos | Media | Agentes de seguridad y de pruebas | Corregido en el código; se configura al desplegar |
 
 ## Antes y después
 
@@ -67,6 +72,10 @@ Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos 
 | SEC-09 | Crear ese administrador desactivado o pedir su contraseña como variable de `psql` |
 | SEC-10 | Excluir la cadena de consulta del formato de registro de Apache |
 | SEC-11 | Aviso en el registro, sujeto a la validación legal pendiente (SRS CON-07) |
+| SEC-14 | Aceptarlo por escrito o entregar la cookie de dispositivo al restablecer la contraseña |
+| SEC-15 | Enviar el correo después de responder. Cambia `@BDD-ACC-024-04`, que hoy exige avisar del fallo |
+| SEC-16 | Guardar la respuesta en la caché con un identificador de un solo uso |
+| SEC-17 | Incluir en la cookie una versión de la cuenta que cambie con la contraseña |
 
 ## Escáneres
 

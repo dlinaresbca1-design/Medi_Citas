@@ -60,7 +60,8 @@ services:
       <<: *entorno
       MIGRAR: "1"
     ports:
-      - "${PUERTO:-8080}:8080"
+      # Solo en este equipo: en un servidor, el proxy HTTPS recibe las visitas y reenvía aquí.
+      - "127.0.0.1:${PUERTO:-8080}:8080"
     depends_on:
       db:
         condition: service_healthy
