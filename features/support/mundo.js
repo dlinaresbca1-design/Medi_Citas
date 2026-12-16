@@ -191,7 +191,7 @@ class Mundo extends World {
   }
 
   async menu (rol) {
-    const { funcionesDe } = await import(path.resolve(__dirname, '../../05_APP/frontend/src/config/funciones.js'))
+    const { funcionesDe } = await import(path.resolve(__dirname, '../../src/frontend/src/config/funciones.js'))
     return funcionesDe(rol).map(f => f.label)
   }
 }

@@ -7,7 +7,6 @@ use App\Models\Cita;
 use App\Services\AtencionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Carbon;
 
 /**
  * Agenda del médico (HU-017), con resumen del día y siguiente paciente

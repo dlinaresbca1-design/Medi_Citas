@@ -21,9 +21,13 @@ use Illuminate\Support\Carbon;
 class Cita extends Model
 {
     public const CONFIRMADA = 'confirmada';
+
     public const ATENDIDA = 'atendida';
+
     public const CANCELADA = 'cancelada';
+
     public const NO_ASISTIO = 'no_asistio';
+
     public const REPROGRAMADA = 'reprogramada';
 
     public const ESTADOS = [

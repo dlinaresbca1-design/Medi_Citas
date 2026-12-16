@@ -15,6 +15,7 @@ use Illuminate\Database\Eloquent\Model;
 class Feriado extends Model
 {
     public const ADICIONAL = 'adicional';
+
     public const ANULADO = 'anulado';
 
     protected function casts(): array

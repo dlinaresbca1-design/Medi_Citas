@@ -5,13 +5,13 @@
  *
  * Permite fijar el reloj de la aplicación sin tocar su código: el valor llega
  * en la cabecera X-Reloj-Prueba (servidor) o en la variable RELOJ_PRUEBA
- * (consola). Está fuera de 05_APP: la imagen de producción no lo contiene, y
+ * (consola). Está fuera de src: la imagen de producción no lo contiene, y
  * además se niega a funcionar si APP_ENV no es "testing".
  */
 
 use Carbon\Carbon;
 
-$raiz = dirname(__DIR__, 2).'/05_APP/backend';
+$raiz = dirname(__DIR__, 2).'/src/backend';
 
 if (getenv('APP_ENV') !== 'testing') {
     fwrite(fopen('php://stderr', 'w'), "arranque.php solo funciona con APP_ENV=testing\n");

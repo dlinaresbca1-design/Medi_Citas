@@ -13,9 +13,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Rol extends Model
 {
     public const ADMINISTRADOR = 'Administrador';
+
     public const PERSONAL_ADMINISTRATIVO = 'Personal administrativo';
+
     public const MEDICO = 'Médico';
+
     public const CONTABILIDAD = 'Contabilidad';
+
     public const PACIENTE = 'Paciente';
 
     protected $table = 'roles';

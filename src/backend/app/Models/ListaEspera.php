@@ -19,8 +19,11 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class ListaEspera extends Model
 {
     public const ACTIVA = 'activa';
+
     public const AVISADA = 'avisada';
+
     public const RESERVADA = 'reservada';
+
     public const RETIRADA = 'retirada';
 
     public const ESTADOS = [

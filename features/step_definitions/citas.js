@@ -93,7 +93,7 @@ paso(/^el sistema permite registrar primero al paciente$/, async function () {
   this.memo.nuevo = r.json.data.id
 })
 paso(/^luego continuar con la reserva para ese paciente$/, async function () { assert.equal((await this.yo.post('/citas', { paciente_id: this.memo.nuevo, medico_id: Number((await this.medico('Luis Paz')).id), fecha: '2027-03-22', hora_inicio: '09:00' })).estado, 201) })
-const pagina = p => fs.readFileSync(`${__dirname}/../../05_APP/frontend/src/pages/${p}`, 'utf8').split('<script')[0]
+const pagina = p => fs.readFileSync(`${__dirname}/../../src/frontend/src/pages/${p}`, 'utf8').split('<script')[0]
 paso(/^el formulario no le pide el motivo de la consulta$/, function () { assert.ok(!/v-model[^"]*"motivo"/.test(pagina('citas/ReservarCitaPage.vue'))) })
 
 // === HU-013 Cancelar ===
