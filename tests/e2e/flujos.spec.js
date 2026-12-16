@@ -16,7 +16,7 @@ async function entrar (page, usuario, { paciente = false, clave = CLAVE } = {}) 
 }
 
 async function elegir (page, etiqueta, opcion) {
-  await page.getByLabel(etiqueta).click()
+  await page.getByLabel(etiqueta, { exact: true }).click()
   await page.getByRole('option', { name: opcion }).click()
 }
 
