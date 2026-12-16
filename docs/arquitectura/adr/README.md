@@ -11,3 +11,4 @@ Una decisión aceptada no se edita: si cambia, se escribe otro ADR que la reempl
 | [005](ADR-005-conservacion-archivado.md) | Desactivar y marcar en lugar de borrar o mover | Aceptada |
 | [006](ADR-006-bdd-caja-negra.md) | Escenarios BDD contra la API real | Aceptada |
 | [007](ADR-007-plataforma-agentes.md) | Claude Code con subagentes | Aceptada |
+| [008](ADR-008-limite-contrasenas-dispositivo.md) | Límite de contraseñas por cuenta, con cupo aparte para dispositivos conocidos | Propuesta |

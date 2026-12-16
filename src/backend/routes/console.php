@@ -21,3 +21,8 @@ Schedule::command('citas:archivar')->dailyAt('02:00')->withoutOverlapping();
  * (BR-003) y liberar la franja para la lista de espera (RF-27).
  */
 Schedule::command('citas:recordar')->dailyAt('18:00')->withoutOverlapping();
+
+/*
+ * HU-001: los contadores de intentos fallidos quedan en la tabla cache.
+ */
+Schedule::command('cache:limpiar-vencida')->dailyAt('03:00')->withoutOverlapping();

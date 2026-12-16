@@ -5,9 +5,7 @@ namespace Database\Seeders;
 use App\Http\Requests\GuardarUsuarioRequest;
 use App\Models\Rol;
 use App\Models\User;
-use Closure;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use RuntimeException;
 
@@ -38,14 +36,7 @@ class AdministradorSeeder extends Seeder
         }
 
         $solicitud = new GuardarUsuarioRequest;
-        $reglas = $solicitud->rules();
-        // El cast 'hashed' guarda tal cual un valor que ya es un hash: la política no vería la contraseña real.
-        $reglas['password'][] = function (string $attribute, mixed $value, Closure $fail) {
-            if (is_string($value) && Hash::isHashed($value)) {
-                $fail('El campo :attribute debe ser la contraseña en texto, no un hash.');
-            }
-        };
-        $validador = Validator::make($datos, $reglas, $solicitud->messages(), $solicitud->attributes());
+        $validador = Validator::make($datos, $solicitud->rules(), $solicitud->messages(), $solicitud->attributes());
 
         if ($validador->fails()) {
             // Los mensajes nombran el campo, nunca el valor recibido.
