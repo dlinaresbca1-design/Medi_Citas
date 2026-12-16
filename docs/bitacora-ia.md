@@ -16,7 +16,7 @@ Esta bitácora registra qué herramientas de IA se usaron en cada entregable, co
 | 2. Historias de usuario | Claude (chat) | ⚠️ COMPLETAR | Generar las 25 HU con reglas de negocio, criterios y Gherkin | `docs/agentes/02-agente-historias-usuario.md` |
 | 3. Modelo ER y base de datos | Claude (chat) | ⚠️ COMPLETAR | Diagrama ER y `database.sql` (PostgreSQL) | `docs/agentes/03-agente-modelo-er-bd.md`; los archivos se entregaron en una carpeta «Claude outputs» |
 | 4. BDD | Claude (chat) | ⚠️ COMPLETAR | Escenarios Gherkin, casos de prueba, hallazgos y matriz BDD | `docs/agentes/04-agente-bdd.md` (versión 2.0) |
-| 5. Aplicación (backend y frontend) | ⚠️ COMPLETAR (por ejemplo, Claude Code) | ⚠️ COMPLETAR | API Laravel y frontend Quasar | `05_APP/`; el frontend tiene configurado el servidor MCP de Quasar (`05_APP/frontend/.mcp.json`) |
+| 5. Aplicación (backend y frontend) | ⚠️ COMPLETAR (por ejemplo, Claude Code) | ⚠️ COMPLETAR | API Laravel y frontend Quasar | `src/`; el frontend tiene configurado el servidor MCP de Quasar (`src/frontend/.mcp.json`) |
 | 6. Correcciones tras la revisión del segundo parcial | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Reorganizar el repositorio, MoSCoW, INVEST, diccionario de datos, `seed.sql`, Cucumber, trazabilidad, esta bitácora y el README | Commits del 07/12 al 09/12/2026 |
 | 7. Mejoras v1.3 (ideas de la revisión) | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Recordatorio de cita, lista de espera, agenda del día e indicador de inasistencias: código, pruebas, PRD, HU, escenarios, base de datos y documentación | Commits del 09/12/2026 («App: mejoras v1.1…» en adelante) |
 

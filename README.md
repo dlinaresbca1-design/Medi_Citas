@@ -7,7 +7,7 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 | **Integrante** | Dennis Linares (`dlinaresbca1`) |
 | **Asignatura** | Taller 3 — UBI La Paz, semestre 2-2026 |
 | **Base de datos** | PostgreSQL 16 o superior (probado en 16.15) |
-| **Aplicación** | Laravel 13 (PHP 8.3) + Vue 3 / Quasar 2 |
+| **Aplicación** | Laravel 13 (PHP 8.4) + Vue 3 / Quasar 2 |
 
 ## Entregables
 
@@ -20,7 +20,28 @@ Aplicación web para gestionar las citas médicas entre pacientes, médicos y pe
 | Escenarios BDD | [`features/*.feature`](features/) (22 archivos, 176 escenarios) |
 | Matriz de trazabilidad | [`docs/trazabilidad.md`](docs/trazabilidad.md) |
 | Bitácora de uso de IA | [`docs/bitacora-ia.md`](docs/bitacora-ia.md) |
-| Aplicación (código fuente) | [`05_APP/`](05_APP/) |
+| Aplicación (código fuente) | [`src/`](src/) |
+
+### Proyecto final
+
+| Entregable | Archivo |
+|---|---|
+| Arquitectura: C4, ADR y OpenAPI | [`docs/arquitectura/`](docs/arquitectura/c4.md) |
+| Seguridad: STRIDE, ASVS, Top 10, agentes LLM y hallazgos | [`docs/seguridad/`](docs/seguridad/modelo-amenazas.md) |
+| Calidad: modelo ISO/IEC 25010, umbrales y resultados | [`docs/calidad/`](docs/calidad/modelo-calidad.md) |
+| Pipeline CI/CD con puerta de calidad | [`.github/workflows/ci.yml`](.github/workflows/ci.yml), explicado en [`docs/pipeline.md`](docs/pipeline.md) |
+| Sistema de agentes | [`agents/`](agents/README.md) |
+| Evidencia de ejecución | [`evidencia/`](evidencia/README.md) |
+| Reflexión crítica | [`docs/reflexion.md`](docs/reflexion.md) |
+
+### Arranque rápido con Docker
+
+```bash
+cp .env.example .env     # completa los valores vacíos; para probar sin HTTPS: SESSION_SECURE_COOKIE=false
+docker compose up --build
+```
+
+MediCita queda en `http://localhost:8080` y los correos que envía, en `http://localhost:8025`.
 
 ## Índice
 
@@ -113,29 +134,30 @@ El backend verifica el rol en cada petición (middleware `rol`). El frontend ade
 ```text
 Medi_Citas/
 ├── README.md
+├── Dockerfile, docker-compose.yml, .env.example
+├── .github/workflows/ci.yml        Pipeline con puerta de calidad
+├── src/
+│   ├── backend/                    API Laravel 13
+│   └── frontend/                   SPA Vue 3 + Quasar
+├── tests/
+│   ├── unit/                       Lógica sin base de datos (PHPUnit)
+│   ├── integration/                API y base de datos (PHPUnit)
+│   ├── bdd/                        Arranque de Laravel con reloj de prueba
+│   ├── e2e/                        Flujos críticos y accesibilidad (Playwright, axe)
+│   └── performance/                Prueba de carga (autocannon)
+├── features/                       Escenarios Gherkin, step_definitions/ y support/
+├── database/                       schema.sql, seed.sql y verificar.sql
+├── docker/                         Configuración de Apache y arranque del contenedor
+├── agents/                         Los 5 agentes: prompt, permisos y límites; herramientas/
+├── .claude/agents/                 Los mismos agentes, en el formato que carga Claude Code
 ├── docs/
-│   ├── PRD.md                      SRS/PRD v1.2 (MoSCoW, RF-xx / RNF-xx)
-│   ├── historias-usuario.md        HU-001 a HU-025, tabla INVEST
-│   ├── trazabilidad.md             Requisito → HU → escenarios → entidades
-│   ├── bitacora-ia.md              Herramientas, agentes, errores y decisiones
-│   ├── levantamiento-inicial.md    Información inicial del proyecto
-│   ├── modelo-er/
-│   │   ├── diagrama-er.png         Diagrama (también .svg)
-│   │   ├── diagrama-er.mmd         Fuente Mermaid del diagrama
-│   │   └── diccionario-datos.md    Diccionario, 3FN e índices
-│   ├── agentes/                    Los 4 agentes (prompts) usados con la IA
-│   └── bdd/                        Casos de prueba, hallazgos, matriz por CA y validador
-├── database/
-│   ├── schema.sql                  Estructura: 13 tablas, restricciones e índices
-│   ├── seed.sql                    Datos de prueba realistas
-│   └── verificar.sql               Comprueba las reglas que garantiza la BD
-├── features/
-│   ├── *.feature                   Escenarios Gherkin en español
-│   └── step_definitions/           Definiciones de pasos (pendientes)
-├── package.json, cucumber.js       Configuración de Cucumber
-└── 05_APP/
-    ├── backend/                    API Laravel 13
-    └── frontend/                   SPA Vue 3 + Quasar
+│   ├── PRD.md, historias-usuario.md, trazabilidad.md, bitacora-ia.md, reflexion.md, pipeline.md
+│   ├── arquitectura/               C4, ADR y openapi.yaml
+│   ├── seguridad/                  STRIDE, ASVS, OWASP Top 10, LLM Top 10 y hallazgos
+│   ├── calidad/                    Modelo ISO/IEC 25010 y umbrales
+│   ├── modelo-er/, bdd/, agentes/  Entregables del segundo parcial
+│   └── levantamiento-inicial.md
+└── evidencia/                      Veredictos de los agentes y ejecuciones
 ```
 
 ## 6. Base de datos: cómo ejecutar los scripts
@@ -193,15 +215,15 @@ npm run bdd            # ejecución completa (genera reports/cucumber-report.htm
 
 Para ejecutar solo una parte, filtra por etiqueta: `npx cucumber-js --tags "@HU-011"` o `npx cucumber-js --tags "@must and not @pendiente-validacion"`.
 
-**Resultado actual (Cucumber 13.3.0):**
+La ejecución completa necesita PHP 8.4, las dependencias del backend y una base PostgreSQL vacía:
 
-| Comando | Resultado |
-|---|---|
-| `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas de ejemplos; 0 errores; 306 de 307 criterios de aceptación cubiertos |
-| `npm run bdd:dry` | 346 escenarios y 2038 pasos analizados, 0 errores de sintaxis |
-| `npm run bdd` | 346 escenarios *undefined*: todavía no hay definiciones de pasos, así que Cucumber termina con código 1 |
+```bash
+createdb medicitas_bdd
+BDD_DB_USERNAME=postgres BDD_DB_PASSWORD=tu_clave npm run bdd     # todos
+BDD_DB_USERNAME=postgres BDD_DB_PASSWORD=tu_clave npm run bdd:must  # solo historias Must
+```
 
-Cucumber cuenta 346 escenarios porque expande cada fila de `Ejemplos` de los esquemas. Los escenarios están en español (`# language: es`) y llevan etiquetas de trazabilidad (`@HU-…`, `@RF-…`, `@CA-…`, `@BR-…`) y de prioridad (`@must`, `@should`). Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md).
+**Resultado (16/12/2026):** 346 de 346 escenarios y 2384 pasos en verde, en unos 4 minutos. Cucumber cuenta 346 porque expande cada fila de `Ejemplos`. Más detalle en [`docs/bdd/README.md`](docs/bdd/README.md) y [`tests/README.md`](tests/README.md).
 
 ## 8. Arquitectura de la aplicación
 
@@ -216,7 +238,7 @@ flowchart LR
     end
 
     subgraph Servidor
-      A["API Laravel 13 (PHP 8.3)<br/>/api/*<br/>Controladores · Middleware rol/activo<br/>Form Requests · Servicios"]
+      A["API Laravel 13 (PHP 8.4)<br/>/api/*<br/>Controladores · Middleware rol/activo<br/>Form Requests · Servicios"]
       S["Programador de tareas<br/>citas:archivar (02:00)<br/>citas:recordar (18:00)"]
     end
 
@@ -235,7 +257,7 @@ flowchart LR
 - **Tareas programadas:** `citas:archivar` corre a diario a las 02:00 (America/La_Paz) y archiva las citas con más de 1 año; `citas:recordar` corre a las 18:00 y envía el recordatorio de las citas de mañana (RF-26).
 - **Lista de espera (RF-27):** al cancelar o reprogramar una cita, `CitaService` llama a `ListaEsperaService`, que avisa por correo a los inscritos de ese médico y esa fecha.
 
-**Capas del backend (`05_APP/backend/app`)**
+**Capas del backend (`src/backend/app`)**
 
 | Capa | Contenido |
 | --- | --- |
@@ -249,7 +271,7 @@ flowchart LR
 
 **Modelo de datos**
 
-El modelo de 13 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `05_APP/backend/database/migrations`.
+El modelo de 13 tablas está en `database/schema.sql`, con su diagrama y diccionario en `docs/modelo-er/` (sección 6). La aplicación crea sus tablas con las migraciones de `src/backend/database/migrations`.
 
 ## 9. Tecnologías
 
@@ -257,7 +279,7 @@ El modelo de 13 tablas está en `database/schema.sql`, con su diagrama y diccion
 
 | Tecnología | Versión | Uso |
 | --- | --- | --- |
-| PHP | ≥ 8.3 | Lenguaje del servidor |
+| PHP | ≥ 8.4.1 | Lenguaje del servidor |
 | Laravel | 13.x | Framework web y API REST: rutas, Eloquent ORM, validación, sesiones, colas, programador de tareas |
 | Composer | 2.x | Gestor de dependencias PHP |
 | PostgreSQL | ≥ 16 | Base de datos relacional |
@@ -291,7 +313,7 @@ La interfaz partió de la plantilla *Quasar Admin* y se adaptó a MediCita.
 
 ### Requisitos previos
 
-- PHP 8.3 o superior, con las extensiones `pdo_pgsql`, `mbstring`, `openssl`, `zip` y `fileinfo`
+- PHP 8.4.1 o superior (lo exige `composer.lock`), con las extensiones `pdo_pgsql`, `mbstring`, `openssl`, `zip` y `fileinfo`
 - Composer 2
 - PostgreSQL 16 o superior
 - Node.js 22.12+ (o 24) y npm
@@ -300,8 +322,8 @@ La interfaz partió de la plantilla *Quasar Admin* y se adaptó a MediCita.
 ### 1. Clonar el repositorio
 
 ```bash
-git clone https://gitlab.com/medicitas/medicitas.git
-cd medicitas
+git clone https://github.com/dlinaresbca1-design/Medi_Citas.git
+cd Medi_Citas
 ```
 
 ### 2. Crear la base de datos
@@ -315,7 +337,7 @@ La aplicación crea sus tablas con las migraciones de Laravel (paso 3). Para rev
 ### 3. Backend (Laravel)
 
 ```bash
-cd 05_APP/backend
+cd src/backend
 composer install
 cp .env.example .env           # En Windows: copy .env.example .env
 php artisan key:generate
@@ -337,7 +359,7 @@ Crea un usuario por rol (`mgarcia` Personal administrativo, `lpaz` Médico, `cri
 En otra terminal:
 
 ```bash
-cd 05_APP/frontend
+cd src/frontend
 npm install
 npm run dev                    # http://localhost:9005
 ```
@@ -346,26 +368,29 @@ El frontend redirige `/api` a `http://127.0.0.1:8000`. Para usar otra dirección
 
 ### 5. Primer ingreso
 
-Entra en `http://localhost:9005` con el administrador inicial que crea `AdministradorSeeder`. **Antes de producción, cambia en ese seeder el usuario, el correo y la contraseña.**
+Entra en `http://localhost:9005` con el administrador inicial. Sus datos salen de las variables `ADMIN_USERNAME`, `ADMIN_NOMBRES`, `ADMIN_APELLIDOS`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del archivo `.env`, que debes completar **antes** de `php artisan migrate --seed`. Si falta alguna, o la contraseña tiene menos de 8 caracteres o no combina letras y números, la siembra se detiene y explica qué corregir. Si ya existe un administrador, no se modifica.
+
+> **Instalaciones anteriores al 15/12/2026:** creaban el administrador con una contraseña fija que sigue visible en el historial de git. Cámbiala desde *Gestión de usuarios*.
 
 ### Compilación para producción
 
 ```bash
-# Frontend: genera 05_APP/frontend/dist/spa
-cd 05_APP/frontend && npm run build
+# Frontend: genera src/frontend/dist/spa
+cd src/frontend && npm run build
 
 # Backend (desde la raíz del repositorio)
-cd 05_APP/backend
+cd src/backend
 composer install --no-dev --optimize-autoloader
-php artisan config:cache && php artisan route:cache
 php artisan migrate --force --seed
+# Borra ahora ADMIN_PASSWORD del .env: si no, quedaría en texto plano en la caché
+php artisan config:cache && php artisan route:cache
 ```
 
-Publica `05_APP/frontend/dist/spa` y la API (`05_APP/backend/public`) bajo el **mismo dominio** con Apache. Dirige `/api/*` a Laravel y el resto a la SPA, que debe responder con `index.html` en rutas desconocidas. Usa HTTPS.
+Publica `src/frontend/dist/spa` y la API (`src/backend/public`) bajo el **mismo dominio** con Apache. Dirige `/api/*` a Laravel y el resto a la SPA, que debe responder con `index.html` en rutas desconocidas. Usa HTTPS.
 
 ## 11. Configuración
 
-### Variables principales de `05_APP/backend/.env`
+### Variables principales de `src/backend/.env`
 
 | Variable | Ejemplo | Descripción |
 | --- | --- | --- |
@@ -396,9 +421,9 @@ El archivado de citas de más de 1 año (02:00) y el recordatorio de las citas d
 
 - **Linux (cron):**
   ```
-  * * * * * cd /ruta/a/05_APP/backend && php artisan schedule:run >> /dev/null 2>&1
+  * * * * * cd /ruta/a/src/backend && php artisan schedule:run >> /dev/null 2>&1
   ```
-- **Windows:** crea una tarea en el *Programador de tareas* que ejecute `php artisan schedule:run` cada minuto en la carpeta `05_APP/backend`.
+- **Windows:** crea una tarea en el *Programador de tareas* que ejecute `php artisan schedule:run` cada minuto en la carpeta `src/backend`.
 - **Desarrollo:** `php artisan schedule:work`.
 
 También se pueden lanzar a mano: `php artisan citas:archivar` y `php artisan citas:recordar` (o `php artisan citas:recordar --fecha=AAAA-MM-DD` para otra fecha).
@@ -418,22 +443,22 @@ Los escenarios BDD se ejecutan con Cucumber (sección 7). La aplicación tiene a
 ### Backend (PHPUnit)
 
 ```bash
-cd 05_APP/backend
+cd src/backend
 composer test        # o: php artisan test
 ```
 
-Las pruebas Feature están organizadas por módulo: `AccesoUsuarios`, `Pacientes`, `Catalogos`, `Citas`, `Atencion`, `Reportes` y `Mejoras` (v1.3). Las 200 pruebas pasan en SQLite y en PostgreSQL 16 (11/12/2026).
+Están en `tests/unit` (lógica sin base de datos) y `tests/integration`, organizadas por módulo. Cómo ejecutar cada nivel de la pirámide: [`tests/README.md`](tests/README.md).
 
 ### Frontend
 
 ```bash
-cd 05_APP/frontend
+cd src/frontend
 npm run check        # Revisa componentes, tokens de diseño y fuentes
 ```
 
 ## 13. Estado del sistema
 
-**Versión:** 1.0 — **En desarrollo** (análisis y diseño completos; aplicación implementada; pendientes las definiciones de pasos BDD y el despliegue)
+**Versión:** 1.7 — proyecto final (aplicación, seguridad, calidad, pipeline y agentes; pendiente el despliegue en un servidor)
 
 | Fase | Estado |
 | --- | --- |
@@ -448,8 +473,8 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 | Bitácora de IA | ✅ Completada (faltan los modelos de las etapas 1 a 5) |
 | Backend: API de los 8 módulos | ✅ Implementado |
 | Frontend: pantallas de los 8 módulos | ✅ Implementado |
-| Pruebas automatizadas del backend | 🟡 Pruebas Feature por módulo; falta ampliar la cobertura |
-| Definiciones de pasos de Cucumber | ⏳ Pendiente (los 346 escenarios quedan *undefined*) |
+| Pruebas unitarias y de integración | ✅ Cobertura superior al 94 % de líneas |
+| Escenarios BDD ejecutables | ✅ 346 de 346 en verde |
 | Despliegue en producción (hosting, HTTPS, correo SMTP) | ⏳ Pendiente |
 
 **Avance por módulo**
@@ -473,7 +498,7 @@ npm run check        # Revisa componentes, tokens de diseño y fuentes
 - Falta la validación legal sobre la protección de datos de salud en Bolivia (SRS CON-07).
 - El correo viene configurado en modo `log`. Hay que configurar SMTP para que el restablecimiento de contraseña, el recordatorio de cita y el aviso de la lista de espera envíen correos reales.
 - El frontend aún incluye páginas de demostración de la plantilla original (`Dashboard`, `Pricing`, `Map`, etc.) que conviene eliminar.
-- Hay que cambiar los datos del administrador inicial (`AdministradorSeeder`) antes de producción.
+- Seguridad: los hallazgos abiertos están en `docs/seguridad/hallazgos.md`.
 
 ---
 
