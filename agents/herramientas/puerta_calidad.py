@@ -2,9 +2,10 @@
 """Puerta de calidad: compara las métricas de reports/ con docs/calidad/umbrales.json.
 
 Termina con código 1 si una métrica incumple su umbral o si falta una
-obligatoria. Lo usan el pipeline y el agente de calidad, así que ambos deciden
+obligatoria (con --exigir-todo, cualquiera). Lo usan el pipeline y el agente de calidad, así que ambos deciden
 con las mismas cifras.
 """
+import csv
 import json
 import pathlib
 import sys
@@ -37,6 +38,9 @@ def metricas():
         m["bdd_must_fallidos"] = sum(1 for t in fallan if not t & {"@should", "@could"})
     if (d := leer("jscpd/jscpd-report.json")) is not None:
         m["duplicacion"] = d["statistics"]["total"]["percentage"]
+    if (REP / "complejidad.csv").exists():
+        with open(REP / "complejidad.csv", encoding="utf-8") as f:
+            m["complejidad_maxima"] = max(int(fila[1]) for fila in csv.reader(f))
     if (d := leer("pint.json")) is not None:
         m["estilo_php_archivos"] = len(d.get("files", []))
     if (d := leer("seguridad/semgrep.json")) is not None:
@@ -54,6 +58,7 @@ def metricas():
 
 
 def main():
+    exigir_todo = "--exigir-todo" in sys.argv  # en el pipeline no hay métricas opcionales
     umbrales = {k: v for k, v in json.loads((RAIZ / "docs/calidad/umbrales.json").read_text(encoding="utf-8")).items() if k[0] != "_"}
     m, falla = metricas(), False
     print("| Característica | Métrica | Umbral | Resultado | Estado |\n|---|---|---|---|---|")
@@ -62,8 +67,9 @@ def main():
         limite = f"{'<' if estricto else '≤'} {u['max']}" if "max" in u else f"≥ {u['min']}"
         valor = m.get(nombre)
         if valor is None:
-            estado = "Sin dato (opcional)" if u.get("opcional") else "FALTA"
-            falla |= not u.get("opcional")
+            opcional = u.get("opcional") and not exigir_todo
+            estado = "Sin dato (opcional)" if opcional else "FALTA"
+            falla |= not opcional
         else:
             ok = (valor < u["max"] if estricto else valor <= u["max"]) if "max" in u else valor >= u["min"]
             estado = "Cumple" if ok else "NO CUMPLE"
