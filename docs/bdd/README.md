@@ -15,7 +15,7 @@ Especificación de comportamiento de MediCita en Gherkin (español), ejecutable 
 ```text
 features/                          escenarios (.feature), en la raíz del repositorio
 ├── *.feature                      22 archivos, 176 escenarios (60 esquemas, 230 filas de Ejemplos)
-└── step_definitions/              definiciones de pasos (pendientes)
+└── step_definitions/              definiciones de pasos, una por módulo
 cucumber.js                        configuración de Cucumber
 package.json                       dependencia @cucumber/cucumber y scripts npm
 docs/bdd/
@@ -70,21 +70,18 @@ npm run bdd                 # 3. ejecución completa
 
 1. **`npm run bdd:validar`** comprueba la primera línea `# language: es`, que no haya palabras clave en inglés, un `@BDD-` único por escenario, al menos un `Entonces`, que cada `<marcador>` tenga columna en sus `Ejemplos`, que cada `@CA-` exista en las HU y qué criterios quedan sin escenario. Sale con código 1 si encuentra errores.
 2. **`npm run bdd:dry`** (perfil `estructura`) analiza todos los `.feature` con `@cucumber/gherkin`, cuenta escenarios y pasos y lista los pasos sin definición en `reports/pasos-sin-definir.txt`. Termina con código 0.
-3. **`npm run bdd`** ejecuta los escenarios y genera `reports/cucumber-report.html`. Mientras no existan definiciones de pasos, todos quedan *undefined* y Cucumber termina con código 1, que es el comportamiento esperado en esta etapa.
+3. **`npm run bdd`** levanta la API real sobre PostgreSQL, ejecuta los escenarios y genera `reports/cucumber-report.html`. Requisitos y variables: [`tests/README.md`](../../tests/README.md).
 
 Para ejecutar solo una parte: `npx cucumber-js --tags "@HU-011"`.
 
-## Resultado de la ejecución (15/12/2026, Cucumber 13.3.0, Node 22.23)
+## Resultado de la ejecución (16/12/2026, Cucumber 13.3.0, Node 22, PHP 8.4, PostgreSQL 16)
 
 | Comando | Resultado |
 |---|---|
-| `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas; **0 errores**; 306/307 CA cubiertos (CA-016-06 bloqueado por H-04) |
-| `npm run bdd:dry` | **346 escenarios (346 undefined), 2038 pasos (2038 undefined)**; 0 errores de sintaxis; código 0 |
-| `npm run bdd` | 346 escenarios *undefined*; código 1 (faltan definiciones de pasos) |
+| `npm run bdd:validar` | 22 archivos, 176 escenarios, 60 esquemas, 230 filas; 0 errores; 306/307 CA cubiertos (CA-016-06 bloqueado por H-04) |
+| `npm run bdd` | **346 escenarios y 2384 pasos en verde**. La primera ejecución dio 345: `BDD-PAC-004-05` detectó un defecto real, corregido en HU-004 |
 
-Cucumber cuenta 332 escenarios porque expande cada fila de `Ejemplos`: 116 escenarios simples + 230 filas de los 60 esquemas.
-
-Los escenarios de `mejoras.feature` tienen además pruebas automatizadas equivalentes en PHPUnit (`05_APP/backend/tests/Feature/Mejoras/`), que pasan.
+Cucumber cuenta 346 porque expande cada fila de `Ejemplos`: 116 escenarios simples + 230 filas de los 60 esquemas.
 
 ## Estado de los artefactos
 
@@ -93,20 +90,10 @@ Los escenarios de `mejoras.feature` tienen además pruebas automatizadas equival
 | 22 archivos `.feature`, 176 escenarios | GENERADO |
 | Estructura, IDs, marcadores y referencias a CA | VALIDADO (`validar_bdd.py`, 0 errores) |
 | Sintaxis con el parser oficial de Cucumber | VALIDADO (dry-run, 0 errores) |
-| Ejecución con Cucumber | EJECUTADO: todos los pasos *undefined* |
-| Definiciones de pasos | PENDIENTE |
+| Definiciones de pasos | COMPLETAS (`features/step_definitions/`) |
+| Ejecución con Cucumber | 346 de 346 en verde |
 | Cobertura documental | 29/29 RF · 306/307 CA |
 
-## Siguiente paso: definiciones de pasos
+## Cómo se automatizó
 
-Para que los escenarios pasen de *undefined* a verdes o rojos hace falta escribir las definiciones en `features/step_definitions/`. Hay dos caminos posibles:
-
-- **@cucumber/cucumber + Playwright (JavaScript)**, contra el frontend y la API levantados en un entorno de pruebas. Es el camino ya configurado en este repositorio.
-- **Behat (PHP)** sobre el backend Laravel. Lee estos mismos `.feature` y permite preparar datos con factories y transacciones.
-
-En ambos casos hace falta:
-
-- **Base de datos de pruebas** creada con `database/schema.sql` y `database/seed.sql` (los nombres del seed coinciden con los de los escenarios: `mgarcia`, `lpaz`, `crios`, `jperez`, Centro Sur, Pediatría…).
-- **Reloj controlable** para los escenarios con hora fija (por ejemplo, `Carbon::setTestNow` o un endpoint de pruebas).
-- **Doble de prueba del correo** para HU-024.
-- **Forma de inyectar fallos** para los escenarios `@tecnico`.
+Los pasos hacen peticiones HTTP a la API, con sesión y token CSRF reales (ADR-006). El reloj se fija por petición, los correos llegan a un SMTP local, los fallos se provocan con disparadores de PostgreSQL y las reservas simultáneas usan varios procesos de PHP. La redirección visual al inicio de sesión se comprueba aparte, en `tests/e2e`.

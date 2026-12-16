@@ -14,7 +14,7 @@ import path from 'node:path'
 
 const RAIZ = path.resolve(import.meta.dirname, '../..')
 const SPA = path.join(RAIZ, 'src/frontend/dist/spa')
-const API = 8200
+const API = Number(process.env.E2E_PUERTO_API || 8200)
 const WEB = Number(process.env.E2E_PUERTO || 9100)
 const env = {
   ...process.env,
@@ -28,6 +28,11 @@ const env = {
 }
 const php = process.env.PHP_BIN || 'php'
 const artisan = (...a) => execFileSync(php, ['tests/bdd/consola.php', ...a], { cwd: RAIZ, env, stdio: 'inherit' })
+
+if (await fetch(`http://127.0.0.1:${API}/up`).then(() => true, () => false)) {
+  console.error(`El puerto ${API} ya está ocupado: las pruebas correrían contra otro sistema. Use E2E_PUERTO_API.`)
+  process.exit(1)
+}
 
 artisan('migrate:fresh', '--seed', '--force')
 artisan('db:seed', '--class=Database\\Seeders\\UsuariosPruebaSeeder', '--force')

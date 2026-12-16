@@ -68,6 +68,7 @@ class GuardarUsuarioRequest extends FormRequest
     {
         return [
             'required' => 'El campo :attribute es obligatorio.',
+            'string' => 'El campo :attribute debe ser un texto.',
             'max' => 'El campo :attribute no debe superar :max caracteres.',
             'email.email' => 'Ingrese un correo electrónico válido.',
             'telefono.regex' => 'El teléfono solo puede contener números, espacios, + y - (6 a 20 caracteres).',
