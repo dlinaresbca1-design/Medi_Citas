@@ -29,25 +29,20 @@ class ReprogramarCitaTest extends TestCase
     /** BDD-CIT-014-01 */
     public function test_reprogramacion_exitosa(): void
     {
-        foreach ([$this->anaUser, $this->personal] as $actor) {
-            Cita::query()->whereKeyNot($this->cita->id)->delete();
-            $this->cita->refresh()->update(['estado' => Cita::CONFIRMADA]);
+        $nueva = $this->reprogramar($this->personal, '2027-03-23', '09:00')->assertCreated()
+            ->assertJsonPath('data.estado', 'confirmada')
+            ->assertJsonPath('data.cita_original_id', $this->cita->id)->json('data');
 
-            $nueva = $this->reprogramar($actor, '2027-03-23', '09:00')->assertCreated()
-                ->assertJsonPath('data.estado', 'confirmada')
-                ->assertJsonPath('data.cita_original_id', $this->cita->id)->json('data');
-
-            $this->assertSame('reprogramada', $this->cita->fresh()->estado);
-            $this->assertSame('2027-03-23', $nueva['fecha']);
-            $this->assertContains('10:00', $this->actingAs($this->anaUser)
-                ->getJson("/api/disponibilidad/franjas?medico_id={$this->luis->id}&fecha=2027-03-22")->json('franjas.*.hora_inicio'));
-        }
+        $this->assertSame('reprogramada', $this->cita->fresh()->estado);
+        $this->assertSame('2027-03-23', $nueva['fecha']);
+        $this->assertContains('10:00', $this->actingAs($this->anaUser)
+            ->getJson("/api/disponibilidad/franjas?medico_id={$this->luis->id}&fecha=2027-03-22")->json('franjas.*.hora_inicio'));
     }
 
     /** BDD-CIT-014-02 */
     public function test_reprogramar_al_mismo_dia(): void
     {
-        $this->reprogramar($this->anaUser, '2027-03-22', '11:30')->assertCreated();
+        $this->reprogramar($this->personal, '2027-03-22', '11:30')->assertCreated();
         $this->assertSame(1, $this->confirmadasDe($this->ana, '2027-03-22'));
     }
 
@@ -60,7 +55,7 @@ class ReprogramarCitaTest extends TestCase
 
         $this->withoutExceptionHandling();
         try {
-            $this->reprogramar($this->anaUser, '2027-03-23', '09:00');
+            $this->reprogramar($this->personal, '2027-03-23', '09:00');
             $this->fail('Se esperaba el fallo simulado');
         } catch (\RuntimeException) {
             // esperado
@@ -74,11 +69,11 @@ class ReprogramarCitaTest extends TestCase
     public function test_limite_de_2_horas(): void
     {
         $this->ahora('2027-03-22 08:01');
-        $this->reprogramar($this->anaUser, '2027-03-23', '09:00')->assertStatus(422);
+        $this->reprogramar($this->personal, '2027-03-23', '09:00')->assertStatus(422);
         $this->assertSame('confirmada', $this->cita->fresh()->estado);
 
         $this->ahora('2027-03-22 08:00');
-        $this->reprogramar($this->anaUser, '2027-03-23', '09:00')->assertCreated();
+        $this->reprogramar($this->personal, '2027-03-23', '09:00')->assertCreated();
         $this->assertSame('reprogramada', $this->cita->fresh()->estado);
     }
 
@@ -88,7 +83,7 @@ class ReprogramarCitaTest extends TestCase
         $this->citaDe($this->pedro, $this->luis, '2027-03-23', '09:00');
 
         foreach ([['2027-03-23', '09:00'], ['2027-03-24', '09:00'], ['2027-03-15', '09:00'], ['2027-03-22', '10:00']] as [$fecha, $hora]) {
-            $this->reprogramar($this->anaUser, $fecha, $hora)->assertStatus(422);
+            $this->reprogramar($this->personal, $fecha, $hora)->assertStatus(422);
             $this->assertSame('confirmada', $this->cita->fresh()->estado);
         }
         $this->assertSame(0, Cita::whereNotNull('cita_original_id')->count());
@@ -99,7 +94,7 @@ class ReprogramarCitaTest extends TestCase
     {
         $otra = $this->citaDe($this->ana, $this->luis, '2027-03-23', '08:00');
 
-        $this->reprogramar($this->anaUser, '2027-03-23', '11:00')->assertStatus(422)->assertJsonValidationErrors(['fecha']);
+        $this->reprogramar($this->personal, '2027-03-23', '11:00')->assertStatus(422)->assertJsonValidationErrors(['fecha']);
         $this->assertSame('confirmada', $this->cita->fresh()->estado);
         $this->assertSame('confirmada', $otra->fresh()->estado);
     }
@@ -109,16 +104,19 @@ class ReprogramarCitaTest extends TestCase
     {
         foreach ([Cita::ATENDIDA, Cita::NO_ASISTIO, Cita::CANCELADA, Cita::REPROGRAMADA] as $estado) {
             $this->cita->update(['estado' => $estado]);
-            $this->reprogramar($this->anaUser, '2027-03-23', '09:00')->assertStatus(422);
+            $this->reprogramar($this->personal, '2027-03-23', '09:00')->assertStatus(422);
             $this->assertSame($estado, $this->cita->fresh()->estado);
         }
     }
 
-    /** BDD-CIT-014-09 */
-    public function test_un_paciente_no_reprograma_la_cita_de_otro(): void
+    /** El paciente no reprograma: ni su propia cita ni la de otro (BDD-CIT-014-09). */
+    public function test_el_paciente_no_reprograma(): void
     {
-        $this->reprogramar($this->pedroUser, '2027-03-23', '09:00')->assertForbidden();
-        $this->assertSame('confirmada', $this->cita->fresh()->estado);
+        foreach ([$this->anaUser, $this->pedroUser] as $paciente) {
+            $this->reprogramar($paciente, '2027-03-23', '09:00')->assertForbidden();
+            $this->assertSame('confirmada', $this->cita->fresh()->estado);
+        }
+        $this->assertSame(1, Cita::count());
     }
 
     /** BDD-ACC-002-01 (Reprogramar cita): Contabilidad no reprograma. */

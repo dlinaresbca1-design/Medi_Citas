@@ -93,8 +93,10 @@ Route::prefix('api')->group(function () {
         Route::middleware('rol:'.Rol::PACIENTE.','.Rol::PERSONAL_ADMINISTRATIVO)->group(function () {
             Route::post('/citas', [CitaController::class, 'store']);
             Route::post('/citas/{cita}/cancelar', [CitaController::class, 'cancelar'])->whereNumber('cita');
-            Route::post('/citas/{cita}/reprogramar', [CitaController::class, 'reprogramar'])->whereNumber('cita');
         });
+        // Solo el Personal administrativo reprograma; el paciente cancela y vuelve a reservar.
+        Route::middleware('rol:'.Rol::PERSONAL_ADMINISTRATIVO)
+            ->post('/citas/{cita}/reprogramar', [CitaController::class, 'reprogramar'])->whereNumber('cita');
         // El Administrador solo consulta (no cancela ni reprograma).
         Route::middleware('rol:'.Rol::PERSONAL_ADMINISTRATIVO.','.Rol::ADMINISTRADOR)->group(function () {
             Route::get('/citas', [CitaController::class, 'index']);

@@ -17,7 +17,8 @@ use Illuminate\Validation\Rule;
  *   - reservar: el paciente para sí (HU-011) o el personal para un paciente (HU-012);
  *   - mis citas del paciente (HU-015);
  *   - búsqueda para Personal administrativo y Administrador (HU-016);
- *   - cancelar (HU-013) y reprogramar (HU-014): paciente (propias) y personal.
+ *   - cancelar (HU-013): paciente (propias) y personal;
+ *   - reprogramar (HU-014): solo el personal.
  * Las citas archivadas (más de 1 año, RF-25) no se muestran.
  */
 class CitaController extends Controller

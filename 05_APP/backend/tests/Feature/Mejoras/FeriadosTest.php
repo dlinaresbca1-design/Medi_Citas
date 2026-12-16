@@ -110,7 +110,7 @@ class FeriadosTest extends TestCase
     {
         $cita = $this->citaDe($this->ana, $this->luis, '2027-03-22', '10:00');
 
-        $this->actingAs($this->anaUser)->postJson("/api/citas/{$cita->id}/reprogramar", ['fecha' => '2027-03-26', 'hora_inicio' => '09:00'])
+        $this->actingAs($this->personal)->postJson("/api/citas/{$cita->id}/reprogramar", ['fecha' => '2027-03-26', 'hora_inicio' => '09:00'])
             ->assertStatus(422)->assertJsonValidationErrors(['fecha']);
         $this->assertSame(Cita::CONFIRMADA, $cita->fresh()->estado);
 

@@ -35,7 +35,7 @@ class RecordatorioCitaNotification extends Notification
             ->line('**Centro:** '.$centro?->nombre.($centro?->direccion ? ' — '.$centro->direccion : ''));
 
         return $mensaje
-            ->line('Si no puede asistir, cancele o reprograme la cita hasta '.Cita::HORAS_LIMITE_CAMBIO.' horas antes, así la franja queda libre para otro paciente.')
+            ->line('Si no puede asistir, cancele la cita hasta '.Cita::HORAS_LIMITE_CAMBIO.' horas antes, así la franja queda libre para otro paciente.')
             ->action('Ver mis citas', $url)
             ->salutation('Atentamente, MediCita');
     }

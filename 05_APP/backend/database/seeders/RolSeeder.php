@@ -17,7 +17,7 @@ class RolSeeder extends Seeder
             Rol::PERSONAL_ADMINISTRATIVO => 'Registra pacientes y asiste en la reserva y gestión de citas (BR-006).',
             Rol::MEDICO => 'Consulta su agenda y registra la atención de sus citas (BR-007).',
             Rol::CONTABILIDAD => 'Consulta y exporta reportes sin información clínica (BR-012, BR-013).',
-            Rol::PACIENTE => 'Reserva, cancela, reprograma y consulta sus citas.',
+            Rol::PACIENTE => 'Reserva, cancela y consulta sus citas.',
         ];
 
         foreach ($roles as $nombre => $descripcion) {

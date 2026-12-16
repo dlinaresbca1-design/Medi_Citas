@@ -30,31 +30,27 @@
           </q-card-section>
           <q-card-actions v-if="c.estado === 'confirmada'" align="right">
             <template v-if="c.admite_cambios">
-              <q-btn flat no-caps icon="update" label="Reprogramar" @click="reprogramar(c)" />
               <q-btn flat no-caps icon="event_busy" label="Cancelar" class="text-negative" @click="cancelar(c)" />
             </template>
             <span v-else class="md-body-small md-mis__sub q-px-sm">
-              Faltan menos de 2 horas: ya no se puede cancelar ni reprogramar.
+              Faltan menos de 2 horas: ya no se puede cancelar.
             </span>
           </q-card-actions>
         </q-card>
       </div>
     </div>
-
-    <reprogramar-dialog v-model="dialogoReprogramar" :cita="citaAReprogramar" @reprogramada="alReprogramar" />
   </q-page>
 </template>
 
 <script>
 import { computed, defineComponent, onMounted, ref } from 'vue'
-import ReprogramarDialog from '@/components/citas/ReprogramarDialog.vue'
 import EstadoCita from './EstadoCita.vue'
 import { api, mensajeDeError } from '@/services/api.js'
 import { useAccionesCita } from '@/composables/useAccionesCita.js'
 
 export default defineComponent({
   name: 'MisCitasPage',
-  components: { ReprogramarDialog, EstadoCita },
+  components: { EstadoCita },
 
   setup () {
     const citas = ref([])
@@ -78,7 +74,7 @@ export default defineComponent({
       }
     }
 
-    const { dialogoReprogramar, citaAReprogramar, cancelar, reprogramar, alReprogramar } = useAccionesCita(cargar)
+    const { cancelar } = useAccionesCita(cargar)
 
     // Próximas: confirmadas, de la más cercana a la más lejana. Todas: de la más reciente a la más antigua.
     const visibles = computed(() => vista.value === 'todas'
@@ -90,8 +86,7 @@ export default defineComponent({
     onMounted(cargar)
 
     return {
-      citas, mensaje, cargando, error, vista, visibles, fechaCorta,
-      dialogoReprogramar, citaAReprogramar, cancelar, reprogramar, alReprogramar
+      citas, mensaje, cargando, error, vista, visibles, fechaCorta, cancelar
     }
   }
 })
