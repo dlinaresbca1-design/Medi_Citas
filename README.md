@@ -239,7 +239,7 @@ flowchart LR
 
     subgraph Servidor
       A["API Laravel 13 (PHP 8.4)<br/>/api/*<br/>Controladores · Middleware rol/activo<br/>Form Requests · Servicios"]
-      S["Programador de tareas<br/>citas:archivar (02:00)<br/>citas:recordar (18:00)"]
+      S["Programador de tareas<br/>citas:archivar (02:00)<br/>cache:limpiar-vencida (03:00)<br/>citas:recordar (18:00)"]
     end
 
     F -->|"JSON + cookie de sesión<br/>X-XSRF-TOKEN"| A
@@ -253,8 +253,13 @@ flowchart LR
 - **Autenticación por sesión** de Laravel (cookie), no tokens. El frontend pide `/api/csrf-cookie` y envía el token CSRF en la cabecera `X-XSRF-TOKEN` en cada POST/PUT/PATCH.
 - **Mismo origen:** en desarrollo, el servidor de Quasar (puerto 9005) hace de proxy de `/api` hacia Laravel (puerto 8000). Así las cookies funcionan sin configurar CORS. En producción conviene servir el frontend compilado y la API bajo el mismo dominio.
 - **Autorización en dos capas:** `config/funciones.js` define el menú y las rutas de cada rol en el frontend. El middleware `rol:<Rol>` de Laravel vuelve a verificar el rol en cada petición.
-- **Seguridad:** captcha aritmético accesible (bloqueo tras 5 fallos), límite de peticiones (`throttle`) en login, registro y restablecimiento, contraseñas con bcrypt, y usuarios inactivos bloqueados (middleware `activo`).
-- **Tareas programadas:** `citas:archivar` corre a diario a las 02:00 (America/La_Paz) y archiva las citas con más de 1 año; `citas:recordar` corre a las 18:00 y envía el recordatorio de las citas de mañana (RF-26).
+- **Seguridad:**
+  - **Contraseñas:** como máximo 100 fallos por hora y cuenta, con espera progresiva y sin bloquear la cuenta. La cookie cifrada `dispositivo_conocido` da al titular 10 fallos por hora aparte; no da acceso ([ADR-008](docs/arquitectura/adr/ADR-008-limite-contrasenas-dispositivo.md)).
+  - **Captcha** aritmético accesible para pacientes: 5 fallos seguidos bloquean 15 minutos.
+  - **Límite de peticiones por IP y por minuto**, con un contador por ruta: 120 en login y captcha, 10 en registro y en restablecer la contraseña, y 5 al pedir el enlace.
+  - Contraseñas con bcrypt (mínimo 8 caracteres, con letras y números), cookie de sesión `Secure` en producción, API sin CORS y cuentas inactivas bloqueadas (middleware `activo`).
+  - Riesgos abiertos: [`docs/seguridad/hallazgos.md`](docs/seguridad/hallazgos.md).
+- **Tareas programadas** (hora de La Paz): `citas:archivar` (02:00) archiva las citas con más de 1 año; `cache:limpiar-vencida` (03:00) borra los contadores de intentos vencidos; `citas:recordar` (18:00) envía el recordatorio de las citas de mañana (RF-26).
 - **Lista de espera (RF-27):** al cancelar o reprogramar una cita, `CitaService` llama a `ListaEsperaService`, que avisa por correo a los inscritos de ese médico y esa fecha.
 
 **Capas del backend (`src/backend/app`)**
@@ -262,12 +267,12 @@ flowchart LR
 | Capa | Contenido |
 | --- | --- |
 | `Http/Controllers` | `Auth/` (login, captcha, registro, contraseña), `UserController`, `RolController`, `CentroMedicoController`, `EspecialidadController`, `MedicoController`, `HorarioAtencionController`, `DisponibilidadController`, `CitaController`, `AgendaController`, `HistorialController`, `PacienteController`, `MisDatosController`, `ReporteController` |
-| `Http/Middleware` | `EnsureRol`, `EnsureUsuarioActivo` |
+| `Http/Middleware` | `EnsureRol`, `EnsureUsuarioActivo`, `CabecerasSeguridad` |
 | `Http/Requests` | Validación de formularios (reglas de paciente, registro, etc.) |
 | `Models` | `User`, `Rol`, `Paciente`, `CentroMedico`, `Especialidad`, `Medico`, `HorarioAtencion`, `Cita`, `Atencion`, `AtencionVersion`, `ListaEspera` |
-| `Services` | `CitaService`, `DisponibilidadService`, `ListaEsperaService`, `ReporteService`, `Captcha`, `Exportacion/PdfSimple`, `Exportacion/XlsxSimple` |
+| `Services` | `CitaService`, `DisponibilidadService`, `ListaEsperaService`, `ReporteService`, `FeriadoService`, `Captcha`, `LimiteContrasenas`, `DispositivoConocido`, `Exportacion/PdfSimple`, `Exportacion/XlsxSimple` |
 | `Notifications` | `RestablecerContrasenaNotification`, `RecordatorioCitaNotification`, `FranjaLiberadaNotification` |
-| `Console/Commands` | `ArchivarCitasVencidas` (`citas:archivar`), `EnviarRecordatoriosCitas` (`citas:recordar`) |
+| `Console/Commands` | `ArchivarCitasVencidas` (`citas:archivar`), `EnviarRecordatoriosCitas` (`citas:recordar`), `LimpiarCacheVencida` (`cache:limpiar-vencida`) |
 
 **Modelo de datos**
 
@@ -407,9 +412,14 @@ Publica `src/frontend/dist/spa` y la API (`src/backend/public`) bajo el **mismo 
 | `DB_USERNAME` / `DB_PASSWORD` | — | Credenciales de PostgreSQL |
 | `SESSION_DRIVER` | `database` | Las sesiones se guardan en la base de datos |
 | `SESSION_LIFETIME` | `120` | Minutos de inactividad antes de cerrar sesión |
+| `SESSION_SECURE_COOKIE` | `true` / `false` | La cookie de sesión exige HTTPS. En producción es `true` aunque quede vacía; usa `false` solo para probar sin HTTPS |
+| `TRUSTED_PROXIES` | `10.0.0.5` | IP exacta con la que el proxy HTTPS llega a la aplicación (varias, separadas por comas). Vacía = ninguna. Si hay proxy y no se indica, todos los usuarios comparten los límites de intentos. `*` no se admite |
+| `ADMIN_USERNAME`, `ADMIN_NOMBRES`, `ADMIN_APELLIDOS`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` | — | Administrador inicial. Obligatorias en la primera instalación; después, borra `ADMIN_PASSWORD` |
 | `QUEUE_CONNECTION` / `CACHE_STORE` | `database` | Colas y caché en la base de datos |
 | `MAIL_MAILER` | `log` / `smtp` | Con `log` los correos se escriben en `storage/logs`. Usa `smtp` para enviarlos de verdad |
 | `MAIL_HOST`, `MAIL_PORT`, `MAIL_USERNAME`, `MAIL_PASSWORD`, `MAIL_FROM_ADDRESS` | — | Servidor de correo saliente |
+
+Con Docker, las variables van en el `.env` de la raíz (ver `.env.example`). La aplicación solo escucha en `127.0.0.1`, en el puerto `PUERTO` (8080 por defecto): en un servidor, el proxy HTTPS recibe las visitas y las reenvía ahí.
 
 La zona horaria está fijada en `config/app.php` como `America/La_Paz` (UTC-4).
 

@@ -47,20 +47,27 @@ test('HU-011 y HU-013: el paciente reserva una cita, la ve y la cancela', async 
   await elegir(page, 'Médico *', 'Luis Paz')
 
   // Primer día del mes siguiente con franjas libres (evita fines de semana y feriados).
+  // Hay que esperar a que cambie el mes: una franja de hoy podría no admitir cancelación (BR-003).
   await page.getByRole('button', { name: /Mes siguiente|Next month/i }).click()
+  const hoy = new Date()
+  const mes = new Date(hoy.getFullYear(), hoy.getMonth() + 1, 1).toLocaleDateString('es', { month: 'long' })
+  await expect(page.locator('.q-date__navigation')).toContainText(new RegExp(mes, 'i'))
+  await expect(page.locator('.q-date__calendar-days')).toHaveCount(1)
   const franjas = page.getByRole('radiogroup', { name: 'Franjas libres' }).getByRole('radio')
   const dias = page.locator('.q-date__calendar-days button:not([disabled])')
   await expect(dias.first()).toBeVisible()
-  for (let i = 0; i < 10 && !(await franjas.count()); i++) {
+  // Al elegir el médico ya se ven las franjas de hoy: hay que cambiar de día al menos una vez.
+  let i = 0
+  do {
     await Promise.all([page.waitForResponse(/disponibilidad\/franjas/), dias.nth(i).click()])
     await page.waitForTimeout(200)
-  }
+  } while (!(await franjas.count()) && ++i < 10)
   await franjas.first().click()
   await page.getByRole('button', { name: 'Confirmar cita' }).click()
   await expect(page.getByText('Estado: Confirmada')).toBeVisible()
 
   await page.getByRole('link', { name: 'Ver mis citas' }).click()
-  await expect(page.getByText('Luis Paz · Pediatría')).toBeVisible()
+  await expect(page.getByText('Luis Paz · Pediatría').first()).toBeVisible()
   await page.getByRole('button', { name: 'Cancelar', exact: true }).click()
   await page.getByRole('button', { name: 'Cancelar cita' }).click()
   await expect(page.getByText('Cita cancelada. La franja quedó libre.')).toBeVisible()

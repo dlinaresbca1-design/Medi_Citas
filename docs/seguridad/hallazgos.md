@@ -22,6 +22,7 @@ Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el
 | SEC-16 | Peticiones simultáneas pueden usar un captcha más de una vez | Baja | Agente de pruebas | Abierto |
 | SEC-17 | La cookie de dispositivo conocido no se anula al cambiar la contraseña | Baja | Agente de seguridad | Abierto |
 | SEC-18 | Sin `TRUSTED_PROXIES` correcto, detrás de un proxy todos comparten los límites de intentos | Media | Agentes de seguridad y de pruebas | Corregido en el código; se configura al desplegar |
+| SEC-19 | Un solo equipo puede agotar los 120 inicios por minuto de la IP de su centro | Baja | Agente de seguridad | Abierto: limitar en el proxy de entrada |
 
 ## Antes y después
 
@@ -79,6 +80,8 @@ Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos 
 | SEC-18 | Al desplegar detrás de un proxy, poner en `TRUSTED_PROXIES` la IP exacta con la que llega a la aplicación. No se ha probado con un proxy real |
 
 ## Escáneres
+
+Los 2 avisos SAST eran de `config/session.php`. Uno era real (la cookie podía salir sin `Secure`). El otro, `SESSION_DOMAIN` sin valor por defecto, se ajustó para cumplir la regla, pero no cambia el comportamiento.
 
 | Tipo | Herramienta | Dónde se ejecutó |
 |---|---|---|
