@@ -1,0 +1,18 @@
+{
+  "agente": "pruebas", "historia": "HU-001", "commit": "583e968", "veredicto": "RECHAZADO",
+  "hallazgos": [
+    {"id": "1", "severidad": "CRITICA", "archivo": "src/backend/app/Services/LimiteContrasenas.php:48; AuthController.php:51; Captcha.php (claveBloqueo)", "problema": "Un byte nulo en el usuario evita el límite por cuenta. Reproducción: POST /api/login con username 'vlento\\u0000<n>', cambiando n. 150 contraseñas malas desde 2 IP en 33 s dieron 150 respuestas 422 y ningún 429; la contraseña correcta enviada después dio 200. SQLite no reproduce el acceso, por eso la suite no lo detectaba.", "correccion": "Rechazar los caracteres de control en username antes de calcular las claves y consultar la base."},
+    {"id": "2", "severidad": "ALTA", "archivo": "tests/integration/AccesoUsuarios/BloqueoCaptchaTest.php:21-22", "problema": "2 de 261 pruebas fallan: esperan los cupos antiguos (30 y 10); ahora son 120.", "correccion": "Leer AppServiceProvider::PETICIONES_POR_MINUTO."},
+    {"id": "3", "severidad": "MEDIA", "archivo": "src/backend/app/Services/LimiteContrasenas.php:11-18", "problema": "Un ataque sostenido desde muchas IP puede dejar al titular sin entrar mucho más de 2 minutos. En una simulación de 2 h se rechazaron 29 de sus 60 intentos.", "correccion": "Dar al titular una vía que no dependa del contador global, o aceptar el riesgo por escrito."},
+    {"id": "4", "severidad": "MEDIA", "archivo": "src/backend/bootstrap/app.php:18", "problema": "Sin trustProxies, detrás del proxy todos los clientes comparten una IP.", "correccion": "Proxies de confianza por variable de entorno, sin aceptar '*'."},
+    {"id": "5", "severidad": "BAJA", "archivo": "tests/integration/AccesoUsuarios/FuerzaBrutaTest.php:41", "problema": "Si el límite deja de actuar, la prueba se cuelga en lugar de fallar.", "correccion": "Poner un máximo de intentos."},
+    {"id": "6", "severidad": "BAJA", "archivo": "src/backend/app/Services/Captcha.php (verificar)", "problema": "Con peticiones simultáneas de la misma sesión, una respuesta de captcha sirve más de una vez.", "correccion": "Consumirla de forma atómica."},
+    {"id": "7", "severidad": "BAJA", "archivo": "src/backend/app/Rules/UnicoSinMayusculas.php:27", "problema": "POST /api/registro con username enviado como lista responde 500 en lugar de 422.", "correccion": "Ignorar los valores que no son texto."},
+    {"id": "8", "severidad": "BAJA", "archivo": "src/backend/config/session.php:175", "problema": "Con SESSION_SECURE_COOKIE vacía la cookie deja de ser Secure.", "correccion": "Tratar la cadena vacía como ausente."}
+  ],
+  "evidencia": [
+    "phpunit en 583e968 → 261 pruebas, 2 fallos, 94,95 % de líneas", "phpunit en 95153dc → 265 pruebas, 4 fallos (2 reproducen el hallazgo 1)", "cucumber completo → 346 escenarios y 2384 pasos correctos",
+    "Servidor real: 60 peticiones simultáneas a una cuenta desde una IP → 5 comprobadas y 55 con 429", "Servidor real: 80 accesos correctos desde una IP → 80 respuestas 200 en 11,8 s",
+    "Tiempo de respuesta con usuario existente e inexistente → 243 ms y 240 ms", "23 mutaciones de src/ → 21 hacen fallar la suite y 2 la cuelgan", "Fusión con proyecto-final y con agente/hu-003 → sin conflictos; BDD 346/346"
+  ]
+}

@@ -21,6 +21,7 @@ x-app: &app
     DB_PASSWORD: ${DB_PASSWORD:?Complete DB_PASSWORD en .env}
     SESSION_DRIVER: database
     SESSION_SECURE_COOKIE: ${SESSION_SECURE_COOKIE:-true}
+    TRUSTED_PROXIES: ${TRUSTED_PROXIES:-}
     CACHE_STORE: database
     QUEUE_CONNECTION: sync
     LOG_CHANNEL: stderr

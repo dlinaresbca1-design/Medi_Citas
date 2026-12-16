@@ -1,0 +1,83 @@
+# Hallazgos de seguridad
+
+Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el estudiante puede aceptar un riesgo).
+
+| ID | Hallazgo | Severidad | Detectado por | Estado |
+|---|---|---|---|---|
+| SEC-01 | Contraseña del administrador escrita en el código, en un repositorio público | Crítica | Revisión del código | Corregido en HU-003. **Sigue en el historial** |
+| SEC-02 | Las rutas públicas compartían un contador: cargar el captcha agotaba el login | Media | Escenario `@BDD-PAC-004-05` y pruebas E2E | Corregido en HU-004 |
+| SEC-03 | Sin límite de contraseñas fallidas por cuenta, evitable con una sesión abierta | Media | Agente de seguridad | Corregido en HU-001 |
+| SEC-04 | El registro revelaba quién es paciente sin resolver el captcha | Media | Agente de seguridad | Corregido en HU-001 |
+| SEC-05 | 8 dependencias vulnerables en el frontend (1 crítica, 4 altas) | Alta | `npm audit` | Corregido |
+| SEC-06 | Política de contraseñas por debajo de ASVS y sin segundo factor | Baja | Checklist ASVS | Abierto |
+| SEC-07 | CSP con `style-src 'unsafe-inline'` y cookie sin prefijo `__Host-` | Baja | ZAP y ASVS | Abierto |
+| SEC-08 | No se registran accesos, fallos de login ni cambios de rol | Media | STRIDE T-10 | Abierto |
+| SEC-09 | `database/seed.sql` trae un administrador con contraseña publicada | Baja | Agente de seguridad | Decisión pendiente |
+| SEC-10 | Las búsquedas de pacientes viajan en la URL y quedan en el registro de Apache | Baja | Checklist ASVS | Abierto |
+| SEC-11 | Sin aviso de privacidad ni exportación de los datos propios | Baja | Checklist ASVS | Abierto |
+| SEC-12 | La API respondía `Access-Control-Allow-Origin: *`, `X-Powered-By` y sin cabeceras de seguridad | Baja | Wapiti (DAST) | Corregido en HU-001 |
+| SEC-13 | Un byte nulo en el usuario evitaba el nuevo límite de contraseñas | Crítica | Agentes de seguridad y de pruebas | Corregido antes de integrarse |
+
+## Antes y después
+
+### SEC-01 · Contraseña del administrador en el código
+
+**Antes** (`AdministradorSeeder.php`, commit `c9d47f8`)
+
+```php
+User::updateOrCreate(
+    ['username' => 'dlinares'],
+    [
+        // …
+        'password' => '••••••••', // valor fijo, visible en el repositorio
+        'estado' => true,
+    ]
+);
+```
+
+Se ejecutaba en la instalación normal (`migrate --seed`), también en producción. Además, volver a sembrar restablecía la contraseña a ese valor.
+
+**Después** (commits `4a55e99` y `4fd404d`): los datos salen de `ADMIN_*`, se validan con la política común, se rechaza un hash en lugar de una contraseña y no se toca a un administrador existente. Lo cubren `AdministradorInicialTest` y `AdministradorInicialAccesoTest`.
+
+**Qué falta.** Quitarla del código no la borra del historial:
+
+1. Cambiar la contraseña de `dlinares` en toda instalación hecha con la versión anterior.
+2. Decidir si se reescribe el historial. Con `git filter-repo --replace-text` se conservan todos los commits y fechas, pero cambian sus hashes y hay que subir con `--force`.
+
+### SEC-05 · Dependencias vulnerables
+
+| | Crítica | Alta | Moderada | Baja |
+|---|---|---|---|---|
+| Antes ([reporte](../../evidencia/seguridad/npm-audit-antes.json)) | 1 | 4 | 2 | 1 |
+| Después ([reporte](../../evidencia/seguridad/npm-audit-despues.json)) | 0 | 0 | 0 | 0 |
+
+Se actualizaron con `npm audit fix` (entre ellas `vite`, `serialize-javascript` y `source-map-js`), sin cambios de versión mayor. El frontend compila y pasa las pruebas E2E. En las herramientas de prueba de la raíz quedan 2 avisos moderados de `semver`, que llega con Cucumber y no se despliega.
+
+### SEC-13 · Evasión del límite con un byte nulo
+
+Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos por caminos distintos.** PostgreSQL corta el texto en `\0`, así que `mgarcia\0a1` comprobaba la cuenta `mgarcia` con un contador nuevo. La suite no lo veía porque usa SQLite. Ejecutado contra un servidor real: 150 contraseñas malas en 33 segundos, ningún bloqueo. Evidencia en [`evidencia/agentes/HU-001/`](../../evidencia/agentes/HU-001/).
+
+## Plan para lo abierto
+
+| ID | Qué hacer |
+|---|---|
+| SEC-06 | Mínimo de 12 caracteres sin reglas de composición, lista local de contraseñas comunes, pantalla de cambio que pida la actual, aviso por correo y TOTP para el Administrador |
+| SEC-07 | Renombrar la cookie a `__Host-medicita` cuando haya HTTPS. `unsafe-inline` solo afecta a estilos: Quasar los necesita |
+| SEC-08 | Tabla de auditoría con accesos, fallos y cambios de usuarios, visible para el Administrador |
+| SEC-09 | Crear ese administrador desactivado o pedir su contraseña como variable de `psql` |
+| SEC-10 | Excluir la cadena de consulta del formato de registro de Apache |
+| SEC-11 | Aviso en el registro, sujeto a la validación legal pendiente (SRS CON-07) |
+
+## Escáneres
+
+| Tipo | Herramienta | Dónde se ejecutó |
+|---|---|---|
+| SAST | Semgrep 1.189.0 con las reglas oficiales de PHP, JavaScript y secretos | Local y pipeline |
+| SCA | `npm audit` | Local y pipeline |
+| SCA | `composer audit` | Solo en el pipeline: el entorno local no tenía acceso a Packagist |
+| DAST | Wapiti 3.3.7, sin iniciar sesión: 37 páginas, sin inyecciones ni XSS | Local |
+| DAST | OWASP ZAP sobre la imagen Docker | Solo en el pipeline |
+| Secretos | detect-secrets | Local |
+| Secretos | Gitleaks, historial completo | Solo en el pipeline |
+
+Los reportes locales están en [`evidencia/seguridad/`](../../evidencia/seguridad/).
