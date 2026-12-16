@@ -3,6 +3,7 @@
 namespace Tests\Feature\AccesoUsuarios;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Env;
 use Illuminate\Support\Facades\Route;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -22,10 +23,14 @@ class ConfiguracionSeguraTest extends TestCase
             }
         }
 
+        // Olvida lo leído del archivo .env: si no, sus valores pisan a los de la prueba.
+        Env::enablePutenv();
+
         try {
             $this->refreshApplication();
         } finally {
             $_SERVER = $previo;
+            Env::enablePutenv();
         }
     }
 

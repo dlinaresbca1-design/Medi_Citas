@@ -23,6 +23,7 @@ Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el
 | SEC-17 | La cookie de dispositivo conocido no se anula al cambiar la contraseña | Baja | Agente de seguridad | Abierto |
 | SEC-18 | Sin `TRUSTED_PROXIES` correcto, detrás de un proxy todos comparten los límites de intentos | Media | Agentes de seguridad y de pruebas | Corregido en el código; se configura al desplegar |
 | SEC-19 | Un solo equipo puede agotar los 120 inicios por minuto de la IP de su centro | Baja | Agente de seguridad | Abierto: limitar en el proxy de entrada |
+| SEC-20 | Laravel 13.35 y Symfony 8.1.8 con vulnerabilidades publicadas: 81 avisos en las dependencias de PHP | Alta | `composer audit`, en la primera ejecución del pipeline | Corregido |
 
 ## Antes y después
 
@@ -58,6 +59,17 @@ Se ejecutaba en la instalación normal (`migrate --seed`), también en producci�
 | Después ([reporte](../../evidencia/seguridad/npm-audit-despues.json)) | 0 | 0 | 0 | 0 |
 
 Se actualizaron con `npm audit fix` (entre ellas `vite`, `serialize-javascript` y `source-map-js`), sin cambios de versión mayor. El frontend compila y pasa las pruebas E2E. En las herramientas de prueba de la raíz quedan 2 avisos moderados de `semver`, que llega con Cucumber y no se despliega.
+
+### SEC-20 · Dependencias de PHP vulnerables
+
+La [primera ejecución del pipeline](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49922330593) quedó en rojo: `composer audit` encontró 81 avisos que el entorno local no podía consultar. Entre ellos, uno que el agente de seguridad ya había deducido leyendo el código: Laravel aceptaba una IP falsificada según el `Host`.
+
+| | Laravel | Symfony HTTP | Guzzle | Avisos en la base FriendsOfPHP |
+|---|---|---|---|---|
+| Antes | 13.35.0 | 8.1.8 | 8.2.0 | 63 |
+| Después | 13.48.0 | 8.1.15 | 8.8.0 | 0 |
+
+Se actualizaron 52 paquetes sin cambiar de versión mayor y se quitó uno que ya no hacía falta. Las 322 pruebas, los 346 escenarios y los 13 E2E siguen en verde. El conteo de `composer audit` (81) es mayor porque consulta más fuentes.
 
 ### SEC-13 · Evasión del límite con un byte nulo
 

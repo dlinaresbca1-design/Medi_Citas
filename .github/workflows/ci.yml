@@ -115,7 +115,7 @@ jobs:
         run: |
           curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
           mkdir -p reports/seguridad
-          ./gitleaks git --redact --report-format json --report-path reports/seguridad/gitleaks.json .
+          ./gitleaks git --verbose --redact --report-format json --report-path reports/seguridad/gitleaks.json .
       - name: SAST (Semgrep)
         if: always()
         run: |

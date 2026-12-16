@@ -7,3 +7,17 @@ useDefault = true
 [[allowlists]]
 description = "Datos de ejemplo"
 paths = ['''^database/seed\.sql$''', '''(^|/)(composer|package-lock)\.(lock|json)$''', '''\.svg$''']
+
+# Falsos positivos comprobados uno por uno: nombres de variables y plantillas
+# vacías o con marcador. Ninguno contiene el valor de una credencial.
+[[allowlists]]
+description = "Referencias a variables de entorno, plantillas y nombres de campos"
+regexTarget = "match"
+regexes = [
+  '''process\.env\.[A-Z0-9_]+''',
+  '''^(?:[A-Z]+_)?(?:KEY|PASSWORD)=\s*\n''',
+  '''password_confirmation''',
+  '''^key="product\.name"''',
+  '''^\.md-auth''',
+  '''tu_clave''',
+]

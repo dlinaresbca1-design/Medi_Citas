@@ -32,7 +32,7 @@ Los umbrales están en [`umbrales.json`](umbrales.json); el pipeline los aplica 
 
 Medido en local el 16/12/2026 sobre el commit `597d37e`. En negrita, lo que incumplía. Los valores de «antes» no son todos del mismo commit: cada uno es el primero que se midió. Evidencia: [antes](../../evidencia/pipeline/01-puerta-rechazada.md) y [después](../../evidencia/pipeline/02-puerta-aprobada.md).
 
-`composer audit` todavía no se ha ejecutado: lo hará el pipeline, porque el entorno local no tenía acceso a Packagist.
+El SCA de PHP no se pudo medir en local. La [primera ejecución del pipeline](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49922330593) lo hizo y rechazó el cambio: 81 avisos en las dependencias y 1 prueba que dependía del `.env` local. Los dos se corrigieron (SEC-20).
 
 ## Pirámide de pruebas
 

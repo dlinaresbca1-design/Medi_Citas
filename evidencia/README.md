@@ -31,7 +31,10 @@ Ver [`decision-estudiante.md`](decision-estudiante.md).
 | [`pipeline/02-puerta-aprobada.md`](pipeline/02-puerta-aprobada.md) | La misma puerta en verde después del ciclo (local) |
 | [`pipeline/carga.json`](pipeline/carga.json), [`pipeline/accesibilidad.json`](pipeline/accesibilidad.json) | Resultados de carga y accesibilidad |
 
-⚠️ COMPLETAR con los enlaces a GitHub Actions cuando se suba la rama: una ejecución en verde y otra en rojo por la puerta de calidad.
+**Ejecuciones en GitHub Actions**
+
+- **En rojo:** [ejecución 49922330593](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49922330593), 16/12/2026. La puerta de calidad bloqueó por `pruebas_fallidas` = 1 y `sca_altas` = 81, y no se construyó la imagen.
+- **En verde:** ⚠️ COMPLETAR con el enlace cuando termine la ejecución corregida.
 
 ## Seguridad
 
