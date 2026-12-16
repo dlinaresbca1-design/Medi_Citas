@@ -34,16 +34,18 @@ Route::get('/', function () {
  */
 Route::prefix('api')->group(function () {
     // --- Público --------------------------------------------------------
+    // El tercer valor de throttle separa el contador de cada ruta: sin él,
+    // Laravel cuenta juntas todas las peticiones de un visitante (misma IP).
     Route::get('/csrf-cookie', [AuthController::class, 'csrf']);
-    Route::get('/captcha', [AuthController::class, 'captcha'])->middleware('throttle:30,1');
-    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1');
+    Route::get('/captcha', [AuthController::class, 'captcha'])->middleware('throttle:30,1,captcha');
+    Route::post('/login', [AuthController::class, 'login'])->middleware('throttle:10,1,login');
 
     // HU-024 Restablecer contraseña por correo
-    Route::post('/password/solicitar', [PasswordResetController::class, 'solicitar'])->middleware('throttle:5,1');
-    Route::post('/password/restablecer', [PasswordResetController::class, 'restablecer'])->middleware('throttle:10,1');
+    Route::post('/password/solicitar', [PasswordResetController::class, 'solicitar'])->middleware('throttle:5,1,password-solicitar');
+    Route::post('/password/restablecer', [PasswordResetController::class, 'restablecer'])->middleware('throttle:10,1,password-restablecer');
 
     // HU-004 Autorregistro del paciente (con captcha)
-    Route::post('/registro', RegistroPacienteController::class)->middleware('throttle:10,1');
+    Route::post('/registro', RegistroPacienteController::class)->middleware('throttle:10,1,registro');
 
     // --- Con sesión -----------------------------------------------------
     Route::middleware(['auth', 'activo'])->group(function () {
