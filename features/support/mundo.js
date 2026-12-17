@@ -7,7 +7,7 @@ const { Cliente } = require('./cliente')
 
 setDefaultTimeout(60_000)
 
-const CLAVE = 'Clave#2027' // contraseña de ejemplo de los .feature; solo existe en la base de pruebas
+const CLAVE = 'ClavePrueba#2027' // contraseña de ejemplo de los .feature; solo existe en la base de pruebas
 const hashes = new Map()
 const hash = clave => {
   // PHP identifica bcrypt con $2y$; bcryptjs lo escribe como $2b$ (mismo algoritmo).

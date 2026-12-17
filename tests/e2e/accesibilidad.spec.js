@@ -21,7 +21,7 @@ for (const [nombre, ruta, usuario] of PANTALLAS) {
       const estado = await page.evaluate(async ({ usuario, paciente }) => {
         const pedir = (u, o) => fetch('/api' + u, { headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-XSRF-TOKEN': decodeURIComponent(document.cookie.match(/XSRF-TOKEN=([^;]+)/)?.[1] ?? '') }, ...o })
         await pedir('/csrf-cookie')
-        const datos = { username: usuario, password: 'Clave#2027', tipo: paciente ? 'paciente' : 'interno' }
+        const datos = { username: usuario, password: 'ClavePrueba#2027', tipo: paciente ? 'paciente' : 'interno' }
         if (paciente) {
           const { pregunta } = await (await pedir('/captcha')).json()
           const [, a, op, b] = pregunta.match(/(\d+) (más|menos) (\d+)/)

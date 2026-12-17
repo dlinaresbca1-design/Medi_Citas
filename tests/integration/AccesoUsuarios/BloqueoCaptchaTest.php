@@ -41,10 +41,10 @@ class BloqueoCaptchaTest extends TestCase
         $captcha = (string) ($acierta ? $correcta : $correcta + 1);
 
         return $contexto === 'login'
-            ? $this->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => $captcha])
+            ? $this->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => $captcha])
             : $this->postJson('/api/registro', [
                 'nombres' => 'Ana', 'apellidos' => 'Rojas', 'documento_identidad' => '1234567'.$sufijo, 'correo' => "arojas{$sufijo}@correo.bo",
-                'telefono' => '71111111', 'username' => 'arojas'.$sufijo, 'password' => 'Clave#2027', 'captcha' => $captcha,
+                'telefono' => '71111111', 'username' => 'arojas'.$sufijo, 'password' => 'ClavePrueba#2027', 'captcha' => $captcha,
             ]);
     }
 

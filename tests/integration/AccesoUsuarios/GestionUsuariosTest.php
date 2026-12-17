@@ -30,7 +30,7 @@ class GestionUsuariosTest extends TestCase
             'email' => 'mgarcia@medicita.bo',
             'telefono' => '70000001',
             'username' => 'mgarcia',
-            'password' => 'Clave#2027',
+            'password' => 'ClavePrueba#2027',
             'rol_id' => $this->rolId(Rol::CONTABILIDAD),
             ...$cambios,
         ];
@@ -46,10 +46,10 @@ class GestionUsuariosTest extends TestCase
             ->assertJsonPath('data.rol', Rol::CONTABILIDAD)
             ->assertJsonPath('data.estado', true);
 
-        $this->assertNotSame('Clave#2027', DB::table('users')->where('username', 'mgarcia')->value('password'));
+        $this->assertNotSame('ClavePrueba#2027', DB::table('users')->where('username', 'mgarcia')->value('password'));
 
         auth()->guard('web')->logout();
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])
             ->assertOk()
             ->assertJsonPath('user.rol', Rol::CONTABILIDAD);
     }
@@ -84,13 +84,19 @@ class GestionUsuariosTest extends TestCase
 
     public function test_contrasena_debil_se_rechaza(): void
     {
-        $this->actingAs($this->admin)
-            ->postJson('/api/usuarios', $this->datosValidos(['password' => 'corta1']))
-            ->assertStatus(422)->assertJsonValidationErrors(['password']);
+        // 11 caracteres, sin números y 12 solo si se cuentan los espacios repetidos
+        foreach (['Once#carac1', 'sinnumerosaqui', 'Clave1      '] as $debil) {
+            $this->actingAs($this->admin)
+                ->postJson('/api/usuarios', $this->datosValidos(['password' => $debil]))
+                ->assertStatus(422)->assertJsonValidationErrors(['password']);
+        }
+    }
 
+    public function test_contrasena_de_doce_caracteres_se_acepta(): void
+    {
         $this->actingAs($this->admin)
-            ->postJson('/api/usuarios', $this->datosValidos(['password' => 'sinnumeros']))
-            ->assertStatus(422)->assertJsonValidationErrors(['password']);
+            ->postJson('/api/usuarios', $this->datosValidos(['password' => 'Doce#caract1']))
+            ->assertCreated();
     }
 
     public function test_no_se_crean_pacientes_desde_gestion_de_usuarios(): void
@@ -115,7 +121,7 @@ class GestionUsuariosTest extends TestCase
             ->assertJsonPath('data.telefono', '70000002');
 
         // La contraseña vacía no cambia la contraseña.
-        $this->assertTrue(password_verify('Clave#2027', $usuario->fresh()->password));
+        $this->assertTrue(password_verify('ClavePrueba#2027', $usuario->fresh()->password));
     }
 
     /** BDD-ACC-003-05 */
@@ -143,14 +149,14 @@ class GestionUsuariosTest extends TestCase
         $this->assertDatabaseHas('users', ['id' => $usuario->id]); // se conserva
 
         auth()->guard('web')->logout();
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])->assertStatus(422);
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])->assertStatus(422);
 
         $this->actingAs($this->admin)
             ->patchJson("/api/usuarios/{$usuario->id}/estado", ['estado' => true])
             ->assertOk()->assertJsonPath('data.estado', true);
 
         auth()->guard('web')->logout();
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])
             ->assertOk()->assertJsonPath('user.rol', Rol::CONTABILIDAD);
     }
 

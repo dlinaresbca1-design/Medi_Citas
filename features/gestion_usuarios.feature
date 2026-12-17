@@ -23,7 +23,7 @@ Característica: Gestionar usuarios
         | correo    | mgarcia@medicita.bo |
         | teléfono  | 70000001          |
         | usuario   | mgarcia           |
-        | contraseña| Clave#2027        |
+        | contraseña| ClavePrueba#2027        |
         | rol       | Contabilidad      |
       Entonces el usuario "mgarcia" queda creado y activo con el rol "Contabilidad"
       Y "mgarcia" puede iniciar sesión con acceso a las funciones de "Contabilidad"

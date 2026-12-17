@@ -41,9 +41,9 @@ class AdministradorInicialAccesoTest extends TestCase
         $this->ingresar($clave)->assertOk()->assertJsonPath('user.rol', Rol::ADMINISTRADOR);
     }
 
-    public function test_acepta_una_contrasena_de_exactamente_ocho_caracteres(): void
+    public function test_acepta_una_contrasena_de_exactamente_doce_caracteres(): void
     {
-        $clave = Str::random(6).'a1';
+        $clave = Str::random(10).'a1';
         $this->instalar($clave);
 
         $this->ingresar($clave)->assertOk();

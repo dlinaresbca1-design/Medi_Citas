@@ -39,7 +39,7 @@ class AutorregistroPacienteTest extends TestCase
             'correo' => 'arojas@correo.bo',
             'telefono' => '71111111',
             'username' => 'arojas',
-            'password' => 'Clave#2027',
+            'password' => 'ClavePrueba#2027',
             'captcha' => '9',
             ...$cambios,
         ];
@@ -61,7 +61,7 @@ class AutorregistroPacienteTest extends TestCase
         $this->assertDatabaseHas('pacientes', ['documento_identidad' => '1234567', 'user_id' => $user->id]);
 
         $this->withSession([Captcha::CLAVE_SESION => ['respuesta' => 4, 'expira' => now()->addMinutes(5)->getTimestamp()]])
-            ->postJson('/api/login', ['username' => 'arojas', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '4'])
+            ->postJson('/api/login', ['username' => 'arojas', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '4'])
             ->assertOk()->assertJsonPath('user.rol', Rol::PACIENTE);
 
         $this->getJson('/api/usuarios')->assertForbidden();

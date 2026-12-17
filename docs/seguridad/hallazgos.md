@@ -4,15 +4,15 @@ Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el
 
 | ID | Hallazgo | Severidad | Detectado por | Estado |
 |---|---|---|---|---|
-| SEC-01 | Contraseña del administrador escrita en el código, en un repositorio público | Crítica | Revisión del código | Corregido en HU-003. **Sigue en el historial** |
+| SEC-01 | Contraseña del administrador escrita en el código, en un repositorio público | Crítica | Revisión del código | Corregido en HU-003 y borrada del historial el 17/12/2026 |
 | SEC-02 | Las rutas públicas compartían un contador: cargar el captcha agotaba el login | Media | Escenario `@BDD-PAC-004-05` y pruebas E2E | Corregido en HU-004 |
 | SEC-03 | Sin límite de contraseñas fallidas por cuenta, evitable con una sesión abierta | Media | Agente de seguridad | Corregido en HU-001 |
 | SEC-04 | El registro revelaba quién es paciente sin resolver el captcha | Media | Agente de seguridad | Corregido en HU-001 |
 | SEC-05 | 8 dependencias vulnerables en el frontend (1 crítica, 4 altas) | Alta | `npm audit` | Corregido |
-| SEC-06 | Política de contraseñas por debajo de ASVS y sin segundo factor | Baja | Checklist ASVS | Abierto |
+| SEC-06 | Política de contraseñas por debajo de ASVS y sin segundo factor | Baja | Checklist ASVS | En parte: el mínimo subió de 8 a 12. No rechazar contraseñas conocidas es un riesgo aceptado por el estudiante (17/12/2026) |
 | SEC-07 | CSP con `style-src 'unsafe-inline'` y cookie sin prefijo `__Host-` | Baja | ZAP y ASVS | Abierto |
 | SEC-08 | No se registran accesos, fallos de login ni cambios de rol | Media | STRIDE T-10 | Abierto |
-| SEC-09 | `database/seed.sql` trae un administrador con contraseña publicada | Baja | Agente de seguridad | Decisión pendiente |
+| SEC-09 | `database/seed.sql` trae un administrador con contraseña publicada | Baja | Agente de seguridad | Corregido: se carga desactivado |
 | SEC-10 | Las búsquedas de pacientes viajan en la URL y quedan en el registro de Apache | Baja | Checklist ASVS | Abierto |
 | SEC-11 | Sin aviso de privacidad ni exportación de los datos propios | Baja | Checklist ASVS | Abierto |
 | SEC-12 | La API respondía `Access-Control-Allow-Origin: *`, `X-Powered-By` y sin cabeceras de seguridad | Baja | Wapiti (DAST) | Corregido en HU-001 |
@@ -46,10 +46,9 @@ Se ejecutaba en la instalación normal (`migrate --seed`), también en producci�
 
 **Después** (commits `4a55e99` y `4fd404d`): los datos salen de `ADMIN_*`, se validan con la política común, se rechaza un hash en lugar de una contraseña y no se toca a un administrador existente. Lo cubren `AdministradorInicialTest` y `AdministradorInicialAccesoTest`.
 
-**Qué falta.** Quitarla del código no la borra del historial:
+**Historial.** Quitarla del código no la borraba de los commits anteriores. El estudiante decidió reescribir el historial: con `git filter-repo --replace-text` se conservaron los commits, autores y fechas, y solo cambió ese valor. Por eso cambiaron todos los hashes; los que cita esta documentación ya son los nuevos. Las ejecuciones del pipeline anteriores al 17/12/2026 muestran los antiguos.
 
-1. Cambiar la contraseña de `dlinares` en toda instalación hecha con la versión anterior.
-2. Decidir si se reescribe el historial. Con `git filter-repo --replace-text` se conservan todos los commits y fechas, pero cambian sus hashes y hay que subir con `--force`.
+**Qué falta.** Cambiar la contraseña de `dlinares` en toda instalación hecha con la versión anterior: estuvo publicada y se debe dar por conocida.
 
 ### SEC-05 · Dependencias vulnerables
 
@@ -83,10 +82,9 @@ Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos 
 
 | ID | Qué hacer |
 |---|---|
-| SEC-06 | Mínimo de 12 caracteres sin reglas de composición, lista local de contraseñas comunes, pantalla de cambio que pida la actual, aviso por correo y TOTP para el Administrador |
+| SEC-06 | Quitar las reglas de composición, pantalla de cambio que pida la actual, aviso por correo y TOTP para el Administrador |
 | SEC-07 | Renombrar la cookie a `__Host-medicita` cuando haya HTTPS. `unsafe-inline` solo afecta a estilos: Quasar los necesita |
 | SEC-08 | Tabla de auditoría con accesos, fallos y cambios de usuarios, visible para el Administrador |
-| SEC-09 | Crear ese administrador desactivado o pedir su contraseña como variable de `psql` |
 | SEC-10 | Excluir la cadena de consulta del formato de registro de Apache |
 | SEC-11 | Aviso en el registro, sujeto a la validación legal pendiente (SRS CON-07) |
 | SEC-14 | Aceptarlo por escrito o entregar la cookie de dispositivo al restablecer la contraseña |

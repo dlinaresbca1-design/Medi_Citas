@@ -187,7 +187,7 @@ En Windows, si `psql` no está en el PATH, usa la ruta completa (por ejemplo, `"
 | Datos | Cantidad |
 |---|---|
 | Roles | 5 |
-| Usuarios | 16: 1 Administrador, 2 Personal administrativo, 6 Médicos, 1 Contabilidad, 6 Pacientes (uno desactivado) |
+| Usuarios | 16: 1 Administrador, 2 Personal administrativo, 6 Médicos, 1 Contabilidad, 6 Pacientes. `admin` y `pchavez` están desactivados |
 | Pacientes | 8 (2 sin cuenta, registrados en ventanilla) |
 | Centros / especialidades | 2 / 6 (una inactiva) |
 | Médicos / horarios | 6 / 16 (uno inactivo) |
@@ -196,7 +196,13 @@ En Windows, si `psql` no está en el PATH, usa la ruta completa (por ejemplo, `"
 | Lista de espera (v1.3) | 4 inscripciones, una por estado; 7 citas con el recordatorio ya enviado |
 | Feriados decretados (v1.5) | 5 cambios de 2026 (DS 5521); los feriados de ley los calcula la aplicación |
 
-Usuarios de prueba (contraseña de todos: `Clave#2027`): `admin` (Administrador), `mgarcia` y `ehuanca` (Personal administrativo), `lpaz`, `arojas`, `jquispe`, `smamani`, `rvargas` y `cflores` (Médicos), `crios` (Contabilidad), `jperez`, `lcondori`, `mtorrez`, `vgutierrez` y `dalanoca` (Pacientes). Son datos solo para desarrollo y pruebas.
+Usuarios de prueba (contraseña de todos: `ClavePrueba#2027`): `mgarcia` y `ehuanca` (Personal administrativo), `lpaz`, `arojas`, `jquispe`, `smamani`, `rvargas` y `cflores` (Médicos), `crios` (Contabilidad), `jperez`, `lcondori`, `mtorrez`, `vgutierrez` y `dalanoca` (Pacientes). Son datos solo para desarrollo y pruebas.
+
+El administrador `admin` se carga **desactivado**, porque la contraseña de ese archivo es pública. Para usarlo, ejecuta `php artisan tinker` en `src/backend` y escribe, con tu propia contraseña:
+
+```php
+App\Models\User::firstWhere('username', 'admin')->update(['password' => 'TU_CONTRASEÑA', 'estado' => true]);
+```
 
 **`verificar.sql`** muestra el conteo de registros y de citas por estado, e intenta violar ocho reglas: BR-001 (una cita por paciente y día), BR-002 (sin citas solapadas por médico), RF-09 (sin horarios solapados), estados válidos, BR-008 (no eliminar registros relacionados) y RF-14 (una reprogramación por cita). Debe mostrar seis líneas `OK`. Todo corre dentro de una transacción que se revierte, así que no modifica los datos.
 
@@ -257,7 +263,7 @@ flowchart LR
   - **Contraseñas:** como máximo 100 fallos por hora y cuenta, con espera progresiva y sin bloquear la cuenta. La cookie cifrada `dispositivo_conocido` da al titular 10 fallos por hora aparte; no da acceso ([ADR-008](docs/arquitectura/adr/ADR-008-limite-contrasenas-dispositivo.md)).
   - **Captcha** aritmético accesible para pacientes: 5 fallos seguidos bloquean 15 minutos.
   - **Límite de peticiones por IP y por minuto**, con un contador por ruta: 120 en login y captcha, 10 en registro y en restablecer la contraseña, y 5 al pedir el enlace.
-  - Contraseñas con bcrypt (mínimo 8 caracteres, con letras y números), cookie de sesión `Secure` en producción, API sin CORS y cuentas inactivas bloqueadas (middleware `activo`).
+  - Contraseñas con bcrypt (mínimo 12 caracteres, con letras y números), cookie de sesión `Secure` en producción, API sin CORS y cuentas inactivas bloqueadas (middleware `activo`).
   - Riesgos abiertos: [`docs/seguridad/hallazgos.md`](docs/seguridad/hallazgos.md).
 - **Tareas programadas** (hora de La Paz): `citas:archivar` (02:00) archiva las citas con más de 1 año; `cache:limpiar-vencida` (03:00) borra los contadores de intentos vencidos; `citas:recordar` (18:00) envía el recordatorio de las citas de mañana (RF-26).
 - **Lista de espera (RF-27):** al cancelar o reprogramar una cita, `CitaService` llama a `ListaEsperaService`, que avisa por correo a los inscritos de ese médico y esa fecha.
@@ -373,9 +379,9 @@ El frontend redirige `/api` a `http://127.0.0.1:8000`. Para usar otra dirección
 
 ### 5. Primer ingreso
 
-Entra en `http://localhost:9005` con el administrador inicial. Sus datos salen de las variables `ADMIN_USERNAME`, `ADMIN_NOMBRES`, `ADMIN_APELLIDOS`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del archivo `.env`, que debes completar **antes** de `php artisan migrate --seed`. Si falta alguna, o la contraseña tiene menos de 8 caracteres o no combina letras y números, la siembra se detiene y explica qué corregir. Si ya existe un administrador, no se modifica.
+Entra en `http://localhost:9005` con el administrador inicial. Sus datos salen de las variables `ADMIN_USERNAME`, `ADMIN_NOMBRES`, `ADMIN_APELLIDOS`, `ADMIN_EMAIL` y `ADMIN_PASSWORD` del archivo `.env`, que debes completar **antes** de `php artisan migrate --seed`. Si falta alguna, o la contraseña tiene menos de 12 caracteres o no combina letras y números, la siembra se detiene y explica qué corregir. Si ya existe un administrador, no se modifica.
 
-> **Instalaciones anteriores al 15/12/2026:** creaban el administrador con una contraseña fija que sigue visible en el historial de git. Cámbiala desde *Gestión de usuarios*.
+> **Instalaciones anteriores al 15/12/2026:** creaban el administrador con una contraseña fija que estuvo publicada en el repositorio. Cámbiala desde *Gestión de usuarios*.
 
 ### Compilación para producción
 

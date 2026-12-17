@@ -25,7 +25,7 @@
             <q-input
               v-model="datos.password" class="col-12 col-sm-6" outlined dense label="Contraseña inicial *"
               :type="verPassword ? 'text' : 'password'" autocomplete="new-password"
-              hint="Mínimo 8 caracteres, con letras y números." :rules="reglasPassword(true)" lazy-rules
+              hint="Mínimo 12 caracteres, con letras y números." :rules="reglasPassword(true)" lazy-rules
               :error="!!errores.password" :error-message="errores.password"
             >
               <template #append>

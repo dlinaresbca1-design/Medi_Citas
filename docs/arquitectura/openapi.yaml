@@ -226,10 +226,10 @@ paths:
                   maxLength: 150
                 password:
                   type: string
-                  minLength: 8
+                  minLength: 12
                   maxLength: 255
                   format: password
-                  description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
+                  description: Al menos 12 caracteres, con letras y números. No admite un hash ni un byte nulo.
                 password_confirmation:
                   type: string
                   format: password
@@ -2903,10 +2903,10 @@ paths:
                   pattern: ^[A-Za-z0-9._-]+$
                 password:
                   type: string
-                  minLength: 8
+                  minLength: 12
                   maxLength: 255
                   format: password
-                  description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
+                  description: Al menos 12 caracteres, con letras y números. No admite un hash ni un byte nulo.
               required:
               - correo
               - username
@@ -3110,10 +3110,10 @@ components:
           pattern: ^[A-Za-z0-9._-]+$
         password:
           type: string
-          minLength: 8
+          minLength: 12
           maxLength: 255
           format: password
-          description: Obligatoria al crear; al editar, vacía conserva la actual. Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
+          description: Obligatoria al crear; al editar, vacía conserva la actual. Al menos 12 caracteres, con letras y números. No admite un hash ni un byte nulo.
         rol_id:
           type: integer
       required:
@@ -3576,10 +3576,10 @@ components:
           pattern: ^[A-Za-z0-9._-]+$
         password:
           type: string
-          minLength: 8
+          minLength: 12
           maxLength: 255
           format: password
-          description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
+          description: Al menos 12 caracteres, con letras y números. No admite un hash ni un byte nulo.
       required:
       - nombres
       - apellidos
@@ -3613,10 +3613,10 @@ components:
           pattern: ^[A-Za-z0-9._-]+$
         password:
           type: string
-          minLength: 8
+          minLength: 12
           maxLength: 255
           format: password
-          description: Al menos 8 caracteres, con letras y números. No admite un hash ni un byte nulo.
+          description: Al menos 12 caracteres, con letras y números. No admite un hash ni un byte nulo.
         captcha:
           type: string
           maxLength: 10

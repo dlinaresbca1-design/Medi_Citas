@@ -6,28 +6,28 @@ Se revisaron los **85 controles** de nivel 1 de esos capítulos. El texto está 
 
 | Capítulo | Cumple | No cumple | No aplica |
 |---|---|---|---|
-| V2 Autenticación | 12 | 9 | 6 |
+| V2 Autenticación | 13 | 8 | 6 |
 | V3 Gestión de sesiones | 9 | 2 | 1 |
 | V4 Control de acceso | 7 | 1 | 0 |
 | V5 Validación de entradas y codificación de salidas | 21 | 0 | 6 |
 | V6 Criptografía | 1 | 0 | 0 |
 | V7 Manejo de errores y registros | 3 | 0 | 0 |
 | V8 Protección de datos | 4 | 3 | 0 |
-| **Total** | **57** | **15** | **13** |
+| **Total** | **58** | **14** | **13** |
 
-De los 72 controles aplicables se cumplen 57 (79 %). Los que no se cumplen llevan su código SEC y están en [`hallazgos.md`](hallazgos.md) con su plan.
+De los 72 controles aplicables se cumplen 58 (81 %). Los que no se cumplen llevan su código SEC y están en [`hallazgos.md`](hallazgos.md) con su plan.
 
 ## V2 Autenticación
 
 | Control | Requisito | Estado | Evidencia |
 |---|---|---|---|
-| 2.1.1 | Las contraseñas del usuarios tienen al menos 12 caracteres de longitud (después de combinar varios espacios) | **No cumple** | `src/backend/app/Http/Requests/GuardarUsuarioRequest.php` pide 8 caracteres, no 12 (SEC-06) |
+| 2.1.1 | Las contraseñas del usuarios tienen al menos 12 caracteres de longitud (después de combinar varios espacios) | Cumple | `src/backend/app/Http/Requests/GuardarUsuarioRequest.php` pide 12 y cuenta los espacios seguidos como uno; `GestionUsuariosTest.php` |
 | 2.1.2 | Se permitan contraseñas de al menos 64 caracteres y que se denieguen contraseñas de más de 128 caracteres | **No cumple** | Admite 64, pero el tope es 255 y bcrypt solo usa los primeros 72 bytes (`GuardarUsuarioRequest.php`, SEC-06) |
 | 2.1.3 | No se realiza el truncamiento de contraseña | **No cumple** | bcrypt ignora lo que pasa de 72 bytes sin avisar (SEC-06) |
 | 2.1.4 | Cualquier carácter Unicode imprimible, incluidos los caracteres neutros del idioma, como espacios y Emojis esté permitido en las contraseñas | Cumple | Se admite cualquier carácter imprimible. Solo se exige una letra y un número, y se rechazan el byte nulo y un texto con forma de hash (`GuardarUsuarioRequest.php`; `EntradaInvalidaTest.php`) |
 | 2.1.5 | Los usuarios pueden cambiar su contraseña | Cumple | Cualquier usuario la cambia con «¿Olvidó su contraseña?» (`PasswordResetController.php`); `@BDD-ACC-024-03` |
 | 2.1.6 | La funcionalidad de cambio de contraseña requiere la contraseña actual y nueva del usuario | **No cumple** | No hay pantalla de cambio con la contraseña actual; solo el enlace por correo (SEC-06) |
-| 2.1.7 | Las contraseñas enviadas durante el registro de la cuenta, el inicio de sesión y el cambio de contraseña se comprueban localmente contra un conjunto… | **No cumple** | No se compara con listas de contraseñas filtradas (SEC-06) |
+| 2.1.7 | Las contraseñas enviadas durante el registro de la cuenta, el inicio de sesión y el cambio de contraseña se comprueban localmente contra un conjunto… | **No cumple** | No se compara con listas de contraseñas filtradas: riesgo aceptado por el estudiante (SEC-06) |
 | 2.1.8 | Se proporciona un medidor de fortaleza de la contraseña para ayudar a los usuarios a establecer una contraseña más segura | **No cumple** | No hay medidor de fortaleza (SEC-06) |
 | 2.1.9 | No hay reglas de composición de contraseñas que limiten el tipo de caracteres permitidos | **No cumple** | Se exige combinar letras y números (SEC-06) |
 | 2.1.10 | No haya rotación periódica de credenciales o solicitud del historial de contraseñas | Cumple | No hay rotación periódica ni historial |
@@ -40,7 +40,7 @@ De los 72 controles aplicables se cumplen 57 (79 %). Los que no se cumplen lleva
 | 2.5.1 | Un secreto de activación o recuperación inicial generado por el sistema no se envíe en texto claro al usuario | Cumple | Se envía un enlace con token de un solo uso, nunca la contraseña; `@BDD-ACC-024-01` |
 | 2.5.2 | Verificar sugerencias de contraseña o autenticación basada en conocimientos (las llamadas "preguntas secretas") no están presentes | Cumple | No existen preguntas secretas |
 | 2.5.3 | Verificar la recuperación de credenciales de contraseña no revela la contraseña actual de ninguna manera | Cumple | La contraseña solo se guarda como hash; `@BDD-ACC-001-10` |
-| 2.5.4 | Verificar que las cuentas compartidas o predeterminadas no estén presentes (por ejemplo | Cumple | El administrador inicial sale de variables de entorno (`src/backend/database/seeders/AdministradorSeeder.php`); `AdministradorInicialTest.php`. `database/seed.sql` trae cuentas de ejemplo: solo para desarrollo (SEC-09) |
+| 2.5.4 | Verificar que las cuentas compartidas o predeterminadas no estén presentes (por ejemplo | Cumple | El administrador inicial sale de variables de entorno (`src/backend/database/seeders/AdministradorSeeder.php`); `AdministradorInicialTest.php`. `database/seed.sql` trae cuentas de ejemplo solo para desarrollo, con el administrador desactivado (SEC-09) |
 | 2.5.5 | Si se cambia o reemplaza un factor de autenticación, se notifica al usuario de este evento | **No cumple** | No se notifica al usuario (SEC-06) |
 | 2.5.6 | La contraseña olvidada y otras rutas de recuperación utilizan un mecanismo de recuperación seguro, como OTP basado en el tiempo (TOTP) u otro token… | Cumple | Token aleatorio, un solo uso y 60 minutos (`src/backend/config/auth.php`); `@BDD-ACC-024-05` a `08` |
 | 2.7.1 | Los autenticadores de texto sin cifrar fuera de banda tales como PSTN o SMS ("restringido por NIST") no se ofrecen de forma predeterminada, y que en… | No aplica | No hay autenticación fuera de banda |

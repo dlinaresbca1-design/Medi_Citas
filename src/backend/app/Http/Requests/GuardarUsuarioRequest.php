@@ -15,12 +15,13 @@ use Illuminate\Foundation\Http\FormRequest;
 class GuardarUsuarioRequest extends FormRequest
 {
     /**
-     * Reglas de contraseña: mínimo 8 caracteres, con letras y números. No admite un hash:
+     * Reglas de contraseña: mínimo 12 caracteres, con letras y números;
+     * varios espacios seguidos cuentan como uno (ASVS 2.1.1). No admite un hash:
      * el cast 'hashed' lo guardaría tal cual, sin saber qué contraseña esconde. Tampoco un byte nulo, que bcrypt no acepta.
      */
-    public const REGLAS_PASSWORD = ['string', 'min:8', 'max:255', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'not_regex:/\x00/', 'not_regex:/^\$(2y\$.{56}$|argon2)/s'];
+    public const REGLAS_PASSWORD = ['string', 'min:12', 'regex:/^(?: ++|[^ ]){12}/su', 'max:255', 'regex:/[A-Za-z]/', 'regex:/[0-9]/', 'not_regex:/\x00/', 'not_regex:/^\$(2y\$.{56}$|argon2)/s'];
 
-    public const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 8 caracteres e incluir letras y números.';
+    public const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 12 caracteres e incluir letras y números.';
 
     public const MENSAJE_HASH = 'La contraseña debe ser el texto que usará para entrar, no un hash ni caracteres de control.';
 

@@ -32,7 +32,7 @@ class CabecerasSeguridadTest extends TestCase
         $this->comprobar($this->getJson('/api/me')->assertUnauthorized());
         $this->comprobar($this->getJson('/api/no-existe')->assertNotFound());
         $this->comprobar($this->postJson('/api/login')->assertStatus(422));
-        $this->comprobar($this->postJson('/api/login', ['username' => 'admin', 'password' => 'Clave#2027'])->assertOk());
+        $this->comprobar($this->postJson('/api/login', ['username' => 'admin', 'password' => 'ClavePrueba#2027'])->assertOk());
         $this->comprobar($this->getJson('/api/me')->assertOk());
         $this->comprobar($this->getJson('/api/usuarios')->assertOk());
         $this->comprobar($this->getJson('/api/mis-citas')->assertForbidden());

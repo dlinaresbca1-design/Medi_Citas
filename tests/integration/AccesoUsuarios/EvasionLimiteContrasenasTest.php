@@ -62,11 +62,11 @@ class EvasionLimiteContrasenasTest extends TestCase
             $this->assertSame(422, $this->entrar($variante, 'Mala#0000', $tipo));
         }
         foreach ($variantes as $variante) {
-            $this->assertSame(429, $this->entrar($variante, 'Clave#2027', $tipo));
+            $this->assertSame(429, $this->entrar($variante, 'ClavePrueba#2027', $tipo));
         }
 
         $this->travel(5)->seconds();
-        $this->assertSame(200, $this->entrar($variantes[4], 'Clave#2027', $tipo));
+        $this->assertSame(200, $this->entrar($variantes[4], 'ClavePrueba#2027', $tipo));
     }
 
     public static function accesos(): array

@@ -81,7 +81,7 @@ class FuerzaBrutaTest extends TestCase
         $this->crearUsuario(Rol::CONTABILIDAD, ['username' => 'atacante']);
         $this->travel(2)->hours();
         for ($i = 1; $i <= 5; $i++) {
-            $this->entrar('Clave#2027', '10.0.0.1', 'atacante')->assertOk();
+            $this->entrar('ClavePrueba#2027', '10.0.0.1', 'atacante')->assertOk();
             $this->entrar('Mala#0000')->assertStatus(422);
         }
         $this->entrar('Mala#0000')->assertStatus(429);
@@ -92,7 +92,7 @@ class FuerzaBrutaTest extends TestCase
         $maximo = $this->maximoPorHora($this->atacar(fn () => '10.0.0.1'));
         $this->assertLessThan(70, $maximo);
 
-        $this->entrar('Clave#2027', '10.0.0.2')->assertOk();
+        $this->entrar('ClavePrueba#2027', '10.0.0.2')->assertOk();
     }
 
     public function test_la_espera_es_progresiva_y_nunca_un_bloqueo(): void
@@ -103,12 +103,12 @@ class FuerzaBrutaTest extends TestCase
 
         foreach ([5, 10, 20, 40, 60, 60] as $espera) {
             $this->entrar('Mala#0000')->assertStatus(422);
-            $this->entrar('Clave#2027')->assertStatus(429)->assertHeader('Retry-After', $espera)
+            $this->entrar('ClavePrueba#2027')->assertStatus(429)->assertHeader('Retry-After', $espera)
                 ->assertExactJson(['message' => 'Demasiados intentos. Espere 1 minuto(s) antes de volver a intentar.']);
             $this->travel($espera)->seconds();
         }
 
-        $this->entrar('Clave#2027')->assertOk();
+        $this->entrar('ClavePrueba#2027')->assertOk();
     }
 
     public function test_con_un_ataque_distribuido_el_titular_espera_como_mucho_tres_minutos(): void
@@ -117,14 +117,14 @@ class FuerzaBrutaTest extends TestCase
             $this->entrar('Mala#0000', "10.1.{$i}.1")->assertStatus(422);
         }
 
-        $this->entrar('Clave#2027')->assertStatus(429)->assertHeader('Retry-After', 180);
+        $this->entrar('ClavePrueba#2027')->assertStatus(429)->assertHeader('Retry-After', 180);
         $this->travel(180)->seconds();
-        $this->entrar('Clave#2027')->assertOk();
+        $this->entrar('ClavePrueba#2027')->assertOk();
     }
 
     private function cookieDe(string $username): string
     {
-        $cookie = $this->entrar('Clave#2027', '10.9.9.9', $username)->assertOk()->getCookie(DispositivoConocido::COOKIE);
+        $cookie = $this->entrar('ClavePrueba#2027', '10.9.9.9', $username)->assertOk()->getCookie(DispositivoConocido::COOKIE);
         $this->assertTrue($cookie->isHttpOnly());
 
         return $cookie->getValue();
@@ -159,8 +159,8 @@ class FuerzaBrutaTest extends TestCase
             }
 
             // Cuenta en espera: sin la cookie el titular no entra; con ella, sí.
-            $rechazosSinCookie += $this->entrar('Clave#2027')->status() === 429 ? 1 : 0;
-            $this->entrarConCookie($cookie, 'Clave#2027')->assertOk();
+            $rechazosSinCookie += $this->entrar('ClavePrueba#2027')->status() === 429 ? 1 : 0;
+            $this->entrarConCookie($cookie, 'ClavePrueba#2027')->assertOk();
             if (count(array_filter($errores, fn (int $m) => $m > now()->getTimestamp() - 3600)) < 9) {
                 $this->entrarConCookie($cookie, 'Mala#0000')->assertStatus(422); // el titular también se equivoca
                 $fallos[] = $errores[] = now()->getTimestamp();
@@ -183,7 +183,7 @@ class FuerzaBrutaTest extends TestCase
         for ($i = 1; $i <= 10; $i++) {
             $this->entrarConCookie($cookie, 'Mala#0000')->assertStatus(422);
         }
-        $this->entrarConCookie($cookie, 'Clave#2027')->assertStatus(429);
+        $this->entrarConCookie($cookie, 'ClavePrueba#2027')->assertStatus(429);
 
         $total = 80;
         for ($segundos = 0; $segundos < 3600 - 180; $segundos += 180) {
@@ -207,25 +207,25 @@ class FuerzaBrutaTest extends TestCase
         };
 
         $ataque();
-        $this->entrarConCookie($ajena, 'Clave#2027')->assertStatus(429);
+        $this->entrarConCookie($ajena, 'ClavePrueba#2027')->assertStatus(429);
         foreach (['', 'no es json', '"texto"', '[1]'] as $invalida) {
-            $this->entrarConCookie($invalida, 'Clave#2027')->assertStatus(429);
+            $this->entrarConCookie($invalida, 'ClavePrueba#2027')->assertStatus(429);
         }
         $this->withCredentials()->withUnencryptedCookie(DispositivoConocido::COOKIE, $propia); // sin cifrar = fabricada
-        $this->entrar('Clave#2027')->assertStatus(429);
+        $this->entrar('ClavePrueba#2027')->assertStatus(429);
         $this->unencryptedCookies = [];
-        $this->entrarConCookie($propia, 'Clave#2027')->assertOk();
+        $this->entrarConCookie($propia, 'ClavePrueba#2027')->assertOk();
 
         $this->travel(91)->days();
         $ataque();
-        $this->entrarConCookie($propia, 'Clave#2027')->assertStatus(429);
+        $this->entrarConCookie($propia, 'ClavePrueba#2027')->assertStatus(429);
     }
 
     /** En un centro médico varias personas usan la misma computadora. */
     public function test_el_dispositivo_recuerda_varias_cuentas_sin_mostrarlas(): void
     {
         $this->crearUsuario(Rol::CONTABILIDAD, ['username' => 'lrojas']);
-        $valor = $this->entrarConCookie($this->cookieDe('mgarcia'), 'Clave#2027', 'lrojas')
+        $valor = $this->entrarConCookie($this->cookieDe('mgarcia'), 'ClavePrueba#2027', 'lrojas')
             ->assertOk()->getCookie(DispositivoConocido::COOKIE)->getValue();
 
         foreach (['mgarcia', 'lrojas'] as $username) {
@@ -233,7 +233,7 @@ class FuerzaBrutaTest extends TestCase
             for ($i = 1; $i <= 5; $i++) {
                 $this->entrar('Mala#0000', '10.0.0.1', $username)->assertStatus(422);
             }
-            $this->entrarConCookie($valor, 'Clave#2027', $username)->assertOk();
+            $this->entrarConCookie($valor, 'ClavePrueba#2027', $username)->assertOk();
         }
     }
 
@@ -260,7 +260,7 @@ class FuerzaBrutaTest extends TestCase
         Hash::shouldReceive('check')->never();
 
         foreach (["mgarcia\0a1", "noexiste\0a1", 'mgarcia;x', 'mgarcía', "mgarcia\nx"] as $username) {
-            $respuesta = $this->entrar('Clave#2027', '10.0.0.1', $username)->assertStatus(422);
+            $respuesta = $this->entrar('ClavePrueba#2027', '10.0.0.1', $username)->assertStatus(422);
             $this->assertSame($esperada, $respuesta->json());
         }
     }
@@ -270,7 +270,7 @@ class FuerzaBrutaTest extends TestCase
         for ($i = 1; $i <= 4; $i++) {
             $this->entrar('Mala#0000')->assertStatus(422);
         }
-        $this->entrar('Clave#2027')->assertOk();
+        $this->entrar('ClavePrueba#2027')->assertOk();
         $this->entrar('Mala#0000')->assertStatus(422);
         $this->entrar('Mala#0000')->assertStatus(429);
     }
@@ -317,7 +317,7 @@ class FuerzaBrutaTest extends TestCase
         Sleep::fake(syncWithCarbon: true); // el reloj avanza sin esperar de verdad
         Hash::shouldReceive('check')->never();
 
-        $this->entrar('Clave#2027')->assertStatus(429)->assertHeader('Retry-After', 1);
+        $this->entrar('ClavePrueba#2027')->assertStatus(429)->assertHeader('Retry-After', 1);
     }
 
     #[DataProvider('accesos')]
@@ -325,7 +325,7 @@ class FuerzaBrutaTest extends TestCase
     {
         for ($i = 1; $i <= 60; $i++) {
             $this->crearUsuario($rol, ['username' => "persona{$i}"]);
-            $datos = ['username' => "persona{$i}", 'password' => 'Clave#2027', 'tipo' => $tipo];
+            $datos = ['username' => "persona{$i}", 'password' => 'ClavePrueba#2027', 'tipo' => $tipo];
             if ($tipo === 'paciente') {
                 $this->getJson('/api/captcha')->assertOk();
                 $datos['captcha'] = (string) session(Captcha::CLAVE_SESION)['respuesta'];

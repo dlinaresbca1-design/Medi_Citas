@@ -43,7 +43,7 @@ class RegistroAsistidoPacientesTest extends TestCase
     public function test_registrar_paciente_con_cuenta(): void
     {
         $this->actingAs($this->personal)->postJson('/api/pacientes', $this->pedro([
-            'correo' => 'pluna@correo.bo', 'crear_cuenta' => true, 'username' => 'pluna', 'password' => 'Clave#2027',
+            'correo' => 'pluna@correo.bo', 'crear_cuenta' => true, 'username' => 'pluna', 'password' => 'ClavePrueba#2027',
         ]))->assertCreated()->assertJsonPath('data.tiene_cuenta', true)->assertJsonPath('data.username', 'pluna');
 
         $this->assertTrue(User::porUsername('pluna')->first()->tieneRol(Rol::PACIENTE));
@@ -96,7 +96,7 @@ class RegistroAsistidoPacientesTest extends TestCase
     public function test_editar_paciente_con_cuenta_sincroniza_la_cuenta(): void
     {
         $this->actingAs($this->personal)->postJson('/api/pacientes', $this->pedro([
-            'correo' => 'pluna@correo.bo', 'crear_cuenta' => true, 'username' => 'pluna', 'password' => 'Clave#2027',
+            'correo' => 'pluna@correo.bo', 'crear_cuenta' => true, 'username' => 'pluna', 'password' => 'ClavePrueba#2027',
         ]))->assertCreated();
         $pedro = Paciente::where('documento_identidad', '7654321')->first();
 
@@ -142,17 +142,17 @@ class RegistroAsistidoPacientesTest extends TestCase
         $pedro = Paciente::create($this->pedro());
 
         $this->actingAs($this->personal)->postJson("/api/pacientes/{$pedro->id}/cuenta", [
-            'correo' => 'pluna@correo.bo', 'username' => 'pluna', 'password' => 'Clave#2027',
+            'correo' => 'pluna@correo.bo', 'username' => 'pluna', 'password' => 'ClavePrueba#2027',
         ])->assertCreated()->assertJsonPath('data.tiene_cuenta', true);
 
         auth()->guard('web')->logout();
         $this->withSession([Captcha::CLAVE_SESION => ['respuesta' => 2, 'expira' => now()->addMinutes(5)->getTimestamp()]])
-            ->postJson('/api/login', ['username' => 'pluna', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '2'])
+            ->postJson('/api/login', ['username' => 'pluna', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '2'])
             ->assertOk();
 
         // No se crea una segunda cuenta.
         $this->actingAs($this->personal)->postJson("/api/pacientes/{$pedro->id}/cuenta", [
-            'correo' => 'otro@correo.bo', 'username' => 'otro', 'password' => 'Clave#2027',
+            'correo' => 'otro@correo.bo', 'username' => 'otro', 'password' => 'ClavePrueba#2027',
         ])->assertStatus(422);
     }
 

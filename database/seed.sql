@@ -33,7 +33,7 @@
 --  (1 = lunes ... 7 = domingo) de la semana actual (0), de las semanas
 --  siguientes (1, 2, ...) o de las anteriores (-1, -2, ...).
 --
---  Contraseña de todos los usuarios de prueba: Clave#2027
+--  Contraseña de todos los usuarios de prueba: ClavePrueba#2027
 --  (se guarda solo su hash bcrypt, RNF-03). Solo para desarrollo y
 --  pruebas: no cargar este script en producción.
 -- =====================================================================
@@ -59,30 +59,31 @@ INSERT INTO roles (id, nombre, descripcion, created_at, updated_at) VALUES
 
 
 -- ---------------------------------------------------------------------
--- 2. Usuarios (RF-03). Contraseña: Clave#2027
+-- 2. Usuarios (RF-03). Contraseña: ClavePrueba#2027
 -- ---------------------------------------------------------------------
 INSERT INTO users (id, rol_id, nombres, apellidos, email, telefono, username, password, estado, created_at, updated_at) VALUES
- -- Administrador
- ( 1, 1, 'Roberto',  'Choque Mamani',    'admin@medicita.bo',         '22441100', 'admin',      '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
+ -- Administrador: desactivado, porque la contraseña de este archivo es pública (SEC-09).
+ -- El README explica cómo activarlo con una contraseña propia.
+ ( 1, 1, 'Roberto',  'Choque Mamani',    'admin@medicita.bo',         '22441100', 'admin',      '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', FALSE, now(), now()),
  -- Personal administrativo
- ( 2, 2, 'María',    'García López',     'mgarcia@medicita.bo',       '71234501', 'mgarcia',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 3, 2, 'Elena',    'Huanca Apaza',     'ehuanca@medicita.bo',       '71234502', 'ehuanca',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
+ ( 2, 2, 'María',    'García López',     'mgarcia@medicita.bo',       '71234501', 'mgarcia',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 3, 2, 'Elena',    'Huanca Apaza',     'ehuanca@medicita.bo',       '71234502', 'ehuanca',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
  -- Médicos
- ( 4, 3, 'Luis',     'Paz Rojas',        'lpaz@medicita.bo',          '72345601', 'lpaz',       '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 5, 3, 'Ana',      'Rojas Vargas',     'arojas@medicita.bo',        '72345602', 'arojas',     '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 6, 3, 'Jorge',    'Quispe Limachi',   'jquispe@medicita.bo',       '72345603', 'jquispe',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 7, 3, 'Sofía',    'Mamani Callisaya', 'smamani@medicita.bo',       '72345604', 'smamani',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 8, 3, 'Ricardo',  'Vargas Siles',     'rvargas@medicita.bo',       '72345605', 'rvargas',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- ( 9, 3, 'Carmen',   'Flores Aguilar',   'cflores@medicita.bo',       '72345606', 'cflores',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
+ ( 4, 3, 'Luis',     'Paz Rojas',        'lpaz@medicita.bo',          '72345601', 'lpaz',       '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 5, 3, 'Ana',      'Rojas Vargas',     'arojas@medicita.bo',        '72345602', 'arojas',     '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 6, 3, 'Jorge',    'Quispe Limachi',   'jquispe@medicita.bo',       '72345603', 'jquispe',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 7, 3, 'Sofía',    'Mamani Callisaya', 'smamani@medicita.bo',       '72345604', 'smamani',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 8, 3, 'Ricardo',  'Vargas Siles',     'rvargas@medicita.bo',       '72345605', 'rvargas',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ ( 9, 3, 'Carmen',   'Flores Aguilar',   'cflores@medicita.bo',       '72345606', 'cflores',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
  -- Contabilidad
- (10, 4, 'Carla',    'Ríos Gutiérrez',   'crios@medicita.bo',         '73456701', 'crios',      '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
+ (10, 4, 'Carla',    'Ríos Gutiérrez',   'crios@medicita.bo',         '73456701', 'crios',      '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
  -- Pacientes con cuenta (pchavez está desactivado: no puede iniciar sesión)
- (11, 5, 'Juan',     'Pérez Condori',    'juan.perez@example.com',    '76543201', 'jperez',     '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- (12, 5, 'Lucía',    'Condori Ticona',   'lucia.condori@example.com', '76543202', 'lcondori',   '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- (13, 5, 'Marco',    'Torrez Blanco',    'marco.torrez@example.com',  '76543203', 'mtorrez',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- (14, 5, 'Valeria',  'Gutiérrez Mendoza','valeria.gutierrez@example.com','76543204','vgutierrez','$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- (15, 5, 'Diego',    'Alanoca Quispe',   'diego.alanoca@example.com', '76543205', 'dalanoca',   '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', TRUE,  now(), now()),
- (16, 5, 'Patricia', 'Chávez Rocha',     'patricia.chavez@example.com','76543206','pchavez',    '$2y$12$7rIKlPcE7BSTGfaWuPYn9.eyJ2o/pIEtDLN9U9BePoSLI63DuzTta', FALSE, now(), now());
+ (11, 5, 'Juan',     'Pérez Condori',    'juan.perez@example.com',    '76543201', 'jperez',     '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ (12, 5, 'Lucía',    'Condori Ticona',   'lucia.condori@example.com', '76543202', 'lcondori',   '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ (13, 5, 'Marco',    'Torrez Blanco',    'marco.torrez@example.com',  '76543203', 'mtorrez',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ (14, 5, 'Valeria',  'Gutiérrez Mendoza','valeria.gutierrez@example.com','76543204','vgutierrez','$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ (15, 5, 'Diego',    'Alanoca Quispe',   'diego.alanoca@example.com', '76543205', 'dalanoca',   '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', TRUE,  now(), now()),
+ (16, 5, 'Patricia', 'Chávez Rocha',     'patricia.chavez@example.com','76543206','pchavez',    '$2y$12$HuFEGfOLktHrhkmmkGsqUuq5XS.i5ZbmucDee6ipksnOmXdkVogjS', FALSE, now(), now());
 
 
 -- ---------------------------------------------------------------------

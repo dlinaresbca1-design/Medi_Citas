@@ -46,7 +46,7 @@
               :type="verPassword ? 'text' : 'password'"
               :label="esEdicion ? 'Nueva contraseña (opcional)' : 'Contraseña *'"
               autocomplete="new-password"
-              :hint="esEdicion ? 'Déjela vacía para no cambiarla. Mínimo 8 caracteres, con letras y números.' : 'Mínimo 8 caracteres, con letras y números.'"
+              :hint="esEdicion ? 'Déjela vacía para no cambiarla. Mínimo 12 caracteres, con letras y números.' : 'Mínimo 12 caracteres, con letras y números.'"
               :rules="reglasPassword(!esEdicion)" lazy-rules
               :error="!!errores.password" :error-message="errores.password"
             >

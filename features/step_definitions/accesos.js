@@ -86,7 +86,7 @@ paso(/^que (un usuario al cambiar su contraseña|el Administrador al crear un us
     this.res = await cli.post('/registro', { ...datos, email: undefined, correo: datos.email, documento_identidad: '5551234', captcha: await cli.resolverCaptcha('registro') })
   } else {
     // Parte de otra contraseña, para comprobar que la nueva es la que se guarda.
-    const u = await this.usuario('eprueba', 'Contabilidad', { clave: 'Anterior#1', nombres: 'Eva', apellidos: 'Prueba' })
+    const u = await this.usuario('eprueba', 'Contabilidad', { clave: 'ClaveAnterior#1', nombres: 'Eva', apellidos: 'Prueba' })
     if (origen.includes('restablecer')) {
       const enlace = await pedirEnlace(this, u.email)
       this.res = await new Cliente(this).post('/password/restablecer', { ...enlace, password: clave, password_confirmation: clave })
@@ -226,7 +226,7 @@ async function pedirEnlace (mundo, email) {
   assert.equal(entorno.correos.length, antes + 1, 'No llegó el correo')
   return leerEnlace(entorno.correos.at(-1))
 }
-async function usar (mundo, enlace, clave = 'Nueva#2027', confirmacion = clave) {
+async function usar (mundo, enlace, clave = 'ClaveNueva#2027', confirmacion = clave) {
   mundo.res = await new Cliente(mundo).post('/password/restablecer', { ...enlace, password: clave, password_confirmation: confirmacion })
 }
 const CORREO = 'mgarcia@medicita.bo'
@@ -243,7 +243,7 @@ paso(/^se muestra el mismo mensaje genérico que para un correo registrado$/, fu
 paso(/^no se envía ningún enlace$/, function () { assert.equal(entorno.correos.length, 0) })
 paso(/^que existe un usuario activo con rol "([^"]+)" y correo registrado$/, async function (rol) { this.memo.u = await this.usuarioDeRol(rol); this.memo.rol = rol })
 paso(/^solicita restablecer su contraseña y define una nueva con el enlace recibido$/, async function () { await usar(this, await pedirEnlace(this, this.memo.u.email)); this.aceptado() })
-paso(/^puede iniciar sesión con la nueva contraseña$/, async function () { await entraComo(this, this.memo.u.username, this.memo.rol, 'Nueva#2027') })
+paso(/^puede iniciar sesión con la nueva contraseña$/, async function () { await entraComo(this, this.memo.u.username, this.memo.rol, 'ClaveNueva#2027') })
 paso(/^el sistema informa que no pudo procesar la solicitud y que se reintente más tarde$/, function () { assert.equal(this.res.estado, 503); assert.match(this.res.mensaje, /No se pudo procesar la solicitud\. Intente nuevamente más tarde/) })
 paso(/^la contraseña de "([^"]+)" no cambia$/, async function (u) { await entraComo(this, u) })
 paso(/^que "([^"]+)" (?:recibió un enlace de restablecimiento válido|abrió un enlace válido)$/, async function () { this.memo.enlace = await pedirEnlace(this, CORREO) })

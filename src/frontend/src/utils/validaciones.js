@@ -3,10 +3,10 @@
  * aplica el backend; el backend tiene la última palabra).
  */
 
-export const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 8 caracteres e incluir letras y números.'
+export const MENSAJE_PASSWORD = 'La contraseña debe tener al menos 12 caracteres e incluir letras y números.'
 
 export function passwordValida (v) {
-  return typeof v === 'string' && v.length >= 8 && /[A-Za-z]/.test(v) && /[0-9]/.test(v)
+  return typeof v === 'string' && v.replace(/ +/g, ' ').length >= 12 && /[A-Za-z]/.test(v) && /[0-9]/.test(v)
 }
 
 /** @param {boolean} obligatoria  false = vacía se acepta (no se cambia) */

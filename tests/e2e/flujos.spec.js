@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test')
 
-const CLAVE = 'Clave#2027' // UsuariosPruebaSeeder: solo existe en la base de pruebas
+const CLAVE = 'ClavePrueba#2027' // UsuariosPruebaSeeder: solo existe en la base de pruebas
 
 async function entrar (page, usuario, { paciente = false, clave = CLAVE } = {}) {
   await page.goto('/login')

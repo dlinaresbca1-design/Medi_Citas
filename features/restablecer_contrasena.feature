@@ -10,7 +10,7 @@ Característica: Restablecer la contraseña por correo
   Para recuperar el acceso de forma segura
 
   Antecedentes:
-    Dado que existe el usuario activo "mgarcia" con correo "mgarcia@medicita.bo" y contraseña "Clave#2027"
+    Dado que existe el usuario activo "mgarcia" con correo "mgarcia@medicita.bo" y contraseña "ClavePrueba#2027"
     Y el servicio de correo saliente está disponible
 
   Regla: El enlace se envía solo a usuarios activos y la respuesta es siempre genérica
@@ -59,9 +59,9 @@ Característica: Restablecer la contraseña por correo
     @BDD-ACC-024-05 @CA-024-02 @CA-024-09 @CA-024-12 @positivo @should
     Escenario: Definir una nueva contraseña con un enlace válido
       Dado que "mgarcia" recibió un enlace de restablecimiento válido
-      Cuando define la nueva contraseña "Nueva#2027" con su confirmación y guarda
-      Entonces puede iniciar sesión con "Nueva#2027"
-      Y no puede iniciar sesión con "Clave#2027"
+      Cuando define la nueva contraseña "ClaveNueva#2027" con su confirmación y guarda
+      Entonces puede iniciar sesión con "ClaveNueva#2027"
+      Y no puede iniciar sesión con "ClavePrueba#2027"
       Y conserva el mismo rol y los mismos permisos
 
     @BDD-ACC-024-06 @CA-024-03 @negativo @should
@@ -91,7 +91,7 @@ Característica: Restablecer la contraseña por correo
     @BDD-ACC-024-09 @CA-024-10 @negativo @should @pendiente-validacion
     Escenario: La nueva contraseña no coincide con su confirmación
       Dado que "mgarcia" abrió un enlace válido
-      Cuando ingresa "Nueva#2027" como nueva contraseña y "Nueva#2028" como confirmación
+      Cuando ingresa "ClaveNueva#2027" como nueva contraseña y "ClaveNueva#2028" como confirmación
       Entonces el sistema rechaza el cambio
-      Y la contraseña actual sigue siendo "Clave#2027"
+      Y la contraseña actual sigue siendo "ClavePrueba#2027"
       Y el enlace sigue siendo válido

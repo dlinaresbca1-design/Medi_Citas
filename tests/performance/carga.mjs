@@ -21,7 +21,7 @@ const pedir = async (ruta, o = {}) => {
   return r
 }
 await pedir('/csrf-cookie')
-const login = await pedir('/login', { method: 'POST', body: JSON.stringify({ username: 'mgarcia', password: 'Clave#2027', tipo: 'interno' }) })
+const login = await pedir('/login', { method: 'POST', body: JSON.stringify({ username: 'mgarcia', password: 'ClavePrueba#2027', tipo: 'interno' }) })
 if (!login.ok) throw new Error(`No se pudo iniciar sesión: ${login.status}`)
 const { data: [medico] } = await (await pedir('/disponibilidad/medicos')).json()
 const fecha = new Date(Date.now() + 7 * 864e5).toISOString().slice(0, 10)

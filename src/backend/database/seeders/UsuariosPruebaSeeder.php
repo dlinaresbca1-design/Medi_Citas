@@ -15,7 +15,7 @@ use Illuminate\Database\Seeder;
  * Datos de prueba con los nombres de los escenarios BDD.
  * Solo para desarrollo: php artisan db:seed --class=UsuariosPruebaSeeder
  *
- * - Un usuario por rol interno (contraseña Clave#2027).
+ * - Un usuario por rol interno (contraseña ClavePrueba#2027).
  * - Paciente con cuenta: jperez (Juan Pérez).
  * - Paciente sin cuenta, registrado en ventanilla: Pedro Luna.
  * - Catálogos: Centro Sur, Centro Norte, Pediatría, Cardiología.
@@ -46,7 +46,7 @@ class UsuariosPruebaSeeder extends Seeder
                     'nombres' => $nombres,
                     'apellidos' => $apellidos,
                     'email' => $username.'@medicita.local',
-                    'password' => 'Clave#2027',
+                    'password' => 'ClavePrueba#2027',
                     'estado' => true,
                 ]
             );

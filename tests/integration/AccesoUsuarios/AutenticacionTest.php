@@ -32,7 +32,7 @@ class AutenticacionTest extends TestCase
     /** BDD-ACC-001-01 */
     public function test_usuario_interno_inicia_sesion_sin_captcha(): void
     {
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])
             ->assertOk()
             ->assertJsonPath('user.rol', Rol::PERSONAL_ADMINISTRATIVO);
 
@@ -41,14 +41,14 @@ class AutenticacionTest extends TestCase
 
     public function test_el_usuario_no_distingue_mayusculas(): void
     {
-        $this->postJson('/api/login', ['username' => 'MGarcia', 'password' => 'Clave#2027'])->assertOk();
+        $this->postJson('/api/login', ['username' => 'MGarcia', 'password' => 'ClavePrueba#2027'])->assertOk();
     }
 
     /** BDD-ACC-001-02 */
     public function test_paciente_inicia_sesion_resolviendo_el_captcha(): void
     {
         $this->conCaptcha(7)
-            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '7'])
+            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '7'])
             ->assertOk()
             ->assertJsonPath('user.rol', Rol::PACIENTE);
     }
@@ -62,7 +62,7 @@ class AutenticacionTest extends TestCase
 
     public function test_paciente_no_puede_entrar_por_el_acceso_interno(): void
     {
-        $this->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027'])
+        $this->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027'])
             ->assertStatus(422)
             ->assertJsonPath('errors.username.0', 'Usuario o contraseña incorrectos.');
         $this->assertGuest();
@@ -71,7 +71,7 @@ class AutenticacionTest extends TestCase
     /** BDD-ACC-001-03 */
     public function test_credenciales_incorrectas_dan_mensaje_generico(): void
     {
-        foreach ([['mgarcia', 'Otra#0000'], ['noexiste', 'Clave#2027']] as [$usuario, $clave]) {
+        foreach ([['mgarcia', 'Otra#0000'], ['noexiste', 'ClavePrueba#2027']] as [$usuario, $clave]) {
             $this->postJson('/api/login', ['username' => $usuario, 'password' => $clave])
                 ->assertStatus(422)
                 ->assertJsonPath('errors.username.0', 'Usuario o contraseña incorrectos.');
@@ -84,7 +84,7 @@ class AutenticacionTest extends TestCase
     {
         DB::table('users')->where('username', 'mgarcia')->update(['estado' => false]);
 
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])
             ->assertStatus(422);
         $this->assertGuest();
     }
@@ -101,7 +101,7 @@ class AutenticacionTest extends TestCase
     public function test_captcha_incorrecto_impide_el_inicio_de_sesion(): void
     {
         $this->conCaptcha(7)
-            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '8'])
+            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '8'])
             ->assertStatus(422)
             ->assertJsonValidationErrors(['captcha']);
         $this->assertGuest();
@@ -112,17 +112,17 @@ class AutenticacionTest extends TestCase
     {
         for ($i = 1; $i <= 4; $i++) {
             $this->conCaptcha(7)
-                ->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '1'])
+                ->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '1'])
                 ->assertStatus(422);
         }
 
         $this->conCaptcha(7)
-            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '1'])
+            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '1'])
             ->assertStatus(429);
 
         // Aun con el captcha correcto sigue bloqueado.
         $this->conCaptcha(7)
-            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'Clave#2027', 'tipo' => 'paciente', 'captcha' => '7'])
+            ->postJson('/api/login', ['username' => 'jperez', 'password' => 'ClavePrueba#2027', 'tipo' => 'paciente', 'captcha' => '7'])
             ->assertStatus(429);
         $this->assertGuest();
     }
@@ -130,7 +130,7 @@ class AutenticacionTest extends TestCase
     /** BDD-ACC-001-09 */
     public function test_cierre_de_sesion(): void
     {
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])->assertOk();
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])->assertOk();
         $this->postJson('/api/logout')->assertNoContent();
         $this->assertGuest('web');
         $this->getJson('/api/me')->assertUnauthorized();
@@ -141,7 +141,7 @@ class AutenticacionTest extends TestCase
     {
         $guardada = DB::table('users')->where('username', 'mgarcia')->value('password');
 
-        $this->assertNotSame('Clave#2027', $guardada);
-        $this->assertTrue(password_verify('Clave#2027', $guardada));
+        $this->assertNotSame('ClavePrueba#2027', $guardada);
+        $this->assertTrue(password_verify('ClavePrueba#2027', $guardada));
     }
 }

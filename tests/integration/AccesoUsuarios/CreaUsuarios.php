@@ -22,7 +22,7 @@ trait CreaUsuarios
     {
         return User::factory()->create([
             'rol_id' => $this->rolId($rol),
-            'password' => 'Clave#2027',
+            'password' => 'ClavePrueba#2027',
             ...$datos,
         ]);
     }

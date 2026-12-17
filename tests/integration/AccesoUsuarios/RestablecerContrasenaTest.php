@@ -44,7 +44,7 @@ class RestablecerContrasenaTest extends TestCase
         return $token;
     }
 
-    private function restablecer(string $token, string $clave = 'Nueva#2027', ?string $confirmacion = null)
+    private function restablecer(string $token, string $clave = 'ClaveNueva#2027', ?string $confirmacion = null)
     {
         return $this->postJson('/api/password/restablecer', [
             'token' => $token,
@@ -65,7 +65,7 @@ class RestablecerContrasenaTest extends TestCase
                 $correo = $n->toMail($this->usuario);
 
                 return str_contains($correo->actionUrl, '/restablecer-contrasena?token=')
-                    && ! str_contains($correo->actionUrl, 'Clave#2027');
+                    && ! str_contains($correo->actionUrl, 'ClavePrueba#2027');
             });
     }
 
@@ -103,7 +103,7 @@ class RestablecerContrasenaTest extends TestCase
         Password::shouldReceive('broker')->andReturn($broker);
 
         $this->postJson('/api/password/solicitar', ['email' => 'mgarcia@medicita.bo'])->assertStatus(503);
-        $this->assertTrue(password_verify('Clave#2027', $this->usuario->fresh()->password));
+        $this->assertTrue(password_verify('ClavePrueba#2027', $this->usuario->fresh()->password));
     }
 
     /** BDD-ACC-024-05 */
@@ -113,8 +113,8 @@ class RestablecerContrasenaTest extends TestCase
 
         $this->restablecer($token)->assertOk();
 
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Clave#2027'])->assertStatus(422);
-        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'Nueva#2027'])
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClavePrueba#2027'])->assertStatus(422);
+        $this->postJson('/api/login', ['username' => 'mgarcia', 'password' => 'ClaveNueva#2027'])
             ->assertOk()->assertJsonPath('user.rol', Rol::PERSONAL_ADMINISTRATIVO);
     }
 
@@ -158,9 +158,9 @@ class RestablecerContrasenaTest extends TestCase
     {
         $token = $this->solicitarYObtenerToken();
 
-        $this->restablecer($token, 'Nueva#2027', 'Nueva#2028')
+        $this->restablecer($token, 'ClaveNueva#2027', 'ClaveNueva#2028')
             ->assertStatus(422)->assertJsonValidationErrors(['password']);
-        $this->assertTrue(password_verify('Clave#2027', $this->usuario->fresh()->password));
+        $this->assertTrue(password_verify('ClavePrueba#2027', $this->usuario->fresh()->password));
 
         // El enlace sigue siendo válido.
         $this->restablecer($token)->assertOk();

@@ -22,7 +22,7 @@ Característica: Autorregistro y actualización de datos del paciente
         | correo              | arojas@correo.bo  |
         | teléfono            | 71111111          |
         | usuario             | arojas            |
-        | contraseña          | Clave#2027        |
+        | contraseña          | ClavePrueba#2027        |
       Y responde correctamente el captcha
       Entonces se crea su cuenta con el rol "Paciente"
       Y puede iniciar sesión

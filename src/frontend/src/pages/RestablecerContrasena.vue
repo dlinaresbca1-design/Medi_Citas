@@ -24,7 +24,7 @@
           dense
           label="Nueva contraseña"
           autocomplete="new-password"
-          hint="Mínimo 8 caracteres, con letras y números."
+          hint="Mínimo 12 caracteres, con letras y números."
           :rules="reglasPassword"
           lazy-rules
         >

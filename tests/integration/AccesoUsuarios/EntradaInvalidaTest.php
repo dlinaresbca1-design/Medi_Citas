@@ -28,7 +28,7 @@ class EntradaInvalidaTest extends TestCase
         return $this->withSession([Captcha::claveSesion('registro') => ['respuesta' => 9, 'expira' => now()->addMinutes(5)->getTimestamp()]])
             ->postJson('/api/registro', [
                 'nombres' => 'Ana', 'apellidos' => 'Rojas', 'documento_identidad' => '1234567', 'correo' => 'arojas@correo.bo',
-                'username' => 'arojas', 'password' => 'Clave#2027', 'captcha' => '9', ...$cambios,
+                'username' => 'arojas', 'password' => 'ClavePrueba#2027', 'captcha' => '9', ...$cambios,
             ]);
     }
 
@@ -66,7 +66,7 @@ class EntradaInvalidaTest extends TestCase
         $this->postJson("/api/pacientes/{$ficha->id}/cuenta", ['correo' => 'pluna@correo.bo', 'username' => 'pluna', 'password' => $password])
             ->assertStatus(422)->assertJsonValidationErrors(['password']);
 
-        $this->assertTrue(password_verify('Clave#2027', User::find($conta->id)->password));
+        $this->assertTrue(password_verify('ClavePrueba#2027', User::find($conta->id)->password));
     }
 
     public static function contrasenas(): iterable
@@ -77,7 +77,7 @@ class EntradaInvalidaTest extends TestCase
                 yield $algoritmo => [password_hash('corta', $algoritmo)];
             }
         }
-        yield 'byte nulo' => ["Clave#2027\0x"];
+        yield 'byte nulo' => ["ClavePrueba#2027\0x"];
     }
 
     public function test_una_contrasena_que_solo_empieza_como_un_hash_es_valida(): void
