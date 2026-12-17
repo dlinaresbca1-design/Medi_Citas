@@ -73,6 +73,8 @@ Se actualizaron 52 paquetes sin cambiar de versión mayor y se quitó uno que ya
 
 La [segunda ejecución](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49924851589) bajó a 2 avisos, ambos de gravedad media en `nesbot/carbon` 3.14.2 (GHSA-2v85-79j8-g549 y GHSA-5m4p-gmwq-gpww, publicados el 10/12/2026). Se corrigieron con Carbon 3.15.2.
 
+La [tercera ejecución](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49968593902) encontró un aviso de Guzzle (GHSA-jxpx-53gf-mvvw, gravedad alta) publicado esa misma noche, después de la ejecución anterior. Se corrigió con Guzzle 8.8.1.
+
 ### SEC-13 · Evasión del límite con un byte nulo
 
 Es el caso más instructivo: **lo introdujo un agente y lo detectaron otros dos por caminos distintos.** PostgreSQL corta el texto en `\0`, así que `mgarcia\0a1` comprobaba la cuenta `mgarcia` con un contador nuevo. La suite no lo veía porque usa SQLite. Ejecutado contra un servidor real: 150 contraseñas malas en 33 segundos, ningún bloqueo. Evidencia en [`evidencia/agentes/HU-001/`](../../evidencia/agentes/HU-001/).
