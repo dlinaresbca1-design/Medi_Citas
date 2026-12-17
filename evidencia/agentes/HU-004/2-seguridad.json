@@ -1,5 +1,5 @@
 {
-  "agente": "seguridad", "historia": "HU-004", "commit": "60250ce", "veredicto": "APROBADO",
+  "agente": "seguridad", "historia": "HU-004", "commit": "eb69145", "veredicto": "APROBADO",
   "hallazgos": [
     {"id": "1", "severidad": "MEDIA", "archivo": "src/backend/routes/web.php:41", "problema": "PREEXISTENTE. No hay límite de contraseñas fallidas por cuenta; solo 10 peticiones/min por IP (hasta 600/h). ASVS 4.0.3 2.2.1 pide no más de 100 fallos/h por cuenta. Además es evitable: con sesión abierta, ThrottleRequests cuenta por usuario y no por IP, y /login no exige ser invitado.", "correccion": "En una historia propia: contar las contraseñas fallidas por cuenta con espera progresiva y usar siempre la IP en el límite por red."},
     {"id": "2", "severidad": "MEDIA", "archivo": "src/backend/app/Http/Controllers/Auth/RegistroPacienteController.php:19", "problema": "PREEXISTENTE. El registro valida la unicidad del documento antes de comprobar el bloqueo y el captcha. Con un captcha cualquiera, la respuesta «Este documento ya está registrado» revela quién es paciente.", "correccion": "Comprobar el bloqueo y el captcha antes de las reglas de unicidad."},
@@ -9,5 +9,5 @@
     {"id": "6", "severidad": "BAJA", "archivo": "src/backend/app/Services/Captcha.php:103", "problema": "PREEXISTENTE. Los 15 minutos se cuentan desde el primer fallo, no desde el quinto.", "correccion": "Al quinto fallo, reiniciar el temporizador a 15 minutos completos."},
     {"id": "7", "severidad": "BAJA", "archivo": "src/backend/bootstrap/app.php:17", "problema": "PREEXISTENTE. No hay proxies de confianza configurados: detrás de un proxy inverso todos compartirían la IP del proxy.", "correccion": "Configurar trustProxies solo con la IP del proxy, nunca con '*'."}
   ],
-  "evidencia": ["git diff proyecto-final...60250ce → 3 archivos", "Lectura de ThrottleRequests.php y Kernel.php (vendor)", "Pruebas y explotación → NO EJECUTADO: solo lectura"]
+  "evidencia": ["git diff proyecto-final...eb69145 → 3 archivos", "Lectura de ThrottleRequests.php y Kernel.php (vendor)", "Pruebas y explotación → NO EJECUTADO: solo lectura"]
 }

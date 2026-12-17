@@ -1,6 +1,6 @@
 # HU-004 · 4. Puerta de calidad · RECHAZADA
 
-Métricas del commit 4724d2c (HU-004 fusionada con la base). Los 2 avisos SAST son de `config/session.php` y ya existían; los resuelve HU-001, que parte de esta rama. Por eso HU-004 se integra junto con HU-001.
+Métricas del commit b069f7e (HU-004 fusionada con la base). Los 2 avisos SAST son de `config/session.php` y ya existían; los resuelve HU-001, que parte de esta rama. Por eso HU-004 se integra junto con HU-001.
 
 | Característica | Métrica | Umbral | Resultado | Estado |
 |---|---|---|---|---|

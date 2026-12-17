@@ -54,7 +54,7 @@ Cada etapa se trabajó con un agente: un documento de instrucciones que define e
 | E-12 | Proyecto final, agente desarrollador | Modificó `README.md`, fuera de su alcance. | `alcance.py`. | Rechazo y rama rehecha sin ese archivo. |
 | E-13 | Proyecto final, agente desarrollador | El cambio de HU-003 rompía la instalación con Docker al fusionarse. | Agente de pruebas. | Se pasaron las cinco variables `ADMIN_*`. |
 | E-14 | Proyecto final, agente desarrollador | El límite de contraseñas se evitaba con un byte nulo en el usuario. | Agentes de seguridad y de pruebas. | HU-001, antes de integrarse. |
-| E-15 | Proyecto final, orquestador | Subió por error un archivo `.tar.gz` a la raíz. | Agente desarrollador. | Se quitó en `13a38ad`. |
+| E-15 | Proyecto final, orquestador | Subió por error un archivo `.tar.gz` a la raíz. | Agente desarrollador. | Se quitó en `07978ba`. |
 | E-16 | Proyecto final, orquestador | La primera prueba de carga usaba 30 conexiones sin pausa y daba un p95 de 9,6 s, que no representaba a 30 usuarios. | Medición de una petición aislada: 50 ms. | Se simulan 30 usuarios con 1 s entre consultas. |
 | E-17 | Proyecto final, orquestador | La prueba E2E de reserva elegía una franja de hoy: pasaba de noche y fallaba de mañana, cuando faltan menos de 2 horas (BR-003). | Repetición completa de las pruebas el 16/12. | La prueba siempre elige un día del mes siguiente. |
 | E-18 | Proyecto final, agente desarrollador | Una prueba de `TRUSTED_PROXIES` pasaba solo si el `.env` local no definía esa variable. | Primera ejecución del pipeline. | La prueba ignora el archivo `.env`. |

@@ -1,4 +1,4 @@
-# HU-001 · 5. Agente desarrollador, corrección · commit dcbadc2
+# HU-001 · 5. Agente desarrollador, corrección · commit 099b63d
 
 | Motivo del rechazo | Corrección |
 |---|---|

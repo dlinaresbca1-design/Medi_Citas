@@ -1,5 +1,5 @@
 {
-  "agente": "pruebas", "historia": "HU-003", "commit": "4fd404d57eb8ab4a01bb8aa80f754e07063f1886", "veredicto": "APROBADO",
+  "agente": "pruebas", "historia": "HU-003", "commit": "1170fa2666a204a1139e1fa4f424cfaee545b0b9", "veredicto": "APROBADO",
   "hallazgos": [
     {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/GuardarUsuarioRequest.php:18", "problema": "ABIERTO. La instalación acepta la contraseña antigua publicada en el historial.", "correccion": "Decisión del estudiante."},
     {"id": "5", "severidad": "MEDIA", "archivo": "features/autorregistro_paciente.feature:67", "problema": "ABIERTO y ajeno a esta rama (HU-004).", "correccion": "Integrar HU-004."},

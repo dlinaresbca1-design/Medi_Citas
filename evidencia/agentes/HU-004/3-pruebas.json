@@ -1,12 +1,12 @@
 {
-  "agente": "pruebas", "historia": "HU-004", "commit": "60250ce", "veredicto": "APROBADO",
+  "agente": "pruebas", "historia": "HU-004", "commit": "eb69145", "veredicto": "APROBADO",
   "hallazgos": [
     {"id": "1", "severidad": "MEDIA", "archivo": "src/backend/bootstrap/app.php:38", "problema": "Con el captcha ya bloqueado, el límite por minuto oculta la espera real: del 5.º al 10.º envío responden «Espere 15 minuto(s)»; el 11.º, «Espere 1 minuto(s)».", "correccion": "Informar la espera mayor de las dos."},
     {"id": "2", "severidad": "MEDIA", "archivo": "src/backend/app/Services/Captcha.php:86", "problema": "Anterior a esta rama. Los 15 minutos cuentan desde el primer fallo, no desde el quinto.", "correccion": "Al quinto fallo, iniciar un bloqueo de 15 minutos completos."},
     {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Http/Controllers/Auth/RegistroPacienteController.php:19", "problema": "Anterior a esta rama. El formulario se valida antes que el captcha y el bloqueo.", "correccion": "Comprobar el bloqueo y el captcha antes de validar el resto."}
   ],
   "evidencia": [
-    "phpunit (60250ce) → OK, 222 pruebas, 94,70 % de líneas", "phpunit con BloqueoCaptchaTest (agregada, commit 2f45a35) → OK, 232 pruebas",
+    "phpunit (eb69145) → OK, 222 pruebas, 94,70 % de líneas", "phpunit con BloqueoCaptchaTest (agregada, commit 599abfb) → OK, 232 pruebas",
     "cucumber completo → 346 escenarios y 2384 pasos en verde", "routes/web.php y bootstrap/app.php anteriores con las pruebas nuevas → 14 fallos de 38",
     "Mutación: registro con prefijo de login → 5 fallos, todos de la prueba nueva", "Mutación: MAX_FALLOS = 6 → 9 fallos", "Mutación: aviso 429 en inglés → 5 fallos",
     "Interfaz en navegador → NO EJECUTADO"

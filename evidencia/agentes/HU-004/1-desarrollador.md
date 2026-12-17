@@ -1,4 +1,4 @@
-# HU-004 · 1. Agente desarrollador · commit 60250ce
+# HU-004 · 1. Agente desarrollador · commit eb69145
 
 Encargo: el escenario `@BDD-PAC-004-05` está en rojo. Tras 5 fallos del captcha, el visitante recibe «Too Many Attempts.».
 

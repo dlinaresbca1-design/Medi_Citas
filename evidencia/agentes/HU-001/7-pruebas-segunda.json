@@ -1,5 +1,5 @@
 {
-  "agente": "pruebas", "historia": "HU-001", "commit": "b5306bc", "veredicto": "APROBADO",
+  "agente": "pruebas", "historia": "HU-001", "commit": "7277600", "veredicto": "APROBADO",
   "hallazgos": [
     {"id": "1", "severidad": "MEDIA", "archivo": "src/backend/app/Services/LimiteContrasenas.php (exigirEspera)", "problema": "Riesgo residual: en un dispositivo sin la cookie, un ataque sostenido desde muchas IP puede impedir entrar al titular mientras dure. En 3 h simuladas recibió 429 en sus 60 intentos; con la cookie entró siempre.", "correccion": "Que el estudiante acepte el riesgo por escrito, o marcar el dispositivo como conocido al restablecer la contraseña por correo."},
     {"id": "2", "severidad": "BAJA", "archivo": "src/backend/app/Services/Captcha.php (verificar)", "problema": "Con peticiones simultáneas de la misma sesión, una respuesta de captcha sirvió para 8 de 8 registros que consultaban si el usuario existe.", "correccion": "Consumir el captcha de forma atómica o registrarlo como pendiente."},

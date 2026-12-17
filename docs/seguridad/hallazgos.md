@@ -29,7 +29,7 @@ Estado: **Corregido**, **Abierto** (con plan) o **Decisión pendiente** (solo el
 
 ### SEC-01 · Contraseña del administrador en el código
 
-**Antes** (`AdministradorSeeder.php`, commit `c9d47f8`)
+**Antes** (`AdministradorSeeder.php`, commit `a3719ac`)
 
 ```php
 User::updateOrCreate(
@@ -44,7 +44,7 @@ User::updateOrCreate(
 
 Se ejecutaba en la instalación normal (`migrate --seed`), también en producción. Además, volver a sembrar restablecía la contraseña a ese valor.
 
-**Después** (commits `4a55e99` y `4fd404d`): los datos salen de `ADMIN_*`, se validan con la política común, se rechaza un hash en lugar de una contraseña y no se toca a un administrador existente. Lo cubren `AdministradorInicialTest` y `AdministradorInicialAccesoTest`.
+**Después** (commits `035d5ca` y `1170fa2`): los datos salen de `ADMIN_*`, se validan con la política común, se rechaza un hash en lugar de una contraseña y no se toca a un administrador existente. Lo cubren `AdministradorInicialTest` y `AdministradorInicialAccesoTest`.
 
 **Historial.** Quitarla del código no la borraba de los commits anteriores. El estudiante decidió reescribir el historial: con `git filter-repo --replace-text` se conservaron los commits, autores y fechas, y solo cambió ese valor. Por eso cambiaron todos los hashes; los que cita esta documentación ya son los nuevos. Las ejecuciones del pipeline anteriores al 17/12/2026 muestran los antiguos.
 

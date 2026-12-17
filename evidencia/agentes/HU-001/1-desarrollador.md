@@ -1,4 +1,4 @@
-# HU-001 · 1. Agente desarrollador · commit d67d3e3
+# HU-001 · 1. Agente desarrollador · commit a7e78c0
 
 Encargo: hallazgos 1, 2, 4 y 6 de la revisión de seguridad de HU-004, más la cookie `Secure`, CORS y las cabeceras de la API.
 

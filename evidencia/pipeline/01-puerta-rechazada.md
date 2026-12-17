@@ -1,4 +1,4 @@
-# Puerta de calidad sobre el commit 08cb183 — antes del ciclo de agentes
+# Puerta de calidad sobre el commit bfdb6d3 — antes del ciclo de agentes
 
 Ejecución local, 15/12/2026 23:42 (America/Caracas).
 

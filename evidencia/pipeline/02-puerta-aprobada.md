@@ -1,4 +1,4 @@
-# Puerta de calidad sobre el commit 597d37e — después del ciclo de agentes
+# Puerta de calidad sobre el commit bbf13f0 — después del ciclo de agentes
 
 Ejecución local, 16/12/2026. Reúne HU-001, HU-003 y HU-004.
 

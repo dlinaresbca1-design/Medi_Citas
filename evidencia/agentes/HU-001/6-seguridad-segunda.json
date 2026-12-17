@@ -1,5 +1,5 @@
 {
-  "agente": "seguridad", "historia": "HU-001", "commit": "b5306bcc66425c26d7b551afe9abd3f027f93d51", "veredicto": "APROBADO",
+  "agente": "seguridad", "historia": "HU-001", "commit": "7277600c3d5cf0b14263981b3ea9c060eb44ff8f", "veredicto": "APROBADO",
   "hallazgos": [
     {"id": "1", "severidad": "BAJA", "archivo": "src/backend/app/Services/LimiteContrasenas.php:137", "problema": "Riesgo residual, decisión del estudiante. Un atacante con al menos 2 IP que falle al vencer cada espera de 180 s impide entrar al titular desde un dispositivo sin la cookie mientras dure el ataque.", "correccion": "Aceptarlo por escrito, o entregar la cookie de dispositivo tras restablecer la contraseña por correo. Corregir el comentario."},
     {"id": "2", "severidad": "BAJA", "archivo": "src/backend/config/trustedproxy.php:13, src/backend/.env.example:49 y docker-compose.yml:63", "problema": "La protección depende del despliegue: con proxy y TRUSTED_PROXIES vacía todos comparten IP; el ejemplo 172.18.0.0/16 confía en una red entera; el 8080 se publica en todas las interfaces.", "correccion": "IP exacta del proxy en el ejemplo y publicar 127.0.0.1:8080."},

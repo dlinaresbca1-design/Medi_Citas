@@ -1,5 +1,5 @@
 {
-  "agente": "pruebas", "historia": "HU-001", "commit": "583e968", "veredicto": "RECHAZADO",
+  "agente": "pruebas", "historia": "HU-001", "commit": "65747f0", "veredicto": "RECHAZADO",
   "hallazgos": [
     {"id": "1", "severidad": "CRITICA", "archivo": "src/backend/app/Services/LimiteContrasenas.php:48; AuthController.php:51; Captcha.php (claveBloqueo)", "problema": "Un byte nulo en el usuario evita el límite por cuenta. Reproducción: POST /api/login con username 'vlento\\u0000<n>', cambiando n. 150 contraseñas malas desde 2 IP en 33 s dieron 150 respuestas 422 y ningún 429; la contraseña correcta enviada después dio 200. SQLite no reproduce el acceso, por eso la suite no lo detectaba.", "correccion": "Rechazar los caracteres de control en username antes de calcular las claves y consultar la base."},
     {"id": "2", "severidad": "ALTA", "archivo": "tests/integration/AccesoUsuarios/BloqueoCaptchaTest.php:21-22", "problema": "2 de 261 pruebas fallan: esperan los cupos antiguos (30 y 10); ahora son 120.", "correccion": "Leer AppServiceProvider::PETICIONES_POR_MINUTO."},
@@ -11,7 +11,7 @@
     {"id": "8", "severidad": "BAJA", "archivo": "src/backend/config/session.php:175", "problema": "Con SESSION_SECURE_COOKIE vacía la cookie deja de ser Secure.", "correccion": "Tratar la cadena vacía como ausente."}
   ],
   "evidencia": [
-    "phpunit en 583e968 → 261 pruebas, 2 fallos, 94,95 % de líneas", "phpunit en 95153dc → 265 pruebas, 4 fallos (2 reproducen el hallazgo 1)", "cucumber completo → 346 escenarios y 2384 pasos correctos",
+    "phpunit en 65747f0 → 261 pruebas, 2 fallos, 94,95 % de líneas", "phpunit en 9d461db → 265 pruebas, 4 fallos (2 reproducen el hallazgo 1)", "cucumber completo → 346 escenarios y 2384 pasos correctos",
     "Servidor real: 60 peticiones simultáneas a una cuenta desde una IP → 5 comprobadas y 55 con 429", "Servidor real: 80 accesos correctos desde una IP → 80 respuestas 200 en 11,8 s",
     "Tiempo de respuesta con usuario existente e inexistente → 243 ms y 240 ms", "23 mutaciones de src/ → 21 hacen fallar la suite y 2 la cuelgan", "Fusión con proyecto-final y con agente/hu-003 → sin conflictos; BDD 346/346"
   ]
