@@ -1,7 +1,5 @@
 # El estudiante rechazó o corrigió a un agente
 
-⚠️ COMPLETAR las razones en la tabla de abajo: tienen que ser tuyas, no las puede escribir la IA.
-
 Decisiones que los agentes dejaron abiertas. La tercera columna son mis respuestas del 17/12/2026:
 
 | Decisión | Qué propusieron los agentes | Qué decidí |
@@ -13,9 +11,9 @@ Decisiones que los agentes dejaron abiertas. La tercera columna son mis respuest
 
 | | |
 |---|---|
-| **Fecha** | |
-| **Agente e historia** | |
-| **Qué decidió o propuso el agente** | |
-| **Qué decidí yo** | |
-| **Por qué** | |
-| **Commit o PR** | |
+| **Fecha** | 17/12/2026 |
+| **Agente e historia** | Agente de seguridad, HU-003 |
+| **Qué decidió o propuso el agente** | Señaló la política de contraseñas como hallazgo bajo (SEC-06). Nadie cambió el mínimo de 8 caracteres y la decisión quedó abierta |
+| **Qué decidí yo** | Subir el mínimo a 12, quitar la contraseña antigua del historial y desactivar el administrador de ejemplo |
+| **Por qué** | Me pareció que esos cambios eran necesarios porque nadie debe encontrar contraseñas en el repositorio. Las cuentas se deben crear con el módulo de gestión de usuarios, excepto la del administrador |
+| **Commit o PR** | `9ebacfb`, [PR #1](https://github.com/dlinaresbca1-design/Medi_Citas/pull/1) |

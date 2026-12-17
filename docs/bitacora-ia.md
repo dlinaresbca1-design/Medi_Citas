@@ -4,7 +4,7 @@
 
 Esta bitácora registra qué herramientas de IA se usaron en cada entregable, con qué instrucciones (agentes), qué errores cometió la IA y cómo se corrigieron, y qué decisiones se tomaron en contra de sus propuestas.
 
-> Los datos marcados con **⚠️ COMPLETAR** no quedaron registrados en el repositorio y debe confirmarlos el integrante.
+> «No registrado»: no se anotó la versión exacta del modelo en su momento.
 
 ---
 
@@ -12,11 +12,11 @@ Esta bitácora registra qué herramientas de IA se usaron en cada entregable, co
 
 | Etapa | Herramienta | Modelo | Uso | Evidencia |
 |---|---|---|---|---|
-| 1. PRD | Claude (chat) | ⚠️ COMPLETAR (por ejemplo, Claude Opus 4.x / Sonnet 4.x) | Generar y validar el SRS/PRD a partir del levantamiento | `docs/agentes/01-agente-prd.md` |
-| 2. Historias de usuario | Claude (chat) | ⚠️ COMPLETAR | Generar las 25 HU con reglas de negocio, criterios y Gherkin | `docs/agentes/02-agente-historias-usuario.md` |
-| 3. Modelo ER y base de datos | Claude (chat) | ⚠️ COMPLETAR | Diagrama ER y `database.sql` (PostgreSQL) | `docs/agentes/03-agente-modelo-er-bd.md`; los archivos se entregaron en una carpeta «Claude outputs» |
-| 4. BDD | Claude (chat) | ⚠️ COMPLETAR | Escenarios Gherkin, casos de prueba, hallazgos y matriz BDD | `docs/agentes/04-agente-bdd.md` (versión 2.0) |
-| 5. Aplicación (backend y frontend) | ⚠️ COMPLETAR (por ejemplo, Claude Code) | ⚠️ COMPLETAR | API Laravel y frontend Quasar | `src/`; el frontend tiene configurado el servidor MCP de Quasar (`src/frontend/.mcp.json`) |
+| 1. PRD | Claude (chat) | No registrado | Generar y validar el SRS/PRD a partir del levantamiento | `docs/agentes/01-agente-prd.md` |
+| 2. Historias de usuario | Claude (chat) | No registrado | Generar las 25 HU con reglas de negocio, criterios y Gherkin | `docs/agentes/02-agente-historias-usuario.md` |
+| 3. Modelo ER y base de datos | Claude (chat) | No registrado | Diagrama ER y `database.sql` (PostgreSQL) | `docs/agentes/03-agente-modelo-er-bd.md`; los archivos se entregaron en una carpeta «Claude outputs» |
+| 4. BDD | Claude (chat) | No registrado | Escenarios Gherkin, casos de prueba, hallazgos y matriz BDD | `docs/agentes/04-agente-bdd.md` (versión 2.0) |
+| 5. Aplicación (backend y frontend) | Claude Code | No registrado | API Laravel y frontend Quasar | `src/`; el frontend tiene configurado el servidor MCP de Quasar (`src/frontend/.mcp.json`) |
 | 6. Correcciones tras la revisión del segundo parcial | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Reorganizar el repositorio, MoSCoW, INVEST, diccionario de datos, `seed.sql`, Cucumber, trazabilidad, esta bitácora y el README | Commits del 07/12 al 09/12/2026 |
 | 7. Mejoras v1.3 (ideas de la revisión) | Claude (app de escritorio, con acceso a la carpeta del proyecto) | Claude Opus 5.5 | Recordatorio de cita, lista de espera, agenda del día e indicador de inasistencias: código, pruebas, PRD, HU, escenarios, base de datos y documentación | Commits del 09/12/2026 («App: mejoras v1.1…» en adelante) |
 | 8. Proyecto final | Claude (app de escritorio, rama `proyecto-final`) con subagentes | Claude Opus 5.5 | Pasos BDD, pruebas, seguridad, calidad, pipeline, Docker, agentes y documentación | `evidencia/` y commits del 15 y 16/12/2026 |
@@ -72,7 +72,6 @@ Cada etapa se trabajó con un agente: un documento de instrucciones que define e
 | D-01 | El SRS proponía MySQL (CON-04), tal como venía del levantamiento. | Usar **PostgreSQL**. | PostgreSQL permite garantizar en la base de datos las reglas críticas: un índice único parcial para «una cita confirmada por paciente y día» (BR-001) y una restricción `EXCLUDE` para que un médico no tenga citas solapadas (BR-002), incluso con reservas simultáneas. En MySQL esas reglas habrían quedado solo en la aplicación. Lo documenta la cabecera de `database/schema.sql`. |
 | D-02 | En los hallazgos BDD, el agente propuso una respuesta para cada ambigüedad (por ejemplo, qué hacer con una cita Confirmada cuya hora ya pasó, H-02). | **No convertir ninguna propuesta en requisito** hasta confirmarla. | Una regla inventada por la IA se habría probado como si fuera un requisito real. Los escenarios afectados llevan `@pendiente-validacion` y CA-016-06 quedó bloqueado. |
 | D-03 | Los agentes proponían valores no pedidos, como 3 segundos de respuesta (RNF-02), 60 minutos para el enlace de restablecimiento (RNF-06) y 99 % de disponibilidad (RNF-13). | Aceptarlos solo como **propuestas `[PR]`**, a confirmar con el centro médico. | Son valores razonables, pero no salieron del levantamiento. |
-| D-04 | ⚠️ COMPLETAR | ⚠️ COMPLETAR | Agregar aquí otras decisiones propias: respuestas a las preguntas de los agentes que contradijeron su propuesta, o partes del código generado que se rechazaron o reescribieron. |
 
 ## 5. Lecciones aprendidas
 

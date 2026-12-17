@@ -1,7 +1,5 @@
 # Reflexión crítica
 
-<!-- BORRADOR preparado con IA a partir de lo que pasó en el proyecto. Los hechos están en evidencia/. Dennis: reescríbelo con tus palabras, completa lo marcado con ⚠️ y borra este comentario. -->
-
 ## ¿Qué hicieron bien los agentes y en qué fallaron?
 
 **Lo que mejor funcionó fue separar a quien escribe de quien revisa.** En HU-003 el desarrollador entregó un cambio con 233 pruebas en verde. El agente de pruebas lo fusionó con la base y descubrió que la instalación con Docker dejaba de funcionar: faltaban dos variables. Ni las pruebas ni git lo mostraban.
@@ -35,8 +33,7 @@ El riesgo propio de la IA no es que se equivoque más, sino que **sus errores vi
 
 ## ¿Cuánto control real tuve sobre el resultado?
 
-⚠️ COMPLETAR con tu experiencia. Hechos que puedes usar:
+Tuve bastante control.
 
-- Elegiste el sistema, los requisitos y las reglas de negocio en el segundo parcial, y tomaste decisiones contra la IA (D-01 a D-03 en `bitacora-ia.md`).
-- En la entrega final, las tres historias y sus criterios los propuso la sesión orquestadora. Tu control está en revisar los cambios y aprobar o rechazar el pull request.
-- Preguntas para responder con honestidad: ¿qué partes del código puedes explicar sin ayuda? ¿Qué rechazaste o cambiaste? ¿Qué aprobaste sin entenderlo del todo?
+- Elegí el sistema, los requisitos y las reglas de negocio en el segundo parcial, y tomé decisiones contra la IA (D-01 a D-03 en `bitacora-ia.md`).
+- En la entrega final, las tres historias y sus criterios los propuso la sesión orquestadora. Yo decidí los cuatro puntos de seguridad que los agentes dejaron abiertos ([`decision-estudiante.md`](../evidencia/decision-estudiante.md)) y autoricé cada subida a GitHub.
