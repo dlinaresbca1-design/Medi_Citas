@@ -105,7 +105,8 @@ Los 2 avisos SAST eran de `config/session.php`. Uno era real (la cookie podía s
 | SCA | `npm audit` | Local y pipeline |
 | SCA | `composer audit` | Solo en el pipeline: el entorno local no tenía acceso a Packagist |
 | DAST | Wapiti 3.3.7, sin iniciar sesión: 37 páginas, sin inyecciones ni XSS | Local |
-| DAST | OWASP ZAP sobre la imagen Docker | Solo en el pipeline |
+| DAST | OWASP ZAP sobre la imagen Docker: 63 reglas aprobadas, 0 fallas y 5 advertencias ([ejecución](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49969655639)) | Solo en el pipeline |
+| Imagen | Trivy: 6 avisos críticos con corrección disponible, **pendientes**. Trivy solo informa y no bloquea | Solo en el pipeline |
 | Secretos | detect-secrets | Local |
 | Secretos | Gitleaks, historial completo: encontró 4 tokens CSRF de un servidor de pruebas en los reportes de Wapiti, ya tachados | Solo en el pipeline |
 

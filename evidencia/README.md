@@ -34,7 +34,7 @@ Ver [`decision-estudiante.md`](decision-estudiante.md).
 **Ejecuciones en GitHub Actions**
 
 - **En rojo:** [ejecución 49922330593](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49922330593), 16/12/2026. La puerta de calidad bloqueó por `pruebas_fallidas` = 1 y `sca_altas` = 81, y no se construyó la imagen.
-- **En verde:** ⚠️ COMPLETAR con el enlace cuando termine la ejecución corregida.
+- **En verde:** [ejecución 49969655639](https://github.com/dlinaresbca1-design/Medi_Citas/actions/runs/49969655639), 16/12/2026. Pasaron los cuatro trabajos: pruebas, seguridad, puerta de calidad (11 de 11 métricas) e imagen Docker con ZAP.
 
 ## Seguridad
 
