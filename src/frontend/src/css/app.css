@@ -1,0 +1,14 @@
+/* app global css */
+
+/*
+ * Material 3 Expressive design tokens. See docs/design-system.md for the
+ * scales, and tools/generate_m3_tokens.mjs for how the colour roles are
+ * derived. Everything downstream -- components, pages, chart themes -- reads
+ * these custom properties rather than hardcoding values.
+ */
+@import './tokens/index.css';
+
+/* Contraste mínimo 4,5:1 (WCAG 2.1 AA): Quasar atenúa estos textos por debajo. */
+.q-field__messages { color: var(--md-sys-color-on-surface-variant); }
+.q-field--error .q-field__messages { color: var(--md-sys-color-error); }
+.q-date__calendar-weekdays > div { opacity: 1; color: var(--md-sys-color-on-surface-variant); }

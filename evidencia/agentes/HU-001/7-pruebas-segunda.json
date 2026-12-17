@@ -1,0 +1,13 @@
+{
+  "agente": "pruebas", "historia": "HU-001", "commit": "7277600", "veredicto": "APROBADO",
+  "hallazgos": [
+    {"id": "1", "severidad": "MEDIA", "archivo": "src/backend/app/Services/LimiteContrasenas.php (exigirEspera)", "problema": "Riesgo residual: en un dispositivo sin la cookie, un ataque sostenido desde muchas IP puede impedir entrar al titular mientras dure. En 3 h simuladas recibió 429 en sus 60 intentos; con la cookie entró siempre.", "correccion": "Que el estudiante acepte el riesgo por escrito, o marcar el dispositivo como conocido al restablecer la contraseña por correo."},
+    {"id": "2", "severidad": "BAJA", "archivo": "src/backend/app/Services/Captcha.php (verificar)", "problema": "Con peticiones simultáneas de la misma sesión, una respuesta de captcha sirvió para 8 de 8 registros que consultaban si el usuario existe.", "correccion": "Consumir el captcha de forma atómica o registrarlo como pendiente."},
+    {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Services/DispositivoConocido.php", "problema": "El cupo de 10 fallos por hora es común a todos los dispositivos conocidos de la cuenta.", "correccion": "Documentarlo junto al riesgo residual."}
+  ],
+  "evidencia": [
+    "phpunit con cobertura → 322 pruebas, 5142 aserciones, 0 fallos; 95,00 % de líneas", "cucumber completo → 346 escenarios y 2384 pasos correctos",
+    "Servidor real: 110 contraseñas malas con sufijo nulo → 110 respuestas 422", "Ataque sostenido de 3 h: titular sin cookie 60 de 60 con 429, con cookie 60 de 60 con 200; máximo 98 fallos en una hora",
+    "60 accesos correctos desde una IP → 60 respuestas 200 en 8,6 s", "Tiempo con usuario existente e inexistente → 278 ms y 276 ms", "6 mutaciones → las 6 detectadas", "Detrás de un proxy real → NO EJECUTADO"
+  ]
+}

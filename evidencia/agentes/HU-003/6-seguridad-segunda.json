@@ -1,0 +1,12 @@
+{
+  "agente": "seguridad", "historia": "HU-003", "commit": "1170fa2666a204a1139e1fa4f424cfaee545b0b9", "veredicto": "APROBADO",
+  "hallazgos": [
+    {"id": "1", "severidad": "MEDIA", "archivo": "src/backend/bootstrap/app.php:18", "problema": "PREEXISTENTE. Sin proxies ni hosts de confianza configurados, TrustProxies confía en X-Forwarded-For si el Host termina en .on-forge.com o .on-vapor.com: se puede falsificar la IP y obtener un contador nuevo en cada petición. Detrás del proxy HTTPS, todos compartirían una IP.", "correccion": "trustProxies con la dirección concreta del proxy, trustHosts con el dominio real y un límite por cuenta que no dependa de la IP."},
+    {"id": "2", "severidad": "BAJA", "archivo": "README.md:349", "problema": "El README indica poner la contraseña en el seeder.", "correccion": "Que el agente de documentación lo actualice junto con la integración."},
+    {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/GuardarUsuarioRequest.php:18", "problema": "La política común no rechaza contraseñas conocidas, y las demás vías siguen aceptando un hash.", "correccion": "Mover el rechazo de hashes a la política común; lista local de contraseñas comunes."},
+    {"id": "4", "severidad": "BAJA", "archivo": "database/seed.sql:66", "problema": "Administrador de ejemplo activo con contraseña publicada.", "correccion": "Crearlo desactivado."},
+    {"id": "5", "severidad": "BAJA", "archivo": "src/backend/database/seeders/AdministradorSeeder.php:28", "problema": "Una instalación anterior conserva la contraseña pública del historial.", "correccion": "Cambiarla a mano en esas instalaciones."},
+    {"id": "6", "severidad": "BAJA", "archivo": ".github/workflows/ci.yml:180", "problema": "Imágenes y acciones del pipeline sin fijar por hash.", "correccion": "Fijarlas por hash y verificar la suma de Gitleaks."}
+  ],
+  "evidencia": ["git diff proyecto-final...1170fa2 → 6 archivos, todos en src/ y tests/", "Lectura de TrustProxies.php y ThrottleRequests.php de laravel/framework v13.35.0", "Pruebas, E2E y ataque del hallazgo 1 → NO EJECUTADO: solo lectura"]
+}

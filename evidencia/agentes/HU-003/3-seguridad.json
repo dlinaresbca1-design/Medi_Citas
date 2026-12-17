@@ -1,0 +1,10 @@
+{
+  "agente": "seguridad", "historia": "HU-003", "commit": "d4ba2614401dbbab06317c3d2c2126816aa7242f", "veredicto": "APROBADO",
+  "hallazgos": [
+    {"id": "1", "severidad": "BAJA", "archivo": "database/seed.sql:66", "problema": "Preexistente. El script de datos de prueba crea un Administrador activo cuya contraseña está publicada en el propio archivo y en el README. A diferencia de UsuariosPruebaSeeder, no tiene ninguna barrera técnica.", "correccion": "Crear el Administrador de seed.sql desactivado o con un hash inutilizable, o usar otro nombre de base en el README."},
+    {"id": "2", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/GuardarUsuarioRequest.php:18", "problema": "Preexistente. La política no rechaza contraseñas conocidas: la histórica de SEC-01 la cumple. Además, el cast 'hashed' guarda tal cual un valor que ya sea un hash bcrypt. No cumple ASVS 2.1.1 ni 2.1.7.", "correccion": "Lista local de contraseñas comunes que incluya la histórica, rechazar valores con Hash::isHashed() y valorar un mínimo de 12 caracteres."},
+    {"id": "3", "severidad": "BAJA", "archivo": "README.md:360", "problema": "Introducido por el cambio. El procedimiento de producción ejecuta config:cache antes de migrate --seed y la contraseña queda en texto plano en bootstrap/cache/config.php.", "correccion": "Sembrar antes de generar la caché y borrar la variable entre ambos pasos."},
+    {"id": "4", "severidad": "BAJA", "archivo": "src/backend/database/seeders/AdministradorSeeder.php:26", "problema": "Residuo de SEC-01. Una instalación anterior conserva el Administrador con la contraseña pública en el historial de git.", "correccion": "Cambiar la contraseña de ese Administrador en toda instalación existente y cerrar sus sesiones."}
+  ],
+  "evidencia": ["git diff proyecto-final...d4ba261 → leído completo", "git grep de la contraseña histórica en d4ba261 → sin coincidencias; permanece en el historial", "Pruebas de integración → NO EJECUTADO: el agente es de solo lectura"]
+}

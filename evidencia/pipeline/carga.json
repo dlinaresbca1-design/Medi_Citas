@@ -1,0 +1,12 @@
+{
+  "endpoint": "GET /api/disponibilidad/franjas",
+  "usuarios": 30,
+  "pausa_ms": 1000,
+  "segundos": 30,
+  "peticiones": 849,
+  "por_segundo": 28,
+  "errores": 0,
+  "p50_ms": 61,
+  "p95_ms": 83,
+  "p99_ms": 99
+}

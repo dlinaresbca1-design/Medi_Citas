@@ -1,0 +1,197 @@
+name: CI
+
+# Se ejecuta en cada push y en cada pull request hacia main. La rama main debe
+# estar protegida y exigir el trabajo «Puerta de calidad» (docs/pipeline.md).
+on:
+  push:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # Contraseña de una base efímera que solo existe durante la ejecución.
+  PGPASSWORD: ci-efimera
+  BDD_DB_PASSWORD: ci-efimera
+  E2E_DB_PASSWORD: ci-efimera
+  SEMGREP_VERSION: 1.189.0
+  SEMGREP_RULES_COMMIT: bcee624f7732fd29d7fea9a3256a4aa9d3a9bbe3
+  GITLEAKS_VERSION: 8.30.1
+
+jobs:
+  # 1. Compilación, 2. pruebas unitarias, de integración y BDD, 3. cobertura
+  pruebas:
+    name: Compilación y pruebas
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: medicitas
+          POSTGRES_PASSWORD: ci-efimera
+          POSTGRES_DB: medicitas_bdd
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U medicitas" --health-interval 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          extensions: pdo_pgsql, pdo_sqlite, zip, mbstring
+          ini-values: opcache.enable_cli=1
+          coverage: pcov
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Instalar dependencias
+        run: |
+          composer install --working-dir=src/backend --no-interaction --prefer-dist --no-progress
+          npm ci --no-fund
+          npm ci --prefix src/frontend --no-fund
+          psql -h 127.0.0.1 -U medicitas -d medicitas_bdd -c 'CREATE DATABASE medicitas_e2e'
+      - name: Compilar el frontend
+        run: npm run build --prefix src/frontend
+      - name: Pruebas unitarias y de integración, con cobertura
+        working-directory: src/backend
+        run: |
+          mkdir -p ../../reports
+          cp .env.example .env && php artisan key:generate
+          php vendor/bin/phpunit --coverage-clover ../../reports/cobertura.xml --log-junit ../../reports/phpunit.xml
+      - name: Estilo (Pint)
+        if: always()
+        working-directory: src/backend
+        run: php vendor/bin/pint --test --format=json app routes database config ../../tests/unit ../../tests/integration > ../../reports/pint.json || true
+      - name: Escenarios BDD
+        if: always()
+        run: npm run bdd
+      - name: Extremo a extremo y accesibilidad
+        if: always()
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+      - name: Prueba de carga
+        if: always()
+        run: |
+          node tests/e2e/levantar.mjs & sleep 12
+          node tests/performance/carga.mjs 30
+          kill %1
+      - name: Dependencias vulnerables de PHP (SCA)
+        if: always()
+        run: |
+          mkdir -p reports/seguridad
+          composer audit --working-dir=src/backend --locked --format=json > reports/seguridad/composer-audit.json || true
+          jq -r '.advisories | .[]? | .[]? | "\(.packageName): \(.title)"' reports/seguridad/composer-audit.json
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reportes-pruebas
+          path: |
+            reports/
+            playwright-report/
+
+  # 4. SAST, SCA y detección de secretos, 5. análisis de calidad
+  analisis:
+    name: Seguridad y calidad estática
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # el historial completo, para buscar secretos y revisar a los agentes
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+      - name: Alcance de los agentes y prompts sincronizados
+        run: |
+          python3 agents/herramientas/sincronizar.py --comprobar
+          python3 agents/herramientas/alcance.py --base origin/main
+      - name: Secretos (Gitleaks, historial completo)
+        run: |
+          curl -sSfL "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" | tar xz gitleaks
+          mkdir -p reports/seguridad
+          ./gitleaks git --verbose --redact --report-format json --report-path reports/seguridad/gitleaks.json .
+      - name: SAST (Semgrep)
+        if: always()
+        run: |
+          pip install --quiet "semgrep==${SEMGREP_VERSION}" lizard
+          git clone --quiet https://github.com/semgrep/semgrep-rules /tmp/reglas
+          git -C /tmp/reglas checkout --quiet "$SEMGREP_RULES_COMMIT"
+          SEMGREP_RULES=/tmp/reglas SOLO_ESTATICO=1 agents/herramientas/metricas.sh
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reportes-analisis
+          path: reports/
+
+  puerta:
+    name: Puerta de calidad
+    needs: [pruebas, analisis]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: reportes-pruebas
+      - uses: actions/download-artifact@v8
+        with:
+          name: reportes-analisis
+          path: reports/
+      - name: Comparar las métricas con docs/calidad/umbrales.json
+        run: |
+          set -o pipefail
+          python3 agents/herramientas/puerta_calidad.py --exigir-todo | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Exigir que los trabajos anteriores hayan pasado
+        if: always()
+        run: test "${{ needs.pruebas.result }}" = success && test "${{ needs.analisis.result }}" = success
+
+  # 6. Imagen Docker, 7. DAST sobre el sistema levantado
+  imagen:
+    name: Imagen Docker y DAST
+    needs: puerta
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - name: Configuración efímera
+        run: |
+          umask 077
+          {
+            echo "APP_KEY=base64:$(openssl rand -base64 32)"
+            echo "DB_PASSWORD=$(openssl rand -hex 16)"
+            echo "ADMIN_USERNAME=admin"
+            echo "ADMIN_NOMBRES=Admin"
+            echo "ADMIN_APELLIDOS=CI"
+            echo "ADMIN_EMAIL=admin@medicita.test"
+            echo "ADMIN_PASSWORD=Ci1-$(openssl rand -hex 16)"
+            echo "SESSION_SECURE_COOKIE=false"
+          } > .env
+      - name: Construir y levantar
+        run: docker compose up --build --wait --wait-timeout 180
+      - name: Vulnerabilidades de la imagen (Trivy)
+        run: |
+          mkdir -p reports/seguridad
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock -v "$PWD/reports:/reports" ghcr.io/aquasecurity/trivy:latest \
+            image --severity CRITICAL --ignore-unfixed --exit-code 0 --format table --output /reports/seguridad/trivy.txt medicita:local
+          cat reports/seguridad/trivy.txt
+      - name: DAST (OWASP ZAP)
+        run: |
+          chmod 777 reports/seguridad
+          docker run --rm --network host -v "$PWD/reports/seguridad:/zap/wrk:rw" -v "$PWD/.zap:/zap/conf:ro" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://127.0.0.1:8080 -c /zap/conf/reglas.tsv -I -j -r zap.html -J zap.json
+      - if: failure()
+        run: docker compose logs --tail 100
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reportes-dast
+          path: reports/seguridad/

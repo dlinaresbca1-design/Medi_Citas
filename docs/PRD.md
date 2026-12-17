@@ -428,7 +428,7 @@ Solo se incluyen las categorías relevantes. Mantenibilidad, testabilidad e inte
 | --- | --- | --- | --- | --- |
 | RNF-10 | Toda la interfaz está en español (Bolivia). | \[P\] | Inspección | Must |
 
-La facilidad de uso se mide con RNF-01. **RNF-14 — Captcha accesible.** El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla, con bloqueo temporal tras 5 intentos fallidos seguidos. Aplica al inicio de sesión del paciente y a su registro. **\[P\] confirmado** Verif.: prueba. Prioridad: Must.
+La facilidad de uso se mide con RNF-01. **RNF-14 — Captcha accesible.** El captcha es una pregunta aritmética sencilla en texto, compatible con lectores de pantalla, con bloqueo temporal tras 5 intentos fallidos seguidos. Aplica al inicio de sesión del paciente y a su registro. **\[P\] confirmado** El código fija la duración del bloqueo en 15 minutos desde el quinto fallo, por usuario e IP en el inicio de sesión y por IP en el registro; falta que el responsable funcional lo confirme (hallazgo BDD H-07). **\[PEND\]** Verif.: prueba. Prioridad: Must.
 
 ## 4.5 Portabilidad y compatibilidad
 

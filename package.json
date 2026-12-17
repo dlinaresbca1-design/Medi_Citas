@@ -6,10 +6,17 @@
   "scripts": {
     "bdd": "cucumber-js",
     "bdd:dry": "cucumber-js --profile estructura",
-    "bdd:validar": "python3 docs/bdd/herramientas/validar_bdd.py . docs/historias-usuario.md"
+    "bdd:validar": "python3 docs/bdd/herramientas/validar_bdd.py . docs/historias-usuario.md",
+    "bdd:must": "cucumber-js --tags \"not @should and not @could\""
   },
   "devDependencies": {
-    "@cucumber/cucumber": "^13.3.0"
+    "@axe-core/playwright": "^4.14.1",
+    "@cucumber/cucumber": "^13.3.0",
+    "@playwright/test": "^1.66.0",
+    "bcryptjs": "^3.0.3",
+    "mailparser": "^3.15.5",
+    "pg": "^8.23.1",
+    "smtp-server": "^3.21.12"
   },
   "engines": {
     "node": ">=20"

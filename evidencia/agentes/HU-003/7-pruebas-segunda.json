@@ -1,0 +1,15 @@
+{
+  "agente": "pruebas", "historia": "HU-003", "commit": "1170fa2666a204a1139e1fa4f424cfaee545b0b9", "veredicto": "APROBADO",
+  "hallazgos": [
+    {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/GuardarUsuarioRequest.php:18", "problema": "ABIERTO. La instalación acepta la contraseña antigua publicada en el historial.", "correccion": "Decisión del estudiante."},
+    {"id": "5", "severidad": "MEDIA", "archivo": "features/autorregistro_paciente.feature:67", "problema": "ABIERTO y ajeno a esta rama (HU-004).", "correccion": "Integrar HU-004."},
+    {"id": "6", "severidad": "MEDIA", "archivo": "tests/e2e/flujos.spec.js:19", "problema": "PREEXISTENTE. getByLabel('Médico *') también coincide con 'Centro médico *'.", "correccion": "Usar exact: true."},
+    {"id": "7", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/GuardarUsuarioRequest.php:18", "problema": "PREEXISTENTE. El rechazo de hashes solo está en el seeder.", "correccion": "Moverlo a la política común, en una historia propia."},
+    {"id": "8", "severidad": "BAJA", "archivo": "tests/e2e/levantar.mjs:19", "problema": "PREEXISTENTE. Puerto 8200 fijo, sin comprobar que esté libre.", "correccion": "Permitir configurarlo y detenerse si está ocupado."}
+  ],
+  "evidencia": [
+    "phpunit → OK, 241 pruebas, 1109 aserciones, 94,66 % de líneas", "cucumber @HU-003 → 19 de 19; completo → 345 de 346 (falla HU-004)",
+    "docker/arranque.sh sobre la fusión, en PostgreSQL → salida 0, 1 usuario y sin la contraseña en la caché", "Mutaciones → 13 de 14 detectadas; la restante exige argon2id, que este PHP no incluye",
+    "Playwright: proyecto-final → 9 de 13; con HU-004 → 12 de 13", "alcance.py → salida 0", "Imagen Docker, carga y DAST → NO EJECUTADO"
+  ]
+}

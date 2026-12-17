@@ -1,0 +1,17 @@
+{
+  "agente": "calidad", "historia": "HU-004, HU-001, HU-003", "commit": "bbf13f03245561cebebac137d554b8b96f289689", "veredicto": "APROBADO",
+  "nota": "Veredicto conjunto: HU-001 modificó código de HU-003 y HU-004, y las métricas miden un solo árbol.",
+  "hallazgos": [
+    {"id": "1", "severidad": "MEDIA", "archivo": "agents/herramientas/puerta_calidad.py:51", "problema": "Falta composer-audit.json y la puerta lo omite sin avisar: el 0 de sca_altas solo cubre npm. SCA de PHP: NO EJECUTADO.", "correccion": "Con --exigir-todo, tratar como FALTA cualquier reporte SCA ausente, y ver composer audit en verde en el pipeline antes de integrar."},
+    {"id": "2", "severidad": "MEDIA", "archivo": "evidencia/agentes/HU-003 y HU-004", "problema": "Sus veredictos de seguridad y pruebas son anteriores a cambios de HU-001 en su código. Los cubren los de HU-001 sobre 7277600, con src idéntico, pero la evidencia de seguridad no menciona AdministradorSeeder.php ni GuardarUsuarioRequest.php.", "correccion": "Registrarlo en la evidencia o pedir a seguridad que confirme esos dos archivos."},
+    {"id": "3", "severidad": "BAJA", "archivo": "src/backend/app/Services/LimiteContrasenas.php:63", "problema": "intentar() mezcla reservar el intento, comprobar y retirarlo.", "correccion": "Extraer dos métodos privados."},
+    {"id": "4", "severidad": "BAJA", "archivo": "src/backend/config/session.php:176 y AppServiceProvider.php:31", "problema": "La regla de la cookie Secure está en dos sitios.", "correccion": "Dejar una sola fuente."},
+    {"id": "5", "severidad": "BAJA", "archivo": "src/backend/config/session.php:159", "problema": "env('SESSION_DOMAIN', null) cierra el aviso SAST sin cambiar el comportamiento.", "correccion": "Anotarlo como ajuste a la regla, no como corrección de seguridad."},
+    {"id": "6", "severidad": "BAJA", "archivo": "src/backend/app/Http/Requests/RegistroPacienteRequest.php:30", "problema": "prepareForValidation() consume el captcha y anota fallos.", "correccion": "Aceptable; el motivo está documentado."},
+    {"id": "7", "severidad": "BAJA", "archivo": "tests/integration/AccesoUsuarios/BloqueoCaptchaTest.php:37 y LimitePeticionesTest.php:30", "problema": "intentar() está casi duplicado.", "correccion": "Moverlo a un trait."},
+    {"id": "8", "severidad": "BAJA", "archivo": "src/backend/.env.example:49", "problema": "El ejemplo de TRUSTED_PROXIES muestra una red entera.", "correccion": "Dejar solo una IP concreta."},
+    {"id": "9", "severidad": "BAJA", "archivo": "agents/herramientas/metricas.sh", "problema": "jscpd no incluye Login ni RegistroPaciente, y la carga no mide el acceso.", "correccion": "Incluirlos."},
+    {"id": "10", "severidad": "BAJA", "archivo": "docs/seguridad/hallazgos.md (SEC-14)", "problema": "Sigue pendiente la decisión sobre el riesgo residual.", "correccion": "Que el estudiante lo acepte por escrito o pida la corrección."}
+  ],
+  "evidencia": ["puerta_calidad.py --exigir-todo → APROBADA, 11 de 11 métricas", "src, tests y features idénticos en 7277600 y bbf13f0", "Pruebas, escáneres y composer audit → NO EJECUTADO: solo lectura"]
+}

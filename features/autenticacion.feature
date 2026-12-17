@@ -10,21 +10,21 @@ Característica: Iniciar y cerrar sesión
 
   Antecedentes:
     Dado que existen los roles "Administrador", "Personal administrativo", "Médico", "Contabilidad" y "Paciente"
-    Y existe el usuario interno activo "mgarcia" con rol "Personal administrativo" y contraseña "Clave#2027"
-    Y existe el paciente activo con usuario "jperez" y contraseña "Clave#2027"
+    Y existe el usuario interno activo "mgarcia" con rol "Personal administrativo" y contraseña "ClavePrueba#2027"
+    Y existe el paciente activo con usuario "jperez" y contraseña "ClavePrueba#2027"
 
   Regla: Solo los usuarios activos con credenciales válidas inician sesión (RF-01, BR-010)
 
     @BDD-ACC-001-01 @CA-001-01 @BR-010 @positivo @must
     Escenario: Usuario interno inicia sesión sin captcha
-      Cuando "mgarcia" ingresa el usuario "mgarcia" y la contraseña "Clave#2027"
+      Cuando "mgarcia" ingresa el usuario "mgarcia" y la contraseña "ClavePrueba#2027"
       Entonces se abre su sesión
       Y accede al panel de "Personal administrativo"
       Y no se le solicita captcha
 
     @BDD-ACC-001-02 @CA-001-02 @RNF-05 @positivo @must
     Escenario: Paciente inicia sesión resolviendo el captcha
-      Cuando "jperez" ingresa el usuario "jperez" y la contraseña "Clave#2027"
+      Cuando "jperez" ingresa el usuario "jperez" y la contraseña "ClavePrueba#2027"
       Y responde correctamente el captcha aritmético
       Entonces se abre su sesión
       Y accede al panel de "Paciente"
@@ -39,12 +39,12 @@ Característica: Iniciar y cerrar sesión
       Ejemplos:
         | caso                   | usuario    | contraseña  |
         | contraseña incorrecta  | mgarcia    | Otra#0000   |
-        | usuario inexistente    | noexiste   | Clave#2027  |
+        | usuario inexistente    | noexiste   | ClavePrueba#2027  |
 
     @BDD-ACC-001-04 @CA-001-06 @BR-008 @negativo @must
     Escenario: Usuario desactivado no puede iniciar sesión
       Dado que el Administrador desactivó la cuenta "mgarcia"
-      Cuando "mgarcia" ingresa el usuario "mgarcia" y la contraseña "Clave#2027"
+      Cuando "mgarcia" ingresa el usuario "mgarcia" y la contraseña "ClavePrueba#2027"
       Entonces se rechaza el acceso
       Y los registros asociados a "mgarcia" permanecen sin cambios
 
@@ -69,7 +69,7 @@ Característica: Iniciar y cerrar sesión
 
     @BDD-ACC-001-07 @CA-001-04 @RNF-05 @negativo @must
     Escenario: Captcha incorrecto impide el inicio de sesión del paciente
-      Cuando "jperez" ingresa el usuario "jperez" y la contraseña "Clave#2027"
+      Cuando "jperez" ingresa el usuario "jperez" y la contraseña "ClavePrueba#2027"
       Y responde incorrectamente el captcha aritmético
       Entonces no se procesa el inicio de sesión
       Y se le presenta un captcha nuevo
@@ -94,10 +94,10 @@ Característica: Iniciar y cerrar sesión
 
     @BDD-ACC-001-10 @RNF-03 @integridad @inspeccion-bd @must
     Esquema del escenario: La contraseña nunca se guarda en texto plano
-      Dado que <origen> guarda la contraseña "Clave#2027"
+      Dado que <origen> guarda la contraseña "ClavePrueba#2027"
       Cuando se inspecciona la columna "password" de la tabla "users"
       Entonces el valor almacenado es un hash
-      Y el valor almacenado es distinto de "Clave#2027"
+      Y el valor almacenado es distinto de "ClavePrueba#2027"
 
       @CA-001-10 @HU-001
       Ejemplos: Inicio de sesión y registro

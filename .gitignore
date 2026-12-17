@@ -7,3 +7,10 @@ reports/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Configuración local: nunca se sube (sí .env.example)
+.env
+
+# Playwright
+test-results/
+playwright-report/
